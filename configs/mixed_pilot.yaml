@@ -1,6 +1,6 @@
 # Batch size is fixed at 32 by the user. Training requires the READY manifest.
 seed: 42
-data_dir: data/manifests/mixed
+data_dir: data/manifests/project80
 run_dir: runs/mixed_pilot
 image_size: [512, 896]
 batch_size: 32
@@ -27,8 +27,9 @@ minimum_train_images: 30000
 source_probabilities:
   crpd_multi: 0.25
   crpd_double: 0.20
-  ccpd_base: 0.40
-  ccpd_green: 0.15
+  ccpd_base: 0.30
+  ccpd_green: 0.10
+  ccpd_robustness: 0.15
 coverage_note: "Visual checks found missing plates. Real scenes use positive and duplicate-only supervision; synthetic scenes provide complete background labels. Official annotations are not certified exhaustive."
 model:
   dim: 256

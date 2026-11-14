@@ -14,7 +14,7 @@ import yaml
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--run-dir",type=Path,default=Path("runs/mixed_pilot"))
-    parser.add_argument("--data-dir",type=Path,default=Path("data/manifests/mixed"))
+    parser.add_argument("--data-dir",type=Path,default=Path("data/manifests/project80"))
     parser.add_argument("--output",type=Path,default=Path("reports/mixed_pilot"))
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
@@ -78,8 +78,9 @@ This report contains measured results from optimizer step {test['step']}. It is 
 - Retained training images after quality and exact-duplicate filtering: {quality['retained_train_images']:,}.
 - Training plates: {quality['retained_train_plates']:,}; OCR-eligible plates: {quality['retained_readable_train_plates']:,}.
 - Project validation images: {val['images']:,}; project test images: {test['images']:,}.
-- Source split membership was preserved. Exact training/held-out duplicates were excluded. Camera/vehicle identity independence was not established.
-- Project evaluation uses the documented stratified manifests, not every image in every official source split. Full CRPD-multi evaluation splits are included when structurally valid.
+- Split policy: {quality.get('split_policy',quality['protocol'])}
+- Original source membership remains recorded. Exact-image and plate-identity overlap across project splits is explicitly checked. Camera independence is not established.
+- Project evaluation uses the documented stratified subsets of project holdouts, with all eligible CRPD-multi project holdouts included. It does not evaluate every held-out image or reproduce official source splits.
 - Visual inspection found unannotated real plates. Real-scene training therefore uses positive and duplicate-only supervision; known-complete procedural compositions supply background supervision.
 - OCR eligibility uses the documented contrast, blur, exposure, model-resolution, and text-validity rules. This automatic screen does not certify all transcriptions as correct.
 

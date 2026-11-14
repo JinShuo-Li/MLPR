@@ -13,7 +13,7 @@ from torch.utils.tensorboard import SummaryWriter
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--run-dir",type=Path,default=Path("runs/mixed_pilot"))
-    parser.add_argument("--data-dir",type=Path,default=Path("data/manifests/mixed"))
+    parser.add_argument("--data-dir",type=Path,default=Path("data/manifests/project80"))
     parser.add_argument("--checkpoint",default="last.pt")
     args=parser.parse_args()
     checkpoint=args.run_dir/args.checkpoint
