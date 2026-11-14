@@ -1,0 +1,31 @@
+# Executable pilot settings, separate from the original design proposal.
+seed: 42
+data_dir: data/manifests/crpd_multi
+run_dir: runs/crpd_pilot
+image_size: [512, 896]
+batch_size: 32
+workers: 8
+steps: 1500
+eval_every: 250
+eval_limit: 96
+checkpoint_every: 250
+learning_rate: 0.0002
+backbone_learning_rate: 0.00002
+weight_decay: 0.05
+warmup_steps: 100
+freeze_backbone_steps: 100
+gt_crop_steps: 700
+text_ramp_steps: 200
+denoising_start: 100
+denoising_groups: 2
+allow_source_coverage: false
+synthetic_probability: 0.5
+coverage_note: "Visual spot checks found missing plates. Real scenes use positive and duplicate-only supervision; synthetic scenes provide complete background labels. Evaluation uses incomplete official annotations."
+model:
+  dim: 256
+  num_queries: 16
+  detection_layers: 6
+  text_layers: 4
+  heads: 8
+  max_length: 16
+  backbone: vit_small_patch16_224.augreg_in21k_ft_in1k

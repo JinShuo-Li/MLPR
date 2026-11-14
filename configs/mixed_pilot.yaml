@@ -1,0 +1,40 @@
+# Batch size is fixed at 32 by the user. Training requires the READY manifest.
+seed: 42
+data_dir: data/manifests/mixed
+run_dir: runs/mixed_pilot
+image_size: [512, 896]
+batch_size: 32
+workers: 8
+steps: 20000
+eval_every: 1000
+early_eval_steps: [250, 500]
+eval_limit: 96
+periodic_val_manifest: val_preview.jsonl
+checkpoint_every: 1000
+learning_rate: 0.0002
+backbone_learning_rate: 0.00002
+weight_decay: 0.05
+warmup_steps: 500
+freeze_backbone_steps: 200
+gt_crop_steps: 4000
+text_ramp_steps: 500
+denoising_start: 200
+denoising_groups: 2
+allow_source_coverage: false
+synthetic_probability: 0.5
+require_ready: true
+minimum_train_images: 30000
+source_probabilities:
+  crpd_multi: 0.25
+  crpd_double: 0.20
+  ccpd_base: 0.40
+  ccpd_green: 0.15
+coverage_note: "Visual checks found missing plates. Real scenes use positive and duplicate-only supervision; synthetic scenes provide complete background labels. Official annotations are not certified exhaustive."
+model:
+  dim: 256
+  num_queries: 16
+  detection_layers: 6
+  text_layers: 4
+  heads: 8
+  max_length: 16
+  backbone: vit_small_patch16_224.augreg_in21k_ft_in1k
