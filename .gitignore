@@ -1,0 +1,10 @@
+# Keep datasets, artifacts, and credentials outside version control.
+data/
+checkpoints/
+outputs/
+wandb/
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,96 @@
+# Illustrative design configuration. No training entry point exists yet.
+status: proposal
+language: en
+
+model:
+  backbone:
+    family: pretrained_vit_with_spatial_adapter
+    native_high_resolution_detail: true
+    feature_strides: [8, 16, 32]
+    note: "A plain ViT/16 upsampled map does not satisfy the stride-8 detail assumption."
+  detection:
+    num_queries: 16
+    learned_content_queries: true
+    learned_reference_boxes: true
+    reference_center_init: jittered_grid
+    hidden_dim: 256
+    decoder_layers: 6
+    attention_heads: 8
+    cross_attention: multiscale_deformable
+    iterative_box_refinement: true
+    auxiliary_detection_losses: true
+    classifier: two_class_softmax
+    predict_quadrilateral: true
+  recognition:
+    region_grid: [8, 32]
+    decoder: shared_autoregressive_transformer
+    decoder_layers: 4
+    hidden_dim: 256
+    attention_heads: 8
+    max_content_characters: 16
+    teacher_forcing: true
+    initial_detach_region_coordinates: true
+    decode: greedy
+
+data:
+  initial_domain: mainland_chinese_plates
+  primary_scene_candidate: crpd
+  ocr_pretrain_candidate: ccpd
+  require_audited_background_coverage: true
+  partial_scene_policy: trusted_ocr_crops_only
+  unreadable_text_policy: retain_detection_skip_sequence_loss
+  overflow_policy: error_until_explicit_tiling_or_capacity_override
+  preserve_official_split: true
+  add_strict_generalization_split: true
+  resize:
+    short_edge_target: 960
+    max_long_edge: 1600
+    preserve_aspect_ratio: true
+    pad_with_valid_mask: true
+  augment:
+    horizontal_flip: false
+    geometry_updates_targets: true
+    destructive_text_requires_mask_update: true
+
+matching:
+  algorithm: hungarian
+  initial_text_cost_weight: 0.0
+  cost:
+    class_negative_probability: 1.0
+    box_l1: 5.0
+    box_giou: 2.0
+    corner_mean_l1: 2.0
+  shared_final_assignment_across_heads: true
+  auxiliary_layers_use_geometric_assignments: true
+
+loss:
+  no_object_weight: 0.1
+  box_l1: 5.0
+  box_giou: 2.0
+  corner_mean_l1: 2.0
+  text_target_weight: 1.0
+  text_ramp_fraction: 0.15
+  denoising:
+    enabled_after_baseline_checks: true
+    normal_queries_cannot_attend_to_gt_conditioned_queries: true
+    absent_at_inference: true
+
+optimization:
+  optimizer: adamw
+  head_learning_rate: 0.0001
+  backbone_learning_rate: 0.00001
+  weight_decay: 0.05
+  effective_batch_size_target: 16
+  warmup_step_fraction: 0.03
+  schedule: cosine
+  gradient_clip_norm: 0.1
+  precision: bf16_if_supported
+
+evaluation:
+  use_predicted_regions: true
+  end_to_end_box_iou_threshold: 0.5
+  count_duplicate_predictions_as_false_positives: true
+  thresholds_selected_on: validation
+  report_by_plate_count: true
+  report_by_post_resize_plate_size: true
+  report_before_optional_nms: true
