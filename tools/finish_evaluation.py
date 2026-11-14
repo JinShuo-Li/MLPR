@@ -17,10 +17,12 @@ def main():
     parser.add_argument("--checkpoint",default="last.pt")
     args=parser.parse_args()
     checkpoint=args.run_dir/args.checkpoint
-    subprocess.run([sys.executable,"-u","-m","lpr.evaluate","--checkpoint",str(checkpoint),"--manifest",str(args.data_dir/"val.jsonl"),"--output",str(args.run_dir/"validation_full.json"),"--calibrate"],check=True)
+    protocol_path = args.run_dir / 'inference_protocol.json'
+    protocol_args = ['--protocol', str(protocol_path)] if protocol_path.exists() else []
+    subprocess.run([sys.executable,"-u","-m","lpr.evaluate","--checkpoint",str(checkpoint),"--manifest",str(args.data_dir/"val.jsonl"),"--output",str(args.run_dir/"validation_full.json"),"--calibrate", *protocol_args],check=True)
     validation=json.loads((args.run_dir/"validation_full.json").read_text())
     threshold=validation["confidence_threshold"]
-    subprocess.run([sys.executable,"-u","-m","lpr.evaluate","--checkpoint",str(checkpoint),"--manifest",str(args.data_dir/"test.jsonl"),"--output",str(args.run_dir/"test_full.json"),"--threshold",str(threshold)],check=True)
+    subprocess.run([sys.executable,"-u","-m","lpr.evaluate","--checkpoint",str(checkpoint),"--manifest",str(args.data_dir/"test.jsonl"),"--output",str(args.run_dir/"test_full.json"),"--threshold",str(threshold), *protocol_args],check=True)
     test=json.loads((args.run_dir/"test_full.json").read_text())
     from lpr.evaluate import metrics
     per_source={}
@@ -33,6 +35,9 @@ def main():
     state=torch.load(checkpoint,map_location="cpu",weights_only=False)
     export={key:state[key] for key in ["model","step","model_config","image_size","config","vocabulary"]}
     export["threshold"]=threshold
+    export['inference_protocol'] = json.loads(protocol_path.read_text()) if protocol_path.exists() else None
+    if export['inference_protocol']:
+        export['inference_protocol']['threshold'] = threshold
     export["validation_metrics"]=validation
     export["test_metrics"]=test
     torch.save(export,args.run_dir/"inference.pt")

@@ -27,6 +27,9 @@ def main():
     quality=json.loads((args.data_dir/"quality_report.json").read_text())
     config=yaml.safe_load((args.run_dir/"config.yaml").read_text())
     per_source=json.loads((args.run_dir/"per_source_metrics.json").read_text())
+    inference_note = ("Enhanced inference uses predicted-region beam search and the explicit protocol recorded in validation_full.json; "
+                      "its input scales and confidence scoring differ from the training image size. Threshold calibration retains the configured detection-recall floor. "
+                      "Periodic baseline, single-scale, and multi-scale TensorBoard curves must not be joined.") if val.get('inference_protocol') else "Inference uses the original greedy baseline."
     fig,axes=plt.subplots(2,2,figsize=(12,8),layout="constrained")
     steps=[r["step"] for r in training]
     axes[0,0].plot(steps,[r["loss"] for r in training],label="Total loss")
@@ -97,6 +100,7 @@ This report contains measured results from optimizer step {test['step']}. It is 
 - Peak allocated CUDA memory: {max(r['gpu_peak_gib'] for r in training):.2f} GiB.
 - Median steady-training throughput: {np.median([r['steps_per_second'] for r in stable])*32:.1f} images/s (excludes periodic evaluation/checkpoint time).
 - Threshold {test['confidence_threshold']:.2f} was selected on full project validation and then fixed for test. No NMS is used.
+- {inference_note}
 
 ## Results
 
