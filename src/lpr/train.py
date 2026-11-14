@@ -48,9 +48,12 @@ def main():
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--run-dir")
     parser.add_argument("--resume")
+    parser.add_argument('--initialize-from', help='Load weights and vocabulary only; start a separate optimizer and step counter')
     parser.add_argument("--overfit", type=int, help="Limit training examples and disable image augmentation")
     parser.add_argument("--no-eval", action="store_true", help="Profiling only")
     args = parser.parse_args()
+    if args.resume and args.initialize_from:
+        parser.error('--resume and --initialize-from are mutually exclusive')
     config = yaml.safe_load(Path(args.config).read_text())
     for key in ["steps", "batch_size", "run_dir"]:
         if getattr(args, key) is not None:
@@ -73,7 +76,15 @@ def main():
         if ready["train_images"] < config["minimum_train_images"]:
             raise ValueError("Quality-screened training dataset is below the required minimum")
     tokenizer = Tokenizer.load(data_dir / "vocabulary.json")
-    model = PlateModel(len(tokenizer), pretrained=not bool(args.resume), **config["model"]).to(device)
+    model = PlateModel(len(tokenizer), pretrained=not bool(args.resume or args.initialize_from), **config["model"]).to(device)
+    initialization_step = 0
+    if args.initialize_from:
+        initialization = torch.load(args.initialize_from, map_location='cpu', weights_only=False)
+        if initialization['vocabulary'] != {'characters':tokenizer.characters,'max_length':tokenizer.max_length}:
+            raise ValueError('Initialization vocabulary differs from the training vocabulary')
+        model.load_state_dict(initialization['model'])
+        initialization_step = initialization['step']
+        del initialization
     groups = {}
     for name, parameter in model.named_parameters():
         backbone = name.startswith("backbone.vit.")
@@ -87,8 +98,9 @@ def main():
     criterion = SetCriterion()
     train_data = PlateDataset(data_dir / "train.jsonl", tuple(config["image_size"]), augment=not bool(args.overfit),
                               limit=args.overfit, allow_source_coverage=config["allow_source_coverage"],
-                              synthetic_probability=0.0 if args.overfit else config.get("synthetic_probability", 0.0))
-    val_manifest = data_dir / config.get("periodic_val_manifest", "val.jsonl")
+                              synthetic_probability=0.0 if args.overfit else config.get("synthetic_probability", 0.0),
+                              augmentation=config.get('augmentation'))
+    val_manifest = Path(config['validation_manifest']) if config.get('validation_manifest') else data_dir / config.get("periodic_val_manifest", "val.jsonl")
     val_digest = hashlib.sha256(val_manifest.read_bytes()).hexdigest()
     val_tag = config.get("validation_tag", "validation")
     val_data = PlateDataset(val_manifest, tuple(config["image_size"]), limit=config["eval_limit"])
@@ -100,7 +112,12 @@ def main():
         probabilities = config["source_probabilities"]
         if set(source_counts) - set(probabilities):
             raise ValueError("Training source missing from configured mixture")
-        weights = [probabilities[record["source"]] / source_counts[record["source"]] for record in train_data.records]
+        if config.get('province_sampling'):
+            from .sampling import province_balanced_weights
+            weights, sampling = province_balanced_weights(train_data.records, probabilities, **config['province_sampling'])
+            (run_dir/'sampling.json').write_text(json.dumps(sampling,ensure_ascii=True,indent=2)+'\n')
+        else:
+            weights = [probabilities[record["source"]] / source_counts[record["source"]] for record in train_data.records]
         sampler = WeightedRandomSampler(weights, num_samples=len(train_data), replacement=True, generator=generator)
     loader = DataLoader(train_data, batch_size=config["batch_size"], shuffle=sampler is None, sampler=sampler, num_workers=config["workers"],
                         pin_memory=True, persistent_workers=config["workers"] > 0, collate_fn=collate,
@@ -116,6 +133,10 @@ def main():
                 "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()),
                 "coverage": config["coverage_note"], "validation_manifest_sha256": val_digest,
                 "validation_tag": val_tag, "initialization": "Restored checkpoint." if args.resume else "ImageNet-pretrained ViT; detection and text heads random."}
+    if args.initialize_from:
+        metadata.update(initialization='Weights-only initialization; optimizer, RNG seed, and local step counter are new.',
+                        initialization_checkpoint=args.initialize_from, initialization_step=initialization_step,
+                        planned_additional_steps=config['steps'])
     (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(metadata), flush=True)
     writer.add_text("run/metadata", json.dumps(metadata, indent=2), 0)
@@ -136,9 +157,23 @@ def main():
         np.random.set_state(state["numpy_rng"]); random.setstate(state["python_rng"])
         print("Resumed optimizer/model/RNG state; data workers start a new shuffled iterator.", flush=True)
     def validate():
-        records = collect_predictions(model, val_loader, tokenizer)
-        selected_threshold, _ = calibrate_threshold(records)
+        previous_precision = torch.get_float32_matmul_precision()
+        torch.set_float32_matmul_precision('highest')
+        if config.get('validation_protocol'):
+            from .inference import collect_protocol_predictions
+            protocol = json.loads(Path(config['validation_protocol']).read_text())
+            protocol.update(batch_size=4, region_batch_size=32)
+            records = collect_protocol_predictions(model, str(val_manifest), tokenizer, protocol)
+        else:
+            records = collect_predictions(model, val_loader, tokenizer)
+        torch.set_float32_matmul_precision(previous_precision)
+        if 'fixed_validation_threshold' in config:
+            selected_threshold = config['fixed_validation_threshold']
+        else:
+            selected_threshold, _ = calibrate_threshold(records)
         values = metrics(records, selected_threshold)
+        from .recognition_diagnostics import character_diagnostics
+        values.update(character_diagnostics(records, selected_threshold))
         values.update({"step": step, "split": val_tag, "coverage": config["coverage_note"],
                        "manifest_sha256": val_digest})
         stem = "val" if val_tag == "validation" else val_tag
@@ -151,12 +186,16 @@ def main():
         return selected_threshold, values
 
     baseline_metrics = {}
-    if args.resume and config.get("evaluate_on_resume", False):
+    if not args.no_eval and (args.resume or args.initialize_from) and config.get("evaluate_on_resume", False):
         threshold, baseline_metrics = validate()
         # Include the unchanged resumed model in selection on the new pool.
         baseline_score = (baseline_metrics["e2e_f1"], baseline_metrics["detection_f1"])
         if baseline_score > best_score:
             best_score = baseline_score
+            state = {'model':model.state_dict(),'optimizer':optimizer.state_dict(),'step':step,'model_config':config['model'],
+                     'torch_rng':torch.get_rng_state(),'cuda_rng':torch.cuda.get_rng_state_all(),
+                     'numpy_rng':np.random.get_state(),'python_rng':random.getstate(),
+                     'image_size':config['image_size'],'vocabulary':{'characters':tokenizer.characters,'max_length':tokenizer.max_length}}
             state.update(config=config, threshold=threshold, best_score=best_score,
                          last_metrics=baseline_metrics, validation_manifest_sha256=val_digest)
             atomic_save(state, run_dir / "best.pt")
@@ -193,7 +232,8 @@ def main():
             outputs = model(images, masks, dn)
             det_loss, components, assignments = criterion(outputs, targets, dn)
             ocr_loss, text_count = recognition_loss(model, outputs, targets, assignments, tokenizer,
-                                                    gt_probability=gt_probability, jitter=0.03 if step > 100 else 0)
+                                                    gt_probability=gt_probability, jitter=0.03 if step > 100 else 0,
+                                                    text_settings=config.get('recognition_weighting'))
             loss = det_loss + text_weight * ocr_loss
         if not torch.isfinite(loss):
             raise FloatingPointError(f"Non-finite loss at step {step}")
@@ -245,6 +285,8 @@ def main():
                      "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all(),
                      "numpy_rng": np.random.get_state(), "python_rng": random.getstate()}
             atomic_save(state, run_dir / "last.pt")
+            if step % config.get('retain_checkpoint_every',config['steps']) == 0:
+                atomic_save(state, run_dir / f'step_{step:06d}.pt')
             if new_best:
                 atomic_save(state, run_dir / "best.pt")
     writer.close()

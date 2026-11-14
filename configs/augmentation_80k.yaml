@@ -1,0 +1,58 @@
+# New phase: 80,000 additional updates initialized from baseline step 20,000.
+seed: 20261115
+data_dir: data/manifests/project80
+run_dir: runs/augmentation_80k
+image_size: [512, 896]
+batch_size: 32
+workers: 12
+steps: 80000
+eval_every: 1000
+early_eval_steps: [200]
+eval_limit: null
+validation_manifest: data/validation/independent_v1/val_core.jsonl
+validation_tag: independent_core
+validation_protocol: configs/inference_reviewed.json
+fixed_validation_threshold: 0.8
+evaluate_on_resume: true
+checkpoint_every: 1000
+retain_checkpoint_every: 5000
+learning_rate: 0.0001
+backbone_learning_rate: 0.00001
+weight_decay: 0.05
+warmup_steps: 1000
+freeze_backbone_steps: 0
+gt_crop_steps: 1000
+text_ramp_steps: 1
+denoising_start: 0
+denoising_groups: 2
+allow_source_coverage: false
+synthetic_probability: 0.15
+augmentation:
+  crop_probability: 0.6
+  rotation_probability: 0.6
+  color_probability: 0.8
+  degrade_probability: 0.15
+province_sampling:
+  power: 1.0
+  cap: 5.0
+recognition_weighting:
+  province_weight: 2.0
+  digit_17_weight: 1.5
+  digit_17_margin_weight: 0.1
+require_ready: true
+minimum_train_images: 30000
+source_probabilities:
+  crpd_multi: 0.25
+  crpd_double: 0.20
+  ccpd_base: 0.30
+  ccpd_green: 0.10
+  ccpd_robustness: 0.15
+coverage_note: "Training-only augmentations preserve instance correspondence. Cut neighboring plates become ignore regions. Source real-image annotations remain partial; synthetic composition probability is 0.15. The frozen core is now used for validation monitoring and selection, not a final untouched test set."
+model:
+  dim: 256
+  num_queries: 16
+  detection_layers: 6
+  text_layers: 4
+  heads: 8
+  max_length: 16
+  backbone: vit_small_patch16_224.augreg_in21k_ft_in1k
