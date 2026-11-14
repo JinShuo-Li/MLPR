@@ -7,7 +7,7 @@ batch_size: 32
 workers: 8
 steps: 20000
 eval_every: 1000
-early_eval_steps: [250, 500]
+early_eval_steps: [250, 500, 1250, 1500]
 eval_limit: 96
 periodic_val_manifest: val_preview.jsonl
 checkpoint_every: 1000

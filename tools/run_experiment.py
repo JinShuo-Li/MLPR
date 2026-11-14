@@ -14,6 +14,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--config',default='configs/mixed_pilot.yaml')
     parser.add_argument('--publish-report',action='store_true')
+    parser.add_argument('--resume',help='Resume an existing optimizer checkpoint to the configured total step count')
     args=parser.parse_args()
     config=yaml.safe_load(Path(args.config).read_text())
     data_dir=Path(config['data_dir']);run_dir=Path(config['run_dir'])
@@ -28,7 +29,9 @@ def main():
     try:
         save('starting_training')
         with (run_dir/'console.log').open('a',buffering=1) as log:
-            process=subprocess.Popen([sys.executable,'-u','-m','lpr.train','--config',args.config],stdout=log,stderr=subprocess.STDOUT)
+            command=[sys.executable,'-u','-m','lpr.train','--config',args.config]
+            if args.resume:command.extend(['--resume',args.resume])
+            process=subprocess.Popen(command,stdout=log,stderr=subprocess.STDOUT)
             save('training',training_pid=process.pid)
             code=process.wait()
         if code:raise RuntimeError(f'Training failed with exit code {code}; inspect {run_dir/"console.log"}')
