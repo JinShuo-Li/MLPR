@@ -2,6 +2,8 @@
 
 **Detect and read multiple license plates directly from a full image.**
 
+[Results gallery: 10 challenging successes and 5 failures](https://jinshuo-li.github.io/vit-detr-alpr/) · Randomly sampled from the frozen independent core using the final step-20,000 model.
+
 A PyTorch implementation combining a pretrained Vision Transformer, **16 learned plate queries**, a deformable DETR decoder, and a shared autoregressive text decoder. Queries represent plate instances; characters are decoded inside each predicted region.
 
 The project includes dataset preparation and auditing, mixed-source training, checkpoint recovery, full-image evaluation, multiscale inference, and TensorBoard monitoring. The model has **34.47M parameters** and completed **20,000 optimizer steps** on **252,154 training images** with physical batch size **32**. Examples below remain the historical **step-7,000** snapshot. The [completed-run audit](reports/training_postmortem/README.md) explains the generalization failures; the [new frozen validation set](reports/independent_validation_v1/README.md) separates 173 strict-core scenes, 34 detection-supplement scenes, and 21 same-source green controls.

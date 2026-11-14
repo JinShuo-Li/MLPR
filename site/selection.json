@@ -1,0 +1,1108 @@
+{
+  "seed": 20261114,
+  "threshold": 0.8,
+  "step": 20000,
+  "eligible_challenging_successes": 12,
+  "eligible_failures": 75,
+  "selection": "Sorted case IDs, random.Random(seed), successes then failures; no resampling",
+  "checkpoint_sha256": "b0f707889b2098ce77d06a15fe96209ad7bcdcf2ed8ce4154c91579043b711ce",
+  "freeze_sha256": "58a60237dbd6a7f4c43d5ffbe9c2548a2c3acb9e00fe4c27f18966e3a11c2c09",
+  "core_metrics": {
+    "images": 173,
+    "confidence_threshold": 0.8,
+    "gt_plates": 177,
+    "readable_gt_plates": 177,
+    "predicted_plates": 171,
+    "detection_precision": 0.9707602339181286,
+    "detection_recall": 0.9378531073446328,
+    "detection_f1": 0.9540229885057471,
+    "e2e_precision": 0.5964912280701754,
+    "e2e_recall": 0.576271186440678,
+    "e2e_f1": 0.5862068965517242,
+    "localized_readable_plates": 166,
+    "localized_ocr_exact_accuracy": 0.6144578313253012,
+    "localized_ocr_cer": 0.06540447504302926,
+    "mean_count_error": 0.06936416184971098,
+    "full_scene_success_rate": 0.5664739884393064,
+    "duplicate_predictions": 2,
+    "matched_query_usage": [
+      3,
+      1,
+      0,
+      0,
+      10,
+      44,
+      5,
+      0,
+      8,
+      52,
+      10,
+      1,
+      7,
+      21,
+      4,
+      0
+    ],
+    "by_plate_count": {
+      "1": {
+        "recall": 0.9345238095238095,
+        "precision": 0.9751552795031055,
+        "gt_plates": 168
+      },
+      "0": {
+        "recall": 0.0,
+        "precision": 0.0,
+        "gt_plates": 0
+      },
+      "2": {
+        "recall": 1.0,
+        "precision": 0.8571428571428571,
+        "gt_plates": 6
+      },
+      "3-4": {
+        "recall": 1.0,
+        "precision": 1.0,
+        "gt_plates": 3
+      }
+    },
+    "ap50": 0.9628078931913363,
+    "ap50_95": 0.6138358348663631
+  },
+  "cases": [
+    {
+      "case": "C040",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-01.webp",
+      "source_image_sha256": "63765cf85ab91c04f753d11713cded36d5f691e866947f0cda4e99487659a488",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              250,
+              174
+            ],
+            [
+              308,
+              174
+            ],
+            [
+              308,
+              195
+            ],
+            [
+              250,
+              195
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u9c81R00000",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u9c81R00000",
+          "matched_gt_text": "\u9c81R00000",
+          "score": 0.9322335809425653,
+          "status": "exact",
+          "box_xyxy": [
+            248.1622478099728,
+            171.32268324494362,
+            308.5751934246996,
+            195.37398442626
+          ],
+          "quad": [
+            [
+              248.38626098632812,
+              173.8476104736328
+            ],
+            [
+              307.9889221191406,
+              171.29478454589844
+            ],
+            [
+              308.25439453125,
+              192.41453552246094
+            ],
+            [
+              248.96240234375,
+              195.342041015625
+            ]
+          ],
+          "crop_asset": "assets/case-01-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C053",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-02.webp",
+      "source_image_sha256": "2ff09aa4946d01aec4a696f5474ffe561ca99208e2cc1b18a3cc617f7e6afdc0",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              1126,
+              763
+            ],
+            [
+              1273,
+              763
+            ],
+            [
+              1273,
+              808
+            ],
+            [
+              1126,
+              808
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u6d59B7C289",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u6d59B7C289",
+          "matched_gt_text": "\u6d59B7C289",
+          "score": 0.9832576258936712,
+          "status": "exact",
+          "box_xyxy": [
+            1124.272563457489,
+            761.1509827714317,
+            1271.4915204048157,
+            804.7941469871263
+          ],
+          "quad": [
+            [
+              1124.83203125,
+              761.1519165039062
+            ],
+            [
+              1271.087158203125,
+              762.7919311523438
+            ],
+            [
+              1271.240966796875,
+              804.384033203125
+            ],
+            [
+              1124.5264892578125,
+              804.4185791015625
+            ]
+          ],
+          "crop_asset": "assets/case-02-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C183",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-03.webp",
+      "source_image_sha256": "1b292bcc13a1d1da11d46309c4de8164a1c0c0c00892cecad88c87addff5d15d",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              264,
+              161
+            ],
+            [
+              318,
+              161
+            ],
+            [
+              318,
+              189
+            ],
+            [
+              264,
+              189
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u7518HB1201",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u7518HB1201",
+          "matched_gt_text": "\u7518HB1201",
+          "score": 0.9620474589100638,
+          "status": "exact",
+          "box_xyxy": [
+            267.6160568371415,
+            160.15450836718082,
+            317.162430845201,
+            187.981880530715
+          ],
+          "quad": [
+            [
+              267.66387939453125,
+              164.91015625
+            ],
+            [
+              316.4124450683594,
+              160.15452575683594
+            ],
+            [
+              317.1838684082031,
+              183.25341796875
+            ],
+            [
+              268.3690490722656,
+              187.96871948242188
+            ]
+          ],
+          "crop_asset": "assets/case-03-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C177",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-04.webp",
+      "source_image_sha256": "1400fb874285d95d0e564532fd468ad75231f1b1aabb73d23d2a27a811a251f9",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              165,
+              293
+            ],
+            [
+              255,
+              293
+            ],
+            [
+              255,
+              330
+            ],
+            [
+              165,
+              330
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u9102F66B66",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u9102F66B66",
+          "matched_gt_text": "\u9102F66B66",
+          "score": 0.9995196589913036,
+          "status": "exact",
+          "box_xyxy": [
+            169.22946215173647,
+            298.37209310755134,
+            252.1889926496279,
+            325.5808423496783
+          ],
+          "quad": [
+            [
+              169.4573211669922,
+              298.6378173828125
+            ],
+            [
+              251.75607299804688,
+              298.6095886230469
+            ],
+            [
+              251.9231719970703,
+              325.4023132324219
+            ],
+            [
+              169.48138427734375,
+              325.2885437011719
+            ]
+          ],
+          "crop_asset": "assets/case-04-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C041",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-05.webp",
+      "source_image_sha256": "4543bd8d19241ef9b85ee956d69484ef5f20387f5cfa5055354a5e18f7ed77ef",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              106,
+              169
+            ],
+            [
+              191,
+              169
+            ],
+            [
+              191,
+              194
+            ],
+            [
+              106,
+              194
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u8fbdASB250",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u8fbdASB250",
+          "matched_gt_text": "\u8fbdASB250",
+          "score": 0.9979887106731979,
+          "status": "exact",
+          "box_xyxy": [
+            106.044815673169,
+            168.66352127492428,
+            191.16922761657582,
+            196.63909389078617
+          ],
+          "quad": [
+            [
+              106.36564636230469,
+              168.7471923828125
+            ],
+            [
+              190.53277587890625,
+              169.03916931152344
+            ],
+            [
+              190.94583129882812,
+              196.5473175048828
+            ],
+            [
+              106.44488525390625,
+              196.1883087158203
+            ]
+          ],
+          "crop_asset": "assets/case-05-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C193",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-06.webp",
+      "source_image_sha256": "911e987c368bcbba9246d9cf77cd1c501a8e1082ee3f28401c46a5b370a562ef",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              393,
+              209
+            ],
+            [
+              495,
+              209
+            ],
+            [
+              495,
+              246
+            ],
+            [
+              393,
+              246
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u5dddA095Q5",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u5dddA095Q5",
+          "matched_gt_text": "\u5dddA095Q5",
+          "score": 0.9976380574205024,
+          "status": "exact",
+          "box_xyxy": [
+            388.7184237241745,
+            200.7678186893463,
+            499.4225045442581,
+            245.56803488731384
+          ],
+          "quad": [
+            [
+              389.6373291015625,
+              200.7808074951172
+            ],
+            [
+              499.5787658691406,
+              204.31158447265625
+            ],
+            [
+              498.38873291015625,
+              245.59332275390625
+            ],
+            [
+              388.5638427734375,
+              242.02427673339844
+            ]
+          ],
+          "crop_asset": "assets/case-06-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C029",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-07.webp",
+      "source_image_sha256": "a67b588f9633478bf79acb7a86189fe8f7bcf166f099804193ca88582d6b0843",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              177,
+              203
+            ],
+            [
+              277,
+              203
+            ],
+            [
+              277,
+              235
+            ],
+            [
+              177,
+              235
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u664bE66666",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u664bE66666",
+          "matched_gt_text": "\u664bE66666",
+          "score": 0.9946764872468918,
+          "status": "exact",
+          "box_xyxy": [
+            175.3751669037208,
+            200.43323686346412,
+            275.0981041554655,
+            236.16097662225366
+          ],
+          "quad": [
+            [
+              175.76470947265625,
+              200.62513732910156
+            ],
+            [
+              274.726806640625,
+              200.8889923095703
+            ],
+            [
+              274.7344055175781,
+              236.03778076171875
+            ],
+            [
+              175.56385803222656,
+              235.1535186767578
+            ]
+          ],
+          "crop_asset": "assets/case-07-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C128",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-08.webp",
+      "source_image_sha256": "eced4d696d321a6597e753074b385c243f43f51f07186e384104278d9f52acfe",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              117,
+              783
+            ],
+            [
+              310,
+              783
+            ],
+            [
+              310,
+              857
+            ],
+            [
+              117,
+              857
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u6e58A5RM87",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u6e58A5RM87",
+          "matched_gt_text": "\u6e58A5RM87",
+          "score": 0.9952455917633074,
+          "status": "exact",
+          "box_xyxy": [
+            127.71385955810547,
+            781.6184809058905,
+            311.00098419189453,
+            845.0703582912683
+          ],
+          "quad": [
+            [
+              128.5584716796875,
+              783.4774169921875
+            ],
+            [
+              310.35491943359375,
+              781.6049194335938
+            ],
+            [
+              310.26263427734375,
+              843.0719604492188
+            ],
+            [
+              128.0774383544922,
+              844.986572265625
+            ]
+          ],
+          "crop_asset": "assets/case-08-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C277",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-09.webp",
+      "source_image_sha256": "9d3c39f909d0e4491db9cc2c585d962ce76ee67964951eedf3e801b23bb6c57a",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              1185,
+              699
+            ],
+            [
+              1311,
+              699
+            ],
+            [
+              1311,
+              741
+            ],
+            [
+              1185,
+              741
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u7696P77222",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u7696P77222",
+          "matched_gt_text": "\u7696P77222",
+          "score": 0.9990329205949422,
+          "status": "exact",
+          "box_xyxy": [
+            1178.6537504196167,
+            695.4910315936413,
+            1312.4258852005005,
+            737.4304883589091
+          ],
+          "quad": [
+            [
+              1179.02734375,
+              696.9244995117188
+            ],
+            [
+              1311.625732421875,
+              695.48876953125
+            ],
+            [
+              1312.4598388671875,
+              734.8809814453125
+            ],
+            [
+              1179.0762939453125,
+              737.4292602539062
+            ]
+          ],
+          "crop_asset": "assets/case-09-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C075",
+      "category": "success",
+      "challenge": "small plate",
+      "scene_asset": "assets/case-10.webp",
+      "source_image_sha256": "01cbed0c0690da46d85451283c928a4ee48d787546bd6075938fba9ec07b8f07",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              1089,
+              576
+            ],
+            [
+              1218,
+              576
+            ],
+            [
+              1218,
+              620
+            ],
+            [
+              1089,
+              620
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u8c6bK91239",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u8c6bK91239",
+          "matched_gt_text": "\u8c6bK91239",
+          "score": 0.9222582431190602,
+          "status": "exact",
+          "box_xyxy": [
+            1081.171875,
+            575.7255017525159,
+            1213.9004516601562,
+            618.8614292979004
+          ],
+          "quad": [
+            [
+              1081.7794189453125,
+              575.7586059570312
+            ],
+            [
+              1213.8057861328125,
+              577.673828125
+            ],
+            [
+              1213.5662841796875,
+              618.7041625976562
+            ],
+            [
+              1081.070556640625,
+              617.7662353515625
+            ]
+          ],
+          "crop_asset": "assets/case-10-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C060",
+      "category": "failure",
+      "challenge": "wrong text",
+      "scene_asset": "assets/case-11.webp",
+      "source_image_sha256": "856265e6f73381d09e4788fb2d28caca14cf155f44409b2508242ab8ad02c124",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              63,
+              85
+            ],
+            [
+              182,
+              85
+            ],
+            [
+              182,
+              161
+            ],
+            [
+              63,
+              161
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u82cfEA78M7",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u82cfEA78M1",
+          "matched_gt_text": "\u82cfEA78M7",
+          "score": 0.9647554171846906,
+          "status": "wrong text",
+          "box_xyxy": [
+            66.93526372946847,
+            87.05511219799519,
+            178.73887956810745,
+            159.52797810733318
+          ],
+          "quad": [
+            [
+              68.08850860595703,
+              86.76537322998047
+            ],
+            [
+              178.50515747070312,
+              105.03178405761719
+            ],
+            [
+              177.28538513183594,
+              159.6861114501953
+            ],
+            [
+              66.52070617675781,
+              141.4805450439453
+            ]
+          ],
+          "crop_asset": "assets/case-11-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C010",
+      "category": "failure",
+      "challenge": "wrong text",
+      "scene_asset": "assets/case-12.webp",
+      "source_image_sha256": "7e6ac97ba2e9f4e1d6774cf67c1b03e0d641e380ad563eb263b00c17ec07bb27",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              159,
+              132
+            ],
+            [
+              219,
+              132
+            ],
+            [
+              219,
+              158
+            ],
+            [
+              159,
+              158
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u5409O00540",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u5409000540",
+          "matched_gt_text": "\u5409O00540",
+          "score": 0.9571254066672452,
+          "status": "wrong text",
+          "box_xyxy": [
+            159.0079616097843,
+            134.22650860622525,
+            216.20904978583843,
+            153.24874175712466
+          ],
+          "quad": [
+            [
+              159.27328491210938,
+              134.2140350341797
+            ],
+            [
+              216.12655639648438,
+              134.9602813720703
+            ],
+            [
+              215.86863708496094,
+              153.2617950439453
+            ],
+            [
+              159.0472412109375,
+              152.5521240234375
+            ]
+          ],
+          "crop_asset": "assets/case-12-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C180",
+      "category": "failure",
+      "challenge": "wrong text",
+      "scene_asset": "assets/case-13.webp",
+      "source_image_sha256": "87d58b845a0ed408062371a2c290a75a90073b52c6221fa64ef29eacfd03edfe",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              142,
+              145
+            ],
+            [
+              317,
+              145
+            ],
+            [
+              317,
+              205
+            ],
+            [
+              142,
+              205
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u5180R36636",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u5180R36666",
+          "matched_gt_text": "\u5180R36636",
+          "score": 0.9461083805270931,
+          "status": "wrong text",
+          "box_xyxy": [
+            143.19437877430636,
+            136.9797079861164,
+            316.8972580629237,
+            209.14128240942955
+          ],
+          "quad": [
+            [
+              143.87025451660156,
+              152.76504516601562
+            ],
+            [
+              315.720458984375,
+              137.1217498779297
+            ],
+            [
+              316.03851318359375,
+              193.28546142578125
+            ],
+            [
+              144.29696655273438,
+              209.33506774902344
+            ]
+          ],
+          "crop_asset": "assets/case-13-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C320",
+      "category": "failure",
+      "challenge": "wrong text",
+      "scene_asset": "assets/case-14.webp",
+      "source_image_sha256": "4e464b6c97b6a493765d2de18128bd2b970f36745a91a5bf92b673d00b7ff261",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              91,
+              208
+            ],
+            [
+              168,
+              208
+            ],
+            [
+              168,
+              234
+            ],
+            [
+              91,
+              234
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u6842A88888",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u82cfA88888",
+          "matched_gt_text": "\u6842A88888",
+          "score": 0.9221456475716323,
+          "status": "wrong text",
+          "box_xyxy": [
+            89.33338811588155,
+            205.22825919091702,
+            168.8675196729235,
+            233.54871310293674
+          ],
+          "quad": [
+            [
+              89.8819351196289,
+              205.22422790527344
+            ],
+            [
+              168.71279907226562,
+              207.62057495117188
+            ],
+            [
+              168.2364501953125,
+              233.56588745117188
+            ],
+            [
+              89.47598266601562,
+              231.12875366210938
+            ]
+          ],
+          "crop_asset": "assets/case-14-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    },
+    {
+      "case": "C164",
+      "category": "failure",
+      "challenge": "wrong text",
+      "scene_asset": "assets/case-15.webp",
+      "source_image_sha256": "4d6d9582ae12f374ab6b381a0472bebaf23eb495873b5c93c30121ffdbd00669",
+      "ground_truth": [
+        {
+          "quad": [
+            [
+              125,
+              169
+            ],
+            [
+              199,
+              169
+            ],
+            [
+              199,
+              199
+            ],
+            [
+              125,
+              199
+            ]
+          ],
+          "quad_valid": false,
+          "text": "\u9655K00004",
+          "text_valid": true,
+          "type": -1,
+          "instance_id": "0"
+        }
+      ],
+      "predictions": [
+        {
+          "prediction": 1,
+          "text": "\u8c6bK00004",
+          "matched_gt_text": "\u9655K00004",
+          "score": 0.9589246148894688,
+          "status": "wrong text",
+          "box_xyxy": [
+            124.5167112850752,
+            166.35695844888687,
+            198.05123552728872,
+            199.7586116194725
+          ],
+          "quad": [
+            [
+              124.57478332519531,
+              174.54428100585938
+            ],
+            [
+              197.04588317871094,
+              166.3342742919922
+            ],
+            [
+              197.94126892089844,
+              191.5712890625
+            ],
+            [
+              125.52655792236328,
+              199.7530975341797
+            ]
+          ],
+          "crop_asset": "assets/case-15-p1.webp"
+        }
+      ],
+      "missed_gt_indices": []
+    }
+  ]
+}
