@@ -16,6 +16,16 @@ from lpr.tokenizer import Tokenizer
 from tools.validation_isolation import read_manifest
 
 
+def write_tensorboard(result, output, step):
+    from torch.utils.tensorboard import SummaryWriter
+    with SummaryWriter(str(Path(output) / 'tensorboard')) as writer:
+        for partition, values in result.items():
+            for threshold in ['0.5', '0.8']:
+                for name, value in values[threshold].items():
+                    if isinstance(value, (int, float)):
+                        writer.add_scalar(f'{partition}/threshold_{threshold}/{name}', value, step)
+
+
 def remove_ignored_predictions(records, annotations, image_size):
     """Ignore IoA >= .5; protect every regular-GT IoU >= .5 prediction, including duplicates."""
     rows = deepcopy(records)
@@ -104,6 +114,7 @@ def main():
                 str(t): sum(p['score'] >= t for r in group for p in r['ignored_predictions']) for t in [.5, .8]}
         print(f'Completed {name}: {len(rows)} images', flush=True)
     (args.output / 'metrics.json').write_text(json.dumps(result, indent=2) + '\n')
+    write_tensorboard(result, args.output, step)
     (args.output / 'COMPLETE.json').write_text(json.dumps({'checkpoint_step': step, 'holdout_version': 'independent_v1'}) + '\n')
     print(json.dumps(result, indent=2))
 
