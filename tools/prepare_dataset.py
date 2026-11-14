@@ -102,10 +102,14 @@ def assess_object(obj, image, image_size):
         reasons.append("severe_exposure")
     if width * model_scale < 40 or height * model_scale < 8:
         reasons.append("insufficient_model_resolution")
-    return {**obj, "text":text, "quad_valid":True, "text_valid":not reasons,
+    text_reasons=[reason for reason in reasons if reason=='missing_or_unsupported_text']
+    if '\u5b57' in text:
+        text_reasons.append('unreadable_text_placeholder')
+    return {**obj, "text":text, "quad_valid":True, "text_valid":not text_reasons,
             "quality":{"contrast_std":round(contrast,3), "laplacian_variance":round(sharpness,3),
                        "extreme_fraction":round(extreme_fraction,4), "model_height":round(height*model_scale,3),
-                       "model_width":round(width*model_scale,3), "ocr_mask_reasons":reasons}}
+                       "model_width":round(width*model_scale,3), "ocr_mask_reasons":text_reasons,
+                       "pixel_quality_warnings":[reason for reason in reasons if reason not in text_reasons]}}
 
 
 def process(job):
@@ -123,8 +127,6 @@ def process(job):
         assessed = [assess_object(obj,image,image_size) for obj in objects]
         # Drop the whole training image, never silently drop a visible object.
         # Evaluation retains difficult but structurally valid annotations.
-        if split == "train" and not any(obj["text_valid"] for obj in assessed):
-            raise ValueError("no_usable_ocr_target")
         for index, obj in enumerate(assessed):
             obj["instance_id"] = str(index)
         return {"schema_version":"1.1", "image_id":f"{source}/{split}/{path.stem}", "image_path":str(path.resolve()),
