@@ -1,6 +1,6 @@
 # Inference Protocol and Success Metrics
 
-## Implemented baseline
+## Original baseline
 
 The evaluator preserves aspect ratio inside a 512 by 896 canvas with bottom/right padding. Sixteen queries predict plate geometry and foreground scores. OCR uses predicted quadrilaterals and greedy autoregressive decoding, with a maximum of 16 characters and EOS termination. PAD, BOS, and UNK cannot be emitted. There is no beam search, plate-format constraint, NMS, top-k count selection, or test-time augmentation.
 
@@ -37,3 +37,19 @@ These are proposed experiments, not implemented improvements or measured gains. 
 6. Consider higher-resolution or multi-scale inference after cheaper protocol changes. The backbone's token count, latency, and memory increase, and training shares the GPU. Do not interrupt the active 20k-step run for speculative sweeps.
 
 Keep separate protocol identifiers and manifest hashes for all comparisons. The original 95-image pool and reviewed 105-image pool have different annotation completeness, source composition, and OCR eligibility; their score difference is not a controlled inference-protocol gain.
+
+## Implemented enhanced protocol
+
+The resource-bounded comparison and its selected protocol are now implemented. See [measured comparisons](../reports/inference_protocol/README.md). `configs/inference_reviewed.json` selects two original-image input scales, 512 by 896 and 768 by 1344, with beam width 3. Predicted boxes are associated across scales by one-to-one IoU matching at 0.5, without GT correspondence. Each association selects the transcription with higher length-normalized OCR confidence and the maximum detection score. Unmatched detections remain candidates. Final score is detection score times OCR confidence, accepted at 0.5. This is explicit cross-scale association, not a claim of learned query correspondence across scales.
+
+The selected setting preserves at least 97% validation detection recall during protocol calibration and must not reduce calibration-pool scene success relative to the baseline. These selection conditions do not guarantee recall on future data. Fixed parameters selected at step 4000 are used for subsequent checkpoint comparisons. The final validation/test workflow also consumes the saved protocol, recalibrates its threshold on validation with the recall floor, and exports that threshold with the protocol. The test set has not been used for this selection.
+
+The watcher logs `validation_inference_control/` and `validation_multiscale_fixed/` without restarting or changing the active batch-32 training process. Periodic `validation_reviewed/` remains the original in-process inference protocol. A 12% CUDA allocator limit bounds the separate inference process; actual reserved allocation is reported alongside evaluation latency. Time measurements made during concurrent training are not isolated deployment latency benchmarks. Combined-score AP ranks by detection times OCR confidence and must not be described as pure detection-head AP.
+
+Explicit evaluation example:
+
+```bash
+python -m lpr.evaluate --checkpoint runs/mixed_pilot/last.pt \
+  --manifest data/manifests/project80/val_reviewed.jsonl \
+  --protocol configs/inference_reviewed.json --output runs/manual_enhanced.json
+```
