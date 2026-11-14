@@ -1,0 +1,20 @@
+{
+  "repo_url": "https://huggingface.co/jinshuoli/vit-detr-alpr-checkpoints",
+  "private": true,
+  "commit": "41fc38e471e8a39a61cca5b781fd74fd5a7df7db",
+  "files": [
+    {
+      "file": "base_step_015000.pt",
+      "step": 15000,
+      "bytes": 414184445,
+      "sha256": "43821595ff3816d55e3ca751690bc846db12bf189bce5680695f7c954a8c8856"
+    },
+    {
+      "file": "base_step_020000.pt",
+      "step": 20000,
+      "bytes": 414184445,
+      "sha256": "c51442b0f01415d3c1026f805f9115404d46b67f8982ac802d84b8ca7e5d1576"
+    }
+  ],
+  "remote_sha256_verified": true
+}
