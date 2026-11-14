@@ -22,7 +22,9 @@ class PlateDataset(Dataset):
 
     def compose(self, record, image):
         """Known-complete procedural scenes made only from annotated plate pixels."""
-        oh, ow = self.image_size
+        target_h,target_w=self.image_size
+        scale=min(target_h/image.shape[0],target_w/image.shape[1])
+        oh,ow=round(image.shape[0]*scale),round(image.shape[1]*scale)
         color = np.random.uniform(35, 170, (1, 1, 3))
         background = np.clip(color + np.random.normal(0, 8, (oh, ow, 3)), 0, 255).astype(np.uint8)
         for _ in range(12):
@@ -30,17 +32,21 @@ class PlateDataset(Dataset):
             b = (random.randrange(ow), random.randrange(oh))
             cv2.line(background, a, b, tuple(int(x) for x in np.random.randint(30, 210, 3)), random.randint(1, 8))
         candidates = [obj for obj in record["objects"] if obj["text_valid"]]
-        count = random.randint(0, 6) if candidates else 0
+        count = random.randint(0, 6) if candidates and ow>=128 and oh>=96 else 0
         objects = []
-        cells = random.sample(range(8), count)
+        columns=3 if ow>=600 else 2
+        rows=3 if columns==2 else 2
+        cell_width,cell_height=ow//columns,oh//rows
+        cells = random.sample(range(columns*rows), count)
         for cell in cells:
             obj = random.choice(candidates)
             src = np.float32(obj["quad"])
-            pw = random.randint(90, min(205, ow // 4 - 8))
+            maximum_width=min(205,cell_width-12)
+            pw = random.randint(min(90,maximum_width),maximum_width)
             ratio = np.linalg.norm(src[1] - src[0]) / max(np.linalg.norm(src[3] - src[0]), 1)
-            ph = max(15, min(80, round(pw / ratio)))
-            x = (cell % 4) * ow // 4 + random.randint(3, max(3, ow // 4 - pw - 3))
-            y = (cell // 4) * oh // 2 + random.randint(8, max(8, oh // 2 - ph - 8))
+            ph = max(10,min(80,cell_height-16,round(pw/ratio)))
+            x = (cell % columns) * cell_width + random.randint(3,max(3,cell_width-pw-3))
+            y = (cell // columns) * cell_height + random.randint(8,max(8,cell_height-ph-8))
             dst = np.float32([[x,y],[x+pw,y],[x+pw,y+ph],[x,y+ph]])
             dst += np.random.uniform(-2,2,dst.shape).astype(np.float32)
             transform = cv2.getPerspectiveTransform(src, dst)
@@ -93,6 +99,7 @@ class PlateDataset(Dataset):
         target = {
             "boxes": xyxy_to_cxcywh(xyxy), "quads": quads,
             "ignore_boxes": torch.stack(ignore_boxes) if ignore_boxes else torch.empty(0,4),
+            "valid_extent": torch.tensor([nw/ow,nh/oh],dtype=torch.float32),
             "quad_valid": torch.tensor([obj.get("quad_valid", True) for obj in objects], dtype=torch.bool),
             "texts": [obj["text"] for obj in objects],
             "text_valid": torch.tensor([obj["text_valid"] for obj in objects], dtype=torch.bool),
