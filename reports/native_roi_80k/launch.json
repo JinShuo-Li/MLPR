@@ -1,0 +1,21 @@
+{
+  "launched_utc": "2026-11-14T17:39:42.169675+00:00",
+  "train_pid": 55374,
+  "command": [
+    "/root/miniconda3/envs/lpr/bin/python",
+    "-m",
+    "lpr.train",
+    "--config",
+    "configs/native_roi_80k.yaml",
+    "--resume",
+    "runs/augmentation_80k/last.pt"
+  ],
+  "resume_step": 4020,
+  "native_updates_already_retained": 20,
+  "planned_total_steps": 80000,
+  "batch_size": 32,
+  "tensorboard_port": 6006,
+  "source_archive": "runs/augmentation_80k/native_transition_step_004000",
+  "source_revision": "5a417f0d9c39b4139caf1c520d53aca3d34a51c7",
+  "manual_mining_or_pseudo_labels_added": false
+}

@@ -1,0 +1,19 @@
+{
+  "step": 5080,
+  "batch_size": 32,
+  "planned_endpoint": 80000,
+  "parameters": 34572057,
+  "native_mix": 0.12782546877861023,
+  "province_aux_accuracy_on_latest_training_batch": 0.5945945978164673,
+  "steady_steps_per_second": 0.975480777561674,
+  "peak_allocated_gib": 22.74532413482666,
+  "resume_verified": true,
+  "native_updates_restored": true,
+  "old_adam_migration_receipt": "checkpoint_migration.json",
+  "functional_update_checkpoint_step": 4020,
+  "tensorboard_logdir": "/root/autodl-tmp/licenseplate/runs/augmentation_80k",
+  "checkpoint_step": 5000,
+  "native_updates_in_checkpoint": 1000,
+  "latest_validation_step": 5000,
+  "latest_e2e_f1": 0.7486033519553074
+}
