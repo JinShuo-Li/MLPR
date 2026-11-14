@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vit-detr-alpr"
+version = "0.1.0"
+description = "Multi-instance license plate detection and recognition"
+requires-python = ">=3.11"
+dependencies = ["torch>=2.8", "torchvision>=0.23", "timm>=1.0.20,<1.1", "scipy", "opencv-python-headless", "numpy", "pillow", "pyyaml", "tensorboard"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
