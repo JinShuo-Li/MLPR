@@ -26,7 +26,7 @@ def edit_distance(a, b):
 
 
 @torch.inference_mode()
-def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshold=0.05, gt_ocr=False):
+def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshold=0.05, gt_ocr=False, protocol=None):
     model.eval()
     records = []
     for images, masks, targets in loader:
@@ -38,9 +38,12 @@ def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshol
             batch_ids, query_ids = (scores >= decode_threshold).nonzero(as_tuple=True)
             texts, confidences, truncated = [], [], []
             if len(batch_ids):
+                if protocol is not None:
+                    from .inference import decode_regions
+                    texts, confidences, truncated = decode_regions(model, outputs, batch_ids, query_ids, tokenizer, protocol)
                 # Limit the regional batch to bound evaluation memory in early
                 # training when many unmatched queries have high foreground scores.
-                for start in range(0, len(batch_ids), 64):
+                for start in range(0, len(batch_ids) if protocol is None else 0, 64):
                     bi, qi = batch_ids[start:start+64], query_ids[start:start+64]
                     memory, valid = model.regions(outputs, bi, outputs["quads"][bi, qi], outputs["instances"][bi, qi])
                     tt, cc, hit = model.text.generate(memory, tokenizer, valid)
@@ -65,6 +68,10 @@ def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshol
                               "text_confidence": conf, "length_limit_hit": hit, "query": q})
             gt = [{"box": box.tolist(), "text": target["texts"][j], "readable": bool(target["text_valid"][j])} for j, box in enumerate(target["boxes"].cpu())]
             records.append({"image_id": target["image_id"], "image_path": target["image_path"], "gt": gt, "pred": preds, "gt_region_text": gt_texts.get(b, {})})
+            if protocol is not None:
+                for pred in preds:
+                    pred['detection_score'] = pred['score']
+                    pred['score'] *= pred['text_confidence'] ** protocol.get('text_score_weight', 0.)
     return records
 
 
@@ -161,10 +168,13 @@ def metrics(records, threshold=0.5, include_ap=True):
     return result
 
 
-def calibrate_threshold(records):
-    candidates = [metrics(records, float(t), include_ap=False) for t in np.arange(0.1, 0.91, 0.05)]
+def calibrate_threshold(records, thresholds=None, minimum_recall=0.):
+    candidates = [metrics(records, float(t), include_ap=False) for t in
+                  (np.arange(0.1, 0.91, 0.05) if thresholds is None else thresholds)]
     # If OCR is not yet learned, detection F1 remains a useful secondary criterion.
-    best = max(candidates, key=lambda x: (x["e2e_f1"], x["detection_f1"]))
+    eligible = [v for v in candidates if v['detection_recall'] >= minimum_recall]
+    best = max(eligible, key=lambda x: (x["e2e_f1"], x["detection_f1"])) if eligible else max(
+        candidates, key=lambda x: (x['detection_recall'], x['e2e_f1']))
     return best["confidence_threshold"], candidates
 
 
@@ -176,21 +186,30 @@ def main():
     p.add_argument("--threshold", type=float, default=None)
     p.add_argument("--calibrate", action="store_true", help="Use only with validation data")
     p.add_argument("--gt-ocr", action="store_true")
+    p.add_argument("--protocol", help="Explicit JSON inference protocol; omitted preserves the baseline")
     args = p.parse_args()
     torch.set_num_threads(8)
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     tokenizer = Tokenizer(**checkpoint["vocabulary"])
     model = PlateModel(len(tokenizer), pretrained=False, **checkpoint["model_config"]).cuda()
     model.load_state_dict(checkpoint["model"])
-    dataset = PlateDataset(args.manifest, image_size=tuple(checkpoint["image_size"]))
-    loader = DataLoader(dataset, batch_size=8, num_workers=4, pin_memory=True, collate_fn=collate)
-    records = collect_predictions(model, loader, tokenizer, gt_ocr=args.gt_ocr)
-    threshold = args.threshold if args.threshold is not None else checkpoint.get("threshold", 0.5)
+    protocol = json.loads(Path(args.protocol).read_text()) if args.protocol else None
+    if protocol:
+        from .inference import collect_protocol_predictions
+        records = collect_protocol_predictions(model, args.manifest, tokenizer, protocol, gt_ocr=args.gt_ocr)
+    else:
+        dataset = PlateDataset(args.manifest, image_size=tuple(checkpoint['image_size']))
+        loader = DataLoader(dataset, batch_size=8, num_workers=4, pin_memory=True, collate_fn=collate)
+        records = collect_predictions(model, loader, tokenizer, gt_ocr=args.gt_ocr)
+    threshold = args.threshold if args.threshold is not None else (protocol.get('threshold', .5) if protocol else checkpoint.get("threshold", 0.5))
     sweep = None
     if args.calibrate:
-        threshold, sweep = calibrate_threshold(records)
+        threshold, sweep = calibrate_threshold(records, protocol.get('threshold_candidates') if protocol else None,
+                                               protocol.get('minimum_detection_recall', 0.) if protocol else 0.)
     result = metrics(records, threshold)
     result.update({"step": checkpoint["step"], "protocol": "Official source annotations; predicted regions; no NMS; coverage not certified exhaustive."})
+    if protocol:
+        result['inference_protocol'] = protocol
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(result, indent=2) + "\n")
