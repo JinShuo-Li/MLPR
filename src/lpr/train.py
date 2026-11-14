@@ -1,0 +1,226 @@
+"""Single-GPU training with phased regional supervision and TensorBoard logging."""
+
+import argparse
+import contextlib
+import json
+import math
+import os
+from pathlib import Path
+import random
+import subprocess
+import time
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, WeightedRandomSampler
+from torch.utils.tensorboard import SummaryWriter
+import yaml
+
+from .data import PlateDataset, collate, move_targets
+from .evaluate import collect_predictions, metrics, calibrate_threshold
+from .losses import SetCriterion, make_denoising, recognition_loss
+from .model import PlateModel
+from .tokenizer import Tokenizer
+
+
+def seed_everything(seed):
+    random.seed(seed); np.random.seed(seed); torch.manual_seed(seed); torch.cuda.manual_seed_all(seed)
+
+
+def initialize_worker(worker):
+    seed = torch.initial_seed() % 2**32
+    random.seed(seed); np.random.seed(seed)
+    import cv2
+    cv2.setNumThreads(0)
+
+
+def atomic_save(state, path):
+    temporary = path.with_suffix(".tmp")
+    torch.save(state, temporary)
+    temporary.replace(path)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="configs/mixed_pilot.yaml")
+    parser.add_argument("--steps", type=int)
+    parser.add_argument("--batch-size", type=int)
+    parser.add_argument("--run-dir")
+    parser.add_argument("--resume")
+    parser.add_argument("--overfit", type=int, help="Limit training examples and disable image augmentation")
+    parser.add_argument("--no-eval", action="store_true", help="Profiling only")
+    args = parser.parse_args()
+    config = yaml.safe_load(Path(args.config).read_text())
+    for key in ["steps", "batch_size", "run_dir"]:
+        if getattr(args, key) is not None:
+            config[key] = getattr(args, key)
+    run_dir = Path(config["run_dir"])
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+    seed_everything(config["seed"])
+    torch.set_num_threads(8)
+    torch.backends.cuda.matmul.allow_tf32 = True
+    torch.backends.cudnn.allow_tf32 = True
+    torch.backends.cudnn.benchmark = True
+    torch.set_float32_matmul_precision("high")
+    device = "cuda"
+    if not torch.cuda.is_available():
+        raise RuntimeError("This training entry point requires CUDA")
+    data_dir = Path(config["data_dir"])
+    if config.get("require_ready", False):
+        ready = json.loads((data_dir / "READY.json").read_text())
+        if ready["train_images"] < config["minimum_train_images"]:
+            raise ValueError("Quality-screened training dataset is below the required minimum")
+    tokenizer = Tokenizer.load(data_dir / "vocabulary.json")
+    model = PlateModel(len(tokenizer), pretrained=not bool(args.resume), **config["model"]).to(device)
+    groups = {}
+    for name, parameter in model.named_parameters():
+        backbone = name.startswith("backbone.vit.")
+        decay = parameter.ndim >= 2 and not any(x in name for x in ["embedding", "positions", "references", "queries"])
+        groups.setdefault((backbone, decay), []).append(parameter)
+    optimizer = torch.optim.AdamW([
+        {"params": params, "lr": config["backbone_learning_rate"] if backbone else config["learning_rate"],
+         "initial_lr": config["backbone_learning_rate"] if backbone else config["learning_rate"],
+         "weight_decay": config["weight_decay"] if decay else 0.0}
+        for (backbone, decay), params in groups.items()], fused=True)
+    criterion = SetCriterion()
+    train_data = PlateDataset(data_dir / "train.jsonl", tuple(config["image_size"]), augment=not bool(args.overfit),
+                              limit=args.overfit, allow_source_coverage=config["allow_source_coverage"],
+                              synthetic_probability=0.0 if args.overfit else config.get("synthetic_probability", 0.0))
+    val_data = PlateDataset(data_dir / config.get("periodic_val_manifest", "val.jsonl"), tuple(config["image_size"]), limit=config["eval_limit"])
+    generator = torch.Generator().manual_seed(config["seed"])
+    sampler = None
+    if config.get("source_probabilities"):
+        from collections import Counter
+        source_counts = Counter(record["source"] for record in train_data.records)
+        probabilities = config["source_probabilities"]
+        if set(source_counts) - set(probabilities):
+            raise ValueError("Training source missing from configured mixture")
+        weights = [probabilities[record["source"]] / source_counts[record["source"]] for record in train_data.records]
+        sampler = WeightedRandomSampler(weights, num_samples=len(train_data), replacement=True, generator=generator)
+    loader = DataLoader(train_data, batch_size=config["batch_size"], shuffle=sampler is None, sampler=sampler, num_workers=config["workers"],
+                        pin_memory=True, persistent_workers=config["workers"] > 0, collate_fn=collate,
+                        worker_init_fn=initialize_worker, generator=generator, drop_last=False)
+    val_loader = DataLoader(val_data, batch_size=min(config["batch_size"], 8), shuffle=False, num_workers=4,
+                            pin_memory=True, persistent_workers=True, collate_fn=collate, worker_init_fn=initialize_worker)
+    writer = SummaryWriter(str(run_dir / "tensorboard"))
+    counts = model.parameter_counts()
+    metadata = {"parameters": counts, "vocabulary_size": len(tokenizer), "gpu": torch.cuda.get_device_name(),
+                "gpu_memory_bytes": torch.cuda.get_device_properties(0).total_memory, "torch": torch.__version__,
+                "cuda": torch.version.cuda, "train_images": len(train_data), "periodic_val_images": len(val_data),
+                "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+                "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()),
+                "coverage": config["coverage_note"], "initialization": "ImageNet-pretrained ViT; detection and text heads random."}
+    (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    print(json.dumps(metadata), flush=True)
+    writer.add_text("run/metadata", json.dumps(metadata, indent=2), 0)
+    step, best_score, threshold = 0, (-1., -1.), 0.5
+    if args.resume:
+        state = torch.load(args.resume, map_location="cpu", weights_only=False)
+        model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
+        step = state["step"]; threshold = state.get("threshold", 0.5)
+        best_score = tuple(state.get("best_score", best_score))
+        torch.set_rng_state(state["torch_rng"])
+        torch.cuda.set_rng_state_all(state["cuda_rng"])
+        np.random.set_state(state["numpy_rng"]); random.setstate(state["python_rng"])
+        print("Resumed optimizer/model/RNG state; data workers start a new shuffled iterator.", flush=True)
+    iterator = iter(loader)
+    log_path = run_dir / "train.jsonl"
+    start_time = time.perf_counter()
+    previous_log = start_time
+    train_steps_since_log = 0
+    last_metrics = {}
+    while step < config["steps"]:
+        model.train()
+        frozen = step < config["freeze_backbone_steps"]
+        for parameter in model.backbone.vit.parameters():
+            parameter.requires_grad_(not frozen)
+        if frozen:
+            model.backbone.vit.eval()
+        try:
+            images, masks, targets = next(iterator)
+        except StopIteration:
+            iterator = iter(loader)
+            images, masks, targets = next(iterator)
+        images, masks = images.to(device, non_blocking=True), masks.to(device, non_blocking=True)
+        targets = move_targets(targets, device)
+        warmup = min(1., (step + 1) / config["warmup_steps"])
+        decay = 0.1 + 0.9 * (1 + math.cos(math.pi * step / config["steps"])) / 2
+        for group in optimizer.param_groups:
+            group["lr"] = group["initial_lr"] * warmup * decay
+        gt_probability = max(0., 1 - step / config["gt_crop_steps"])
+        text_weight = min(1., (step + 1) / config["text_ramp_steps"])
+        dn = make_denoising(targets, model.num_queries, config["denoising_groups"]) if step >= config["denoising_start"] else None
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            outputs = model(images, masks, dn)
+            det_loss, components, assignments = criterion(outputs, targets, dn)
+            ocr_loss, text_count = recognition_loss(model, outputs, targets, assignments, tokenizer,
+                                                    gt_probability=gt_probability, jitter=0.03 if step > 100 else 0)
+            loss = det_loss + text_weight * ocr_loss
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"Non-finite loss at step {step}")
+        loss.backward()
+        grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        if not torch.isfinite(grad_norm):
+            raise FloatingPointError(f"Non-finite gradient at step {step}")
+        optimizer.step()
+        step += 1
+        train_steps_since_log += 1
+        if step == 1 or step % 20 == 0:
+            torch.cuda.synchronize()
+            now = time.perf_counter()
+            values = {"step": step, "loss": float(loss.detach()), "ocr": float(ocr_loss.detach()),
+                      **{key: float(value.detach()) for key, value in components.items()},
+                      "grad_norm": float(grad_norm), "gt_probability": gt_probability,
+                      "steps_per_second": train_steps_since_log / (now - previous_log),
+                      "gpu_peak_gib": torch.cuda.max_memory_allocated() / 2**30,
+                      "elapsed_seconds": now - start_time, "readable_instances": text_count,
+                      "learning_rate": max(g["lr"] for g in optimizer.param_groups)}
+            try:
+                telemetry = subprocess.check_output(["nvidia-smi","--query-gpu=utilization.gpu,memory.used,power.draw","--format=csv,noheader,nounits"],text=True,timeout=3).strip().splitlines()[0].split(",")
+                values.update({"gpu_utilization_percent":float(telemetry[0]),"gpu_memory_used_gib":float(telemetry[1])/1024,"gpu_power_w":float(telemetry[2])})
+            except (OSError,ValueError,subprocess.SubprocessError):
+                pass
+            with log_path.open("a") as file:
+                file.write(json.dumps(values) + "\n")
+            for key, value in values.items():
+                if key != "step":
+                    writer.add_scalar(f"train/{key}", value, step)
+            print(json.dumps(values), flush=True)
+            writer.flush()
+            previous_log = now; train_steps_since_log = 0
+        evaluate_now = not args.no_eval and (step % config["eval_every"] == 0 or step in config.get("early_eval_steps",[]) or step == config["steps"])
+        new_best = False
+        if evaluate_now:
+            records = collect_predictions(model, val_loader, tokenizer)
+            threshold, _ = calibrate_threshold(records)
+            last_metrics = metrics(records, threshold)
+            last_metrics.update({"step": step, "split": "validation_prefix", "coverage": config["coverage_note"]})
+            (run_dir / f"val_step_{step:06d}.json").write_text(json.dumps(last_metrics, indent=2) + "\n")
+            for key, value in last_metrics.items():
+                if isinstance(value, (int, float)):
+                    writer.add_scalar(f"validation/{key}", value, step)
+            score = (last_metrics["e2e_f1"], last_metrics["detection_f1"])
+            new_best = score > best_score
+            if new_best:
+                best_score = score
+            print("VALIDATION " + json.dumps(last_metrics), flush=True)
+            writer.flush()
+            previous_log = time.perf_counter(); train_steps_since_log = 0
+        if step % config["checkpoint_every"] == 0 or step == config["steps"] or new_best:
+            state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "step": step,
+                     "model_config": config["model"], "image_size": config["image_size"], "config": config,
+                     "vocabulary": {"characters": tokenizer.characters, "max_length": tokenizer.max_length},
+                     "threshold": threshold, "best_score": best_score, "last_metrics": last_metrics,
+                     "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all(),
+                     "numpy_rng": np.random.get_state(), "python_rng": random.getstate()}
+            atomic_save(state, run_dir / "last.pt")
+            if new_best:
+                atomic_save(state, run_dir / "best.pt")
+    writer.close()
+    print(f"Finished {step} optimizer steps. Checkpoint: {run_dir / 'last.pt'}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
