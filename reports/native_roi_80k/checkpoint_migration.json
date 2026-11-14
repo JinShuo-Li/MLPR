@@ -1,0 +1,39 @@
+{
+  "new_model_state_entries": [
+    "native_encoder.detail.0.bias",
+    "native_encoder.detail.0.weight",
+    "native_encoder.detail.1.bias",
+    "native_encoder.detail.1.weight",
+    "native_encoder.detail.3.bias",
+    "native_encoder.detail.3.weight",
+    "native_encoder.detail.4.bias",
+    "native_encoder.detail.4.weight",
+    "native_encoder.projection.0.bias",
+    "native_encoder.projection.0.weight",
+    "native_encoder.projection.1.bias",
+    "native_encoder.projection.1.weight",
+    "native_encoder.projection.3.bias",
+    "native_encoder.projection.3.weight",
+    "native_encoder.projection.4.bias",
+    "native_encoder.projection.4.weight",
+    "native_gate",
+    "native_updates",
+    "province_head.attention.0.bias",
+    "province_head.attention.0.weight",
+    "province_head.attention.2.bias",
+    "province_head.attention.2.weight",
+    "province_head.classifier.0.bias",
+    "province_head.classifier.0.weight",
+    "province_head.classifier.1.bias",
+    "province_head.classifier.1.weight"
+  ],
+  "expanded_vocabulary_parameters": [
+    "text.embedding.weight",
+    "text.output.weight",
+    "text.output.bias"
+  ],
+  "old_vocabulary_size": 71,
+  "new_vocabulary_size": 72,
+  "restored_adam_parameter_states": 452,
+  "new_parameter_states_start_empty": 25
+}
