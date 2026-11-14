@@ -1,0 +1,38 @@
+\section{Data and Frozen Validation}
+\label{sec:data}
+\paragraph{Training collection.}
+The source-screened training manifest contains 252,154 images drawn from CCPD-derived base, green, and robustness material and CRPD double- and multi-plate scenes~\cite{xu2018ccpd,crpd}. Its split is a custom project split rather than an official benchmark split. Annotation coverage is partial or target-only for real training images. Source metadata and validity flags are preserved, and augmentation does not convert unknown regions into certified background. The manifest is held constant during the native-reader continuation.
+
+\paragraph{External-source collection.}
+We acquire a 1,223-JPEG collection released as License-plate-data-set~\cite{lpds}. Candidate sampling begins with province quotas from source metadata, followed by full-scene and enlarged-plate visual inspection. Incorrect source filenames are corrected against visible image content. Candidate rejections include unresolved dense scenes, collages, target-location overlays, source-provided tight crops outside the full-scene scope, duplicate identities, and conservative training-identity neighbors. Blurred images are not automatically rejected. The audit includes 241 selected external candidates, of which 207 are accepted.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Partition & Images & Plates & Readable\\
+\midrule
+Strict core & 173 & 177 & 177\\
+Detection supplement & 34 & 61 & 29\\
+Same-source green control & 21 & 21 & 19\\
+\midrule
+External combined$^{\dagger}$ & 207 & 238 & 206\\
+\bottomrule
+\end{tabular}
+\caption{Frozen validation membership. $^{\dagger}$The combined row is the union of the first two rows, not an additional partition. The green control is reported separately.}
+\label{tab:data}
+\end{table}
+
+\paragraph{Coverage partitions.}
+The strict core contains only completely readable confirmed plates and no ignore regions. It spans all 31 mainland province abbreviations, includes four multi-plate scenes, and has one empty scene. The detection supplement retains 32 confirmed unreadable plates and 26 ignore regions in 16 scenes; it includes 19 multi-plate scenes. The additional green control comes from unused project-validation CCPD-green images. Thirty candidates are visually inspected, and nine perceptually similar training-neighbor candidates are conservatively excluded. The remaining 21 images span five provinces, include two unreadable plates, and contain four ignore regions. This control is same-source evidence, not an external-domain benchmark.
+
+\paragraph{Label policy.}
+A confirmed physical plate receives a detection target even if one character is unverifiable. A possible but unresolved plate region is ignored rather than fabricated as a positive. Confirmed background text remains background. The core and supplement use manually checked axis-aligned boxes; rectangle corners are stored for compatibility with the loader, but their corner-validity flag is false. These labels do not support claims about ground-truth projective rectification or corner accuracy. Visually checked source quadrilaterals are retained for the green control. Review means individual inspection by one assistant, not independent agreement between two human annotators.
+
+\paragraph{Isolation.}
+All accepted images are checked against all 252,154 training records using raw-byte SHA-256, decoded-pixel SHA-256, and verified readable transcripts. An edit-distance-one identity buffer conservatively covers substitutions, insertions, and deletions, including secondary objects. No conflicts remain under those checks. Training pHash and dHash indices flag additional candidate pairs; eight accepted external/training pairs are individually checked and found visually distinct. Similarity thresholds screen for possible near-duplicates but do not prove their complete absence. No cross-image readable identity duplicates remain within the frozen package; repeated text on distinct physical plates within a scene is allowed.
+
+The entire external 1,223-image source archive is reserved from future training, including unselected images. Known capture families are recorded. Unknown camera overlap, pretraining membership, and the identity of unreadable plates cannot be certified. Thus readable-identity isolation applies to the strict core; unreadable identities in supplements have no such claim. Manifest, image, and provenance digests are frozen before model scoring. Later corrections require a new dataset version, never silent relabeling of this one.
+
+\paragraph{Selection boundary.}
+No model outputs or confidence scores are used to curate the frozen membership. However, the core is subsequently used for monitoring and model selection. It remains held out from gradient training, but is no longer an untouched final test. Its small, province-quota-based composition, limited negatives, and few completely readable multi-plate scenes restrict deployment and statistical generalization claims. A future final test requires fresh collection and provenance beyond this validation feedback loop.

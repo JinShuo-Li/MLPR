@@ -1,0 +1,76 @@
+\section{Method}
+\subsection{Task and Instance Correspondence}
+Let $I$ denote a photograph and $\mathcal{G}=\{(b_j,Q_j,y_j,r_j)\}_{j=1}^{m}$ its annotated instances. Each instance has an axis-aligned box $b_j$, four reading-order corners $Q_j$, a transcript $y_j$, and a readability flag $r_j$. Corner validity is represented separately: a reliable box is not automatically reliable four-corner ground truth. The model produces $K=16$ instance predictions $\{(p_i,\hat b_i,\hat Q_i,z_i)\}_{i=1}^{K}$, where $z_i$ conditions the shared reader. Characters are sequence outputs within an instance, not separate detection queries.
+
+We compute a one-to-one assignment using geometric costs. In normalized coordinates, the implemented cost is
+\begin{align}
+C_{ij}={}&-p_i+5\|\hat b_i-b_j\|_1
++2\bigl(1-\operatorname{GIoU}(\hat b_i,b_j)\bigr)\nonumber\\
+&+\frac{2v_j}{8}\|\hat Q_i-Q_j\|_1,
+\end{align}
+where $v_j$ is the corner-validity indicator. The Hungarian algorithm minimizes the total eligible assignment cost. Matching therefore does not exploit transcription correctness to choose favorable pairs. Instance IDs and transcripts stay attached to the matched geometry. A scene with more annotated instances than queries is an explicit unsupported-capacity condition rather than silently truncated supervision.
+
+\subsection{Model Structure}
+\label{sec:structure}
+\placeholder{Reserved for the detailed model architecture, layer and tensor-shape specification, and model-structure figure. No architecture diagram or per-layer table is supplied in this draft. The following subsections specify the implemented method and objectives independently of that presentation.}
+
+\subsection{Supervision with Incomplete Scene Labels}
+\label{sec:partial}
+For a fully supervised scene, matched queries receive positive plate targets and remaining queries can receive background targets. In real source scenes with non-exhaustive labels, absence of a matching annotation does not establish absence of a plate. We therefore supervise the matched positives, unmatched duplicates overlapping an annotated plate at box IoU at least 0.5, and predictions centered in known letterbox padding. Other unmatched predictions remain unknown.
+
+Explicit ignore regions remove background supervision when at least half of a predicted box's area lies in such a region. Matched annotated positives remain supervised. Confirmed unreadable plates retain detection targets but do not receive full-transcript loss. Procedural complete scenes provide additional background supervision. We do not introduce automatic negative mining, teacher-generated labels, or manual filtering for this continuation. This policy protects against false negatives from missing labels while leaving a recognized limitation: it supplies weaker constraints on unrelated real background than a genuinely complete training corpus.
+
+For final-layer detection, the loss is classification plus box L1, generalized-IoU, valid-corner L1, and available type-label terms, weighted $1,5,2,2,0.2$, respectively. Intermediate detection losses are averaged and added with coefficient 0.5. A training-only denoising term supervises perturbed positive boxes and background queries. Type supervision is used only where its annotation exists; the current reader does not assume a reliable layout label for every source.
+
+\subsection{Native-Resolution Regional Reading}
+\label{sec:native}
+The global detector uses an $(H_g,W_g)$ input obtained by resizing an $(H,W)$ scene to $(H_r,W_r)$ and padding only at the bottom and right. A normalized predicted point $q=(u,v)$ maps back to native pixels as
+\begin{equation}
+T^{-1}(q)=\left(u\frac{W_gW}{W_r},\;v\frac{H_gH}{H_r}\right).
+\label{eq:inverse}
+\end{equation}
+The rounded dimensions $H_r,W_r$, rather than an idealized continuous scale, are used in this inverse. During training, ``native'' denotes the paired scene after geometric and appearance augmentation but before detector resizing. During inference it denotes the original RGB image.
+
+A projective transform maps the four predicted native corners into a $64\times256$ RGB region. Invalid, non-convex, or degenerate predictions receive a neutral empty region and invalid-pixel mask; ground-truth geometry is never substituted at inference. A compact visual encoder maps the crop to a $16\times64$ feature grid $F_i^n$. It starts from copies of trained local visual layers, so adding it does not discard the existing representation. Masking identifies crop pixels outside the source image.
+
+Let $F_i^g$ be the pre-existing $8\times32$ regional feature grid. The regional memory is
+\begin{equation}
+M_i=\operatorname{vec}\!\left(F_i^g+a(n)\sigma(g)
+\operatorname{Pool}(F_i^n)\right)+P+z_i,
+\end{equation}
+where pooling yields $8\times32$, $P$ is spatial position encoding, $g$ is a learned scalar initialized to $-2$, and $a(n)=\min(1,n/500)$ counts native-branch training updates. The transition initially preserves the legacy memory and gradually introduces the new evidence. The shared autoregressive reader uses $M_i$ to generate a transcript. The native warp and predicted regional coordinates are detached: OCR gradients train visual and text parameters, including instance conditioning, but do not backpropagate through the CPU crop into detector corners.
+
+\subsection{Visual Province Supervision}
+The province classifier operates on $F_i^n$ and its spatial encoding, without the instance-query vector or teacher-forced text. Learned spatial attention pools valid locations and produces logits over the 31 province abbreviations. Only known readable training transcripts with a supported province provide this target. Its cross-entropy $\mathcal{L}_{\mathrm{prov}}$ has coefficient 0.3; unreadable source labels are not guessed in order to enlarge supervision.
+
+The classifier also provides a soft first-character signal. If $\pi_{ic}$ is its province probability, we add
+\begin{equation}
+\Delta\ell_{ic}=0.25\,a(n)\bigl(\log\pi_{ic}+\log31\bigr)
+\end{equation}
+to the corresponding first-character logits. Uniform predictions yield zero bias. The classifier does not hard-replace the decoder's output, and final text remains a sequence prediction using image evidence. Its auxiliary loss and inference contribution are distinct from weighting the first token of the text loss.
+
+\subsection{Character-Weighted Sequence Learning}
+For readable instance $i$, let $t_{ik}$ be a target token, including EOS but excluding PAD. Cross-entropy is normalized per sequence:
+\begin{equation}
+\mathcal{L}_{\mathrm{text}}=\frac1N\sum_i
+\frac{\sum_k w_{ik}\,\operatorname{CE}(\ell_{ik},t_{ik})}
+{\sum_k w_{ik}}.
+\end{equation}
+The Chinese first character has weight 2.0, digits \texttt{1} and \texttt{7} have weight 1.5, and other supervised tokens have weight 1. For positions labeled as one of the two digits, we additionally encourage the correct digit to exceed its counterpart:
+\begin{align}
+\mathcal{L}_{17}&=\frac1N\sum_i\frac{\sum_{k\in D_i}\operatorname{softplus}(1-d_{ik})}{\max(1,|D_i|)},\\
+d_{ik}&=\ell_{ik,t_{ik}}-\ell_{ik,\bar t_{ik}},\nonumber
+\end{align}
+where $D_i$ contains target positions labeled \texttt{1}/\texttt{7}, and $\bar t$ is the other digit. Recognition minimizes
+$\mathcal{L}_{\mathrm{text}}+0.1\mathcal{L}_{17}+0.3\mathcal{L}_{\mathrm{prov}}$.
+This objective emphasizes visual distinctions without rewriting predicted strings after decoding. Prefix weighting cannot compensate for an unreadable crop or an unsupported output symbol by itself.
+
+\subsection{Correspondence-Preserving Augmentation}
+Training samples combine plate-centered crops, rotation, and appearance variation. A crop is selected with probability 0.6; its modes are tight, medium, and wide context with conditional probabilities 0.15, 0.50, and 0.35. Translation is constrained to keep the selected plate complete. Completely retained neighbors preserve all labels. A cut neighbor loses its full-instance/text target and contributes its visible polygon to the ignore set. Existing ignore polygons are clipped consistently.
+
+Rotation is sampled uniformly from $[-15^\circ,15^\circ]$ with probability 0.6 and expands the canvas. All corners and masks follow the same affine transform, preserving reading order. With probability 0.8, RGB channels receive independent gains in $[0.8,1.2]$ and offsets in $[-10,10]$, with optional gamma variation. Mild noise or JPEG compression occurs with probability 0.15. We do not use horizontal flips or character erasing. Procedural complete scenes are drawn with probability 0.15; all other draws retain real scene context and its original coverage policy.
+
+Province factors are estimated from readable-instance frequencies under the configured source mixture. For frequency $f_c$, the clipped inverse-frequency factor is $r_c=\operatorname{clip}((31f_c)^{-1},0.2,5)$. An image containing several readable provinces uses $\min_c r_c$, multiplied by its source weight. This conservative aggregation prevents a rare secondary plate from automatically boosting a common co-occurring province. The resulting distribution is not uniform; crop and composition further change realized exposure.
+
+\subsection{Position-Specific Symbol Support}
+The current national standard excludes letter \texttt{O} from serial coding but explicitly lists issuing-authority code \texttt{O} in Appendix A~\cite{ga36,ga36registry}. We append one token without changing existing token IDs and allow it only in the second character position. Five percent of instances within existing procedural compositions may contain a rendered province+\texttt{O}+five-digit string. These identity strings exclude one-edit neighbors of all readable frozen validation identities; all-zero serials are rejected. No uncertain source annotation is unmasked, and no frozen \texttt{O} label is changed to zero. This is glyph and positional support, not a determination of an individual registration's legal status.

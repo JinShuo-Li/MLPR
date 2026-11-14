@@ -1,0 +1,82 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{iccv}
+\usepackage{mathtools}
+\usepackage[breaklinks,colorlinks,allcolors=blue]{hyperref}
+\def\confName{ICCV}
+\def\confYear{2025}
+\input{evidence/numbers}
+\title{MLPR: Supplementary Implementation and Evidence Notes}
+\author{Anonymous Authors}
+\begin{document}
+\maketitle
+\section{Scope of This Supplement}
+This document accompanies the working draft and records implementation contracts, annotation decisions, and evidence boundaries. It does not fill the reserved model-structure, model-comparison, or ablation-study sections. At the frozen paper snapshot, the running phase has reached training step \SnapshotTrainStep; the latest recorded native-model evaluation is step \LatestNativeStep. The planned endpoint remains 80,000 phase updates, in addition to the completed 20,000-update baseline. These are different counters, not an optimizer reset at the native-reader transition.
+
+\section{Coordinate and Instance Contracts}
+\paragraph{Global-to-native mapping.}
+The detector input has bottom/right padding, with no center-offset translation. If a native scene is $600$ pixels wide and $400$ pixels high, and a $200\times100$ detector canvas contains a rounded $150\times100$ resized image, normalized global coordinates map to native pixels using horizontal factor $200\cdot600/150=800$ and vertical factor $100\cdot400/100=400$. Using a naive factor of 600 for the horizontal axis would produce a different crop. Tests explicitly exercise this asymmetric padding case and permuted batch IDs.
+
+\paragraph{Training augmentation.}
+Geometry is applied before retaining the native scene. Crop translation and rotation update every surviving corner and ignore polygon. Appearance augmentation is shared through the retained native scene before its global resize. Thus the two paths see corresponding content and lighting, rather than separately sampled color transformations. Procedural complete scenes have their own paired native canvas. Inference bypasses training augmentation entirely.
+
+\paragraph{Crop validity.}
+The projective destination is a fixed $64\times256$ grid. Native RGB pixels remain on the CPU until small crops are assembled; normalized crop batches then move to the recognition device. A source-validity mask is warped with each crop. Non-finite, non-convex, or sub-pixel-area predicted quadrilaterals produce zero crops and invalid masks. An empty mask receives a neutral attention sentinel to avoid an all-masked softmax. This is a numerical fallback, not evidence that the region is a plate.
+
+\paragraph{Association.}
+Batch and instance order are kept explicitly when packing regions. Per-image regional sampling must not repeat an entire high-resolution feature map for each plate. Training text is read from the geometrically assigned GT instance, and neither string equality nor province correctness influences that assignment. The same policy holds when two distinct physical plates display the same string. They remain separate detection targets; collapsing them would make the count supervision wrong.
+
+\section{Annotation States and Their Consequences}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{p{.40\linewidth}p{.48\linewidth}}
+\toprule
+Observed state & Consequence\\
+\midrule
+Confirmed readable plate & Detection and full-transcript target; province target if supported\\
+Confirmed unreadable plate & Detection target; no guessed transcript\\
+Possible unresolved plate & Explicit ignored visible region\\
+Confirmed non-plate text & Background, without an ignore exemption\\
+Unlabeled region in partial source & Unknown, not automatically negative\\
+\bottomrule
+\end{tabular}
+\caption{Supervision distinguishes physical presence, readability, and coverage. The native continuation does not add manual mining or pseudo-labels.}
+\end{table}
+
+When a training crop cuts an annotated neighbor, the visible intersection becomes an ignore polygon. The old full transcript is not kept on a partial physical plate. When the selected target is retained, its identity, readability, and reading-order corners are preserved. A color change or synthetic background does not authorize a new target string. The sole deliberate new-string source is explicitly rendered issuing-authority-O glyph supervision, where both the generated pixels and the label are known by construction.
+
+The strict core excludes confirmed unreadables and explicit ignore regions, but this does not make every difficult image disappear from evaluation: those cases remain in the disjoint detection supplement. Its E2E denominator is small and includes only its readable targets. Detection and scene completeness still account for confirmed unreadables. The green control is a small same-source subset and must remain separately named in any table.
+
+The visual audit corrected source transcripts and boxes before the first model pass on the collection. It did not use successful predictions to select a clean-looking subset. The review nevertheless has limitations: a single assistant can make an annotation mistake, unobservable distant objects remain unresolved, and two different frames can share an unknown capture context. Hash checks and identity screening cannot certify camera independence. A cryptographic freeze prevents silent changes; it does not prove that all labels are correct.
+
+\section{Province Sampling and Exposure}
+Sampling begins from source probability divided by image count in that source. Readable-instance counts under this mixture define province frequencies. Three labels with non-Chinese initial symbols are excluded from province frequency estimation; their source labels are not silently rewritten. The clipped inverse factors range from 0.2 to 5. A mixed-province image uses the smallest factor of its readable province labels. This choice is conservative because increasing an image's probability increases exposure to every plate retained in that image, including common provinces co-occurring with rare ones.
+
+For the configured mixture, the expected readable-instance shares before random crop/composition change from approximately 30.7\% to 20.8\% for the dominant CCPD province and 45.9\% to 31.1\% for the dominant CRPD province. Their combined share decreases from 76.6\% to 51.9\%. These are analytic expectations under the current manifest, not a claim about realized historical batches. The remaining imbalance is intentional under the cap and co-occurrence constraint. A later crop may retain a different set of neighbors, and a procedural draw may contain zero to six instances, so realized per-step exposure differs.
+
+No class factor can manufacture more independent cars, cameras, or weather conditions. Repeated draws from a small multi-plate source can remain highly correlated despite a large total training corpus. The draft therefore treats sampling diversity, image count, and independent capture count as different quantities. It also avoids interpreting the small province-quota validation set as a natural road-traffic prior.
+
+\section{Checkpoint Migration and Run Boundaries}
+The original 15,000- and 20,000-update baseline snapshots are immutable archives with full optimizer and RNG state. A separate augmentation phase loads the 20,000-update model weights and starts a fresh optimizer at phase step zero. The native-reader revision is a later \emph{within-phase} transition: the predecessor is saved at phase step 4,000, and the new reader preserves those trained tensors, Adam moments, and global step.
+
+Parameter names establish old-to-new optimizer correspondence. Unchanged tensor shapes retain their state; the embedding and output tensors that grow by one vocabulary row retain all previous rows and initialize only the additional moment row to zero. The new native visual and province-head tensors start with new optimizer state. Named parameter groups retain their original learning-rate role and new-group warmup origin across later resumes. The source worker iterator is recreated, so a continued run does not claim identical future stochastic draws to an uninterrupted predecessor.
+
+The native features are initialized from trained local layers, but are separate parameters thereafter. Their contribution to legacy regional memory grows over 500 native updates. Province classification receives its own loss immediately, while first-token bias and memory fusion are ramped. Newly added groups also receive 500-update learning-rate warmup. This is an operational continuity measure, not a controlled experimental treatment. Old snapshots remain available; no completed ablation is inferred from the existence of these engineering stages.
+
+The first functional continuation retains 20 actual training updates at physical batch 32, saving phase step 4,020 with the full optimizer. It checks gradients, memory, data correspondence, vocabulary expansion, and subsequent resumption. Its startup-inclusive throughput includes initialization and convolution setup, and is not a fair steady-state comparison to a warmed-up loop. The unchanged 80,000-step endpoint is verified in the active config. Validation metrics are tagged by recognition path so that changed inference behavior is not hidden inside an unqualified continuous curve.
+
+\section{Geometric Capacity Diagnostic}
+The current four-corner head adds bounded corrections to the corners of an axis-aligned predicted box. Each coordinate correction is limited to 25\% of the corresponding box dimension. Consider a rectangular plate of width $W$ and height $H$ rotated by $\theta$. Its enclosing box height is $W\sin\theta+H\cos\theta$. One corner's required vertical displacement from an enclosing-box corner has relative magnitude
+\begin{equation}
+d=\frac{W\sin\theta}{W\sin\theta+H\cos\theta}.
+\end{equation}
+At $W/H=3.2$ and $\theta=15^\circ$, this is approximately 0.46, exceeding the bound. This calculation fixes the box to the accurate external rectangle; it does not prove that every alternative box parameterization is infeasible. It does show why accurate box and corner supervision can conflict.
+
+A separate CPU-only diagnostic samples 1,000 source training images uniformly, not according to the balanced training sampler. It compares each valid corner label with its tight axis-aligned box. The observed fractions outside the bound are 311/1,040 before augmentation and 492/1,014 after the sampled crop/rotation policy. These counts involve different surviving-instance totals because crops remove or ignore some neighbors. They are properties of the label-to-head compatibility check, not percentages of failed inference or evidence of a measured accuracy gain from modifying the head. The accepted implementation leaves this parameterization unchanged.
+
+\section{Evidence Files and Regeneration}
+The paper contains a frozen aggregate snapshot with source-file SHA-256 hashes, evaluation membership receipt, model metadata, and explicit intermediate checkpoint labels. It excludes source photos, complete identifying prediction records, and error-case transcripts. The trajectory PDF and measured-results table are generated from that snapshot. Normal PDF compilation does not read the live run or refresh its numbers.
+
+An explicit snapshot command may update the aggregate evidence from locally available artifacts, after which the paper can be rebuilt. This is a versioned editorial action, not an instruction to change frozen GT or choose a favorable checkpoint. The current table distinguishes the preserved baseline from the new phase's initialization because their recorded exact-string counts differ despite identical archived weights. Small implementation or batching effects must be characterized before interpreting small inter-run deltas. No significance test is supplied for correlated, curated frames.
+
+The final native-model training endpoint, final untouched test, external-model comparison, and ablation results remain outstanding. Their absence is explicit. Existing early scores and synthetic-label rules are sufficient to reproduce the implementation story, but not to establish superiority over published systems or a deployment-wide success rate.
+\end{document}

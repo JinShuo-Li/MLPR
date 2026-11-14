@@ -1,0 +1,28 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{iccv}
+\usepackage{mathtools}
+\usepackage{multirow}
+\usepackage{microtype}
+\definecolor{iccvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+\usepackage[capitalize]{cleveref}
+\def\confName{ICCV}
+\def\confYear{2025}
+\newcommand{\method}{MLPR}
+\newcommand{\placeholder}[1]{\par\medskip\noindent\fbox{\parbox{0.94\linewidth}{\textbf{Placeholder.} #1}}\par\medskip}
+\input{evidence/numbers}
+\title{MLPR: Native-Resolution Visual Reading with Instance Queries\protect\\ and Province Supervision}
+\author{Anonymous Authors\\Author information to be completed}
+\begin{document}
+\maketitle
+\begin{abstract}
+Recognizing every license plate in a photograph requires reliable instance association, spatial detail, and supervision that distinguishes missing annotations from true background. We present \method, a query-based recognition system that couples full-image plate localization with native-resolution visual reading. Predicted quadrilaterals retrieve RGB regions from the original image rather than relying exclusively on globally downsampled feature maps. A visual province classifier supplies auxiliary supervision and a softly fused first-character signal, while targeted character weighting addresses province imbalance and digit confusion. Geometric and appearance augmentation preserve the correspondence between instances, corners, and text; clipped neighboring plates receive ignore regions. We also describe a frozen validation protocol separating completely readable scenes, difficult detection scenes, and a same-source electric-vehicle control. An audit of the preserved baseline finds 93.79\% detection recall but only 58.62\% end-to-end F1 on the 173-scene strict core. A subsequent intermediate checkpoint has 29 province-only errors among 51 localized transcription failures, motivating the visual specialization. This working draft documents the implemented method and traceable interim observations. The 80,000-update continuation is ongoing; detailed model structure, cross-model comparisons, and ablation studies remain explicitly reserved rather than populated with unmeasured results.
+\end{abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_method}
+\input{sections/04_data}
+\input{sections/05_experiments}
+\input{sections/06_discussion}
+{\small\bibliographystyle{ieeenat_fullname}\bibliography{references}}
+\end{document}

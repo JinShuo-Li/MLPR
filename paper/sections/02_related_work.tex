@@ -1,0 +1,12 @@
+\section{Related Work}
+\paragraph{Set-based detection.}
+DETR formulates object detection using learned queries and bipartite matching~\cite{carion2020detr}. Deformable DETR uses sparse sampling around reference locations to reduce the burden of dense feature attention~\cite{zhu2021deformable}. Query denoising provides additional training targets that reconstruct perturbed object annotations~\cite{li2022dn}. We adopt these established ideas for plate instances, without claiming that our compact implementation reproduces the complete architecture or training recipe of any one detector. Matching remains geometric; transcripts are not used to select the query that will be scored.
+
+\paragraph{Visual representation and geometric normalization.}
+Vision Transformers provide transferable image representations~\cite{dosovitskiy2021vit}. Regional reading additionally requires adequate local resolution and consistent coordinates. Spatial Transformer Networks demonstrate the utility of learned spatial normalization~\cite{jaderberg2015stn}; our implementation uses a projective RGB warp driven by predicted corners. Importantly, this CPU warp is detached from the geometry graph. It is not a differentiable spatial-transformer module, even though the visual encoders and reader are trained with shared instance assignments.
+
+\paragraph{License-plate and scene-text recognition.}
+CCPD introduced a large plate corpus and a joint detection-recognition baseline~\cite{xu2018ccpd}. Our acquired training material also includes CRPD multi-plate scenes~\cite{crpd}. In scene-text recognition, PARSeq studies permutation-based autoregressive modeling and bidirectional refinement~\cite{bautista2022parseq}, whereas SVTRv2 develops a visual CTC recognition approach~\cite{du2025svtrv2}. These works motivate separating visual resolution, decoding assumptions, and regional geometry when interpreting errors. They are related methods, not measured baselines in this draft; no leaderboard numbers are imported as if obtained under our protocol.
+
+\paragraph{Annotation coverage and evidence.}
+The available annotations answer different questions: a supplied crop can identify a string, a target-only scene can identify one plate, and a complete scene can support false-positive and count evaluation. Our supervision masks and validation partitions preserve these distinctions. The data audit and diagnostic counts reported below are specific to our acquired collection. They are not a reannotation claim about every image in the original datasets.
