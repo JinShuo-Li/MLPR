@@ -1,0 +1,17 @@
+{
+  "version": "independent_v1",
+  "frozen_utc": "2026-11-14T13:22:33.243850+00:00",
+  "training_manifest_sha256": "bf726e037e63a2f5815e50bf085b255dcf223e06578b570e0f1bd073b8877997",
+  "manifest_sha256": {
+    "val_all.jsonl": "288d35f19797559de998a6c23a537752598b539ff955bf74f36c7341c1c6cee3",
+    "val_core.jsonl": "a03705c18abab28020c3a4c4284cb5d11bce4163836d42ba620022017637abf8",
+    "val_detection_supplement.jsonl": "5f4c5b3239b407874e0ab0bd5a28aea2ef1eda5b8e5dfe891c91ac3263636f35",
+    "val_green_control.jsonl": "891c74a0aaab49e4be625e9e4336c5322c25b280c5de3992cceb219a712274cd",
+    "reserved_source_hashes.json": "601891cc7c239ac85dbe82ca600cba6dbfe9af9691617b824c9972f0f902436d",
+    "provenance.json": "c58762372dde9ac6ba7a8cd29f253bd5ec83277add962a0dd823b1ba192637a7",
+    "statistics.json": "58d1d74685e343fbe8452d71a05ddf5ed744fd92ebdde3718878e78d33173118"
+  },
+  "model_outcomes_used_for_curation": false,
+  "policy": "Do not edit v1, tune thresholds on it, or train on its identities/source archive. Corrections require a new version.",
+  "frozen_file_sha256": "58a60237dbd6a7f4c43d5ffbe9c2548a2c3acb9e00fe4c27f18966e3a11c2c09"
+}
