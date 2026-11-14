@@ -24,16 +24,24 @@ The CRPD adapter preserves the cyclic polygon, repairs its winding, and rotates 
 
 This is an AI visual spot check and structural scan, not a human certification of every transcription or exhaustive scene coverage. Image samples and identifying labels remain under ignored local audit directories.
 
+## Final custom split and blur policy
+
+The user requested more training data than the official source protocol provides. The final project pool contains 315,190 images, divided into 252,154 training, 31,518 validation-pool, and 31,518 test-pool images. Source proportions were balanced while keeping known plate identities and exact-image groups together. Exact-image and known plate-identity overlap was explicitly checked and is zero for each pair of splits. Camera independence was not established.
+
+The final deduplication removed 43,911 repeated source records and excluded 2,418 unique pixel groups with conflicting annotation sets. Original source membership remains recorded; results from these custom splits must not be presented as official benchmark results.
+
+The user explicitly accepts blurred cases. Sharpness, contrast, exposure, and model-resolution measurements are diagnostics, not exclusion rules. The earlier strict pixel-quality filter was removed and 664 source-training images excluded by that earlier policy were recovered. Known text remains eligible for OCR regardless of blur. Missing text and the CRPD unreadable-character placeholder remain masked; their plate locations remain positive detection targets.
+
 ## Automated screen
 
-The mixed-data preparation tool checks decoding, label structure, finite and convex geometry, image bounds, plausible plate dimensions, text validity, contrast, severe blur/exposure, and plate size at the configured model resolution. Unknown text is masked rather than turned into a background object. An image with no usable OCR target can be excluded as a whole from the training pool; visible targets are never silently removed from a retained training image.
+The preparation tools check decoding, label structure, finite and convex geometry, image bounds, plausible plate dimensions, and text validity. They also record pixel-quality diagnostics. Unknown text is masked rather than turned into a background object. A retained image never silently loses a visible localized target because its text is unreadable.
 
-Official split membership is preserved. Exact training duplicates and exact matches to retained held-out images are excluded. This does not establish camera, vehicle, or near-duplicate independence.
+Original official split membership is recorded. The custom split groups plate identities and removes exact duplicate pixels; near-duplicate or camera independence is not claimed.
 
-The training pool must contain at least 30,000 retained images before readiness is declared. The complete source manifest counts, exclusions, corner repairs, and OCR masking reasons are written to `data/manifests/mixed/quality_report.json`.
+The training pool must contain at least 30,000 retained images before readiness is declared. The final counts and grouping checks are written to `data/manifests/project80/quality_report.json`; the earlier source-level report remains under `data/manifests/mixed` for provenance.
 
 ## Supervision policy
 
 Real scenes use positive-instance supervision and background supervision for unmatched duplicates on labeled plates. Unlabeled regions remain unknown. Known-complete procedural compositions made solely from labeled plate pixels provide ordinary background targets and zero-plate examples.
 
-Evaluation uses real source images. Metrics against incomplete labels can penalize correct predictions on unlabeled plates; quality screening does not remove this limitation. Project validation/test are explicitly recorded stratified subsets of official source splits, and full structurally valid CRPD-multi evaluation splits are included.
+Evaluation uses real source images. Metrics against incomplete labels can penalize correct predictions on unlabeled plates; quality screening does not remove this limitation. Project evaluation manifests are source-stratified subsets of the custom holdout pools, with all project CRPD-multi holdouts included.

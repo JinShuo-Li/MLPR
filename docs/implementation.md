@@ -35,12 +35,15 @@ The existing local environment was cloned from the available base environment an
 ```bash
 python tools/download_sources.py crpd_double ccpd_green ccpd_2019
 python tools/prepare_dataset.py --minimum-train-images 30000
-python tools/visualize_quality.py --manifest data/manifests/mixed/train.jsonl
+python tools/project_split.py
+python tools/visualize_quality.py --manifest data/manifests/project80/train.jsonl
 ```
 
 CRPD-multi was obtained from the author's Drive ID `1Ud1QB-y9kXCWf1J9pegpMUnW5wkPgvis` and must also be extracted under `data/raw/CRPD_multi`. Source archives, hashes, derived manifests, quality reports, and visual contact sheets stay under the ignored `data/` directory.
 
-The mixed preparation tool preserves official source split membership, excludes exact training duplicates of held-out images, screens image/annotation quality, and creates a `READY.json` marker only after the training pool contains at least 30,000 retained images. It does not certify transcript correctness or camera/vehicle independence.
+Source preparation records the author splits. The project split tool builds an approximately 80/10/10 source-stratified split, grouping plate identities and exact-image duplicates to avoid known identity leakage. Original membership remains in `original_split`. Final counts are 252,154 training, 31,518 validation-pool, and 31,518 test-pool images. These are custom project splits, not official benchmark splits. Camera independence is not established.
+
+The user accepts blurred cases. Blur, contrast, exposure, and resized plate size are diagnostic metrics; they do not exclude images or mask trusted text. Broken geometry and conflicting duplicate annotations are excluded. Missing text and the CRPD unreadable-character placeholder are masked for OCR while remaining detection targets. The `READY.json` marker requires at least 30,000 prepared training images.
 
 ## Important change after visual inspection
 
@@ -60,7 +63,7 @@ python -u -m lpr.train --config configs/mixed_pilot.yaml
 
 The training entry point rejects an unready or undersized mixed dataset. Raw data must finish preparation and visual checks before this command is started.
 
-Source probabilities are 0.25 CRPD-multi, 0.20 CRPD-double, 0.40 CCPD-base, and 0.15 CCPD-Green, followed by procedural composition with probability 0.5. These are source-sampling probabilities rather than a claim that all source records are visited in a short pilot.
+Source probabilities are 0.25 CRPD-multi, 0.20 CRPD-double, 0.30 CCPD-base, 0.10 CCPD-Green, and 0.15 CCPD challenge/robustness sources, followed by procedural composition with probability 0.5. These are source-sampling probabilities rather than a claim that every source record is visited in the run.
 
 ## TensorBoard
 
@@ -74,15 +77,17 @@ Training logs include individual loss terms, gradient norms, learning rate, regi
 
 ```bash
 python -m lpr.evaluate --checkpoint runs/mixed_pilot/best.pt \
-  --manifest data/manifests/mixed/val.jsonl \
+  --manifest data/manifests/project80/val.jsonl \
   --output runs/mixed_pilot/validation.json --calibrate
 
 python -m lpr.evaluate --checkpoint runs/mixed_pilot/best.pt \
-  --manifest data/manifests/mixed/test.jsonl \
+  --manifest data/manifests/project80/test.jsonl \
   --output runs/mixed_pilot/test.json --threshold VALIDATION_THRESHOLD
 ```
 
-Replace `VALIDATION_THRESHOLD` with the threshold from the full validation report; do not tune it on test data. Project evaluation manifests are documented stratified subsets of the source splits, with the full CRPD-multi split included. Full source manifests are retained for optional larger evaluations. The periodic preview is stratified across sources.
+Replace `VALIDATION_THRESHOLD` with the threshold from the project validation report; do not tune it on test data. Project evaluation manifests are documented source-stratified subsets of the custom holdout pools, with all project CRPD-multi holdouts included. The complete custom holdouts are retained as `val_pool.jsonl` and `test_pool.jsonl`. Original source manifests remain under `data/manifests/mixed`. The periodic preview is stratified across sources.
+
+The durable controller `python tools/run_experiment.py --publish-report` runs training, calibrates on project validation, evaluates project test, exports an inference checkpoint, generates aggregate reports, and publishes those reports to GitHub. Its current phase and training PID are recorded in `runs/mixed_pilot/orchestration.json`. Identifying image samples and checkpoints are not published.
 
 No NMS is applied. Duplicate predictions count as false positives. OCR metrics distinguish localization-conditional accuracy from full end-to-end F1. An optional GT-region diagnostic is labeled separately and uses zero instance conditioning, so it is not identical to the matched-instance training path.
 

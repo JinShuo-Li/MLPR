@@ -46,4 +46,4 @@ All prose, identifiers, comments, configuration descriptions, issues, and commit
 
 ## Current status
 
-Only design artifacts are proposed. Do not mark milestones complete without implementation and validation evidence.
+The model, data pipeline, grouped project split, loss/matching logic, training, evaluation, inference, and invariant checks are implemented. The first 20,000-step run is active on the local GPU with batch size 32. Final evaluation and deployment-quality assessment remain pending. See implementation and data-audit documents for measured evidence and current limitations.
