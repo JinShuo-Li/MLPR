@@ -2,7 +2,7 @@
 
 A research proposal for multi-plate automatic license plate recognition using a ViT backbone, 16 learned instance queries, a DETR-style detector, and a shared text decoder.
 
-**Status:** design and implementation plan only. No model has been implemented, trained, or benchmarked in this repository. All numeric settings below are starting hypotheses, not measured results.
+**Status:** executable model, data preparation, training, evaluation, inference, and invariant checks are implemented. The expanded dataset is being prepared before the first formal training run. No benchmark result is claimed yet. See [implementation and local operation](docs/implementation.md) for executable commands and the differences from the original proposal.
 
 ## Recommended first experiment
 
@@ -21,6 +21,8 @@ The 16 queries represent **plate instances**, not character positions. Character
 - [Implementation milestones](docs/roadmap.md)
 - [Primary references](docs/references.md)
 - [Illustrative configuration](configs/proposal.yaml)
+- [Executable mixed-data pilot configuration](configs/mixed_pilot.yaml)
+- [Implementation and local operation](docs/implementation.md)
 
 ## Key decisions
 
