@@ -30,6 +30,9 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", 
     valid[:,:nh,:nw] = True
     with torch.autocast(device_type=device,dtype=torch.bfloat16,enabled=device=="cuda"):
         output = model(images,valid)
+        if model.native_roi:
+            from .native_roi import attach_native_context
+            attach_native_context(output,[{'native_image':cv2.cvtColor(image,cv2.COLOR_BGR2RGB),'resized_size':(nh,nw)}],image_size)
         scores = output["logits"][0].float().softmax(-1)[:,1]
         queries = (scores>=threshold).nonzero().flatten()
         if not len(queries):
@@ -38,8 +41,8 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", 
         if protocol:
             texts,confidences,hits = decode_regions(model, output, batch_ids, queries, tokenizer, protocol)
         else:
-            memory,mask = model.regions(output,batch_ids,output["quads"][0,queries],output["instances"][0,queries])
-            texts,confidences,hits = model.text.generate(memory,tokenizer,mask)
+            memory,mask,province = model.regions(output,batch_ids,output["quads"][0,queries],output["instances"][0,queries],return_province=True)
+            texts,confidences,hits = model.text.generate(memory,tokenizer,mask,province_bias=model.province_bias(province))
     factors = torch.tensor([ow*w/nw,oh*h/nh], dtype=torch.float32, device=device)
     results = []
     for q,text,confidence,hit in zip(queries,texts,confidences,hits):

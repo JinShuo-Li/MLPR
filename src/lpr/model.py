@@ -121,7 +121,7 @@ class DetectionLayer(nn.Module):
 
 
 class TextDecoder(nn.Module):
-    def __init__(self, vocab_size, dim=256, heads=8, layers=4, max_length=16):
+    def __init__(self, vocab_size, dim=256, heads=8, layers=4, max_length=16, province_token_ids=None, city_o_token_id=None):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, dim, padding_idx=0)
         self.positions = nn.Parameter(torch.randn(max_length + 2, dim) * 0.02)
@@ -129,18 +129,26 @@ class TextDecoder(nn.Module):
         self.decoder = nn.TransformerDecoder(block, layers, norm=nn.LayerNorm(dim))
         self.output = nn.Linear(dim, vocab_size)
         self.max_length = max_length
+        self.province_token_ids = province_token_ids or []
+        self.city_o_token_id = city_o_token_id
 
-    def forward(self, tokens, memory, valid=None):
+    def forward(self, tokens, memory, valid=None, province_bias=None):
         x = self.embedding(tokens) + self.positions[:tokens.shape[1]]
         causal = torch.ones(tokens.shape[1], tokens.shape[1], device=tokens.device, dtype=torch.bool).triu(1)
-        return self.output(self.decoder(x, memory, tgt_mask=causal, memory_key_padding_mask=None if valid is None else ~valid))
+        logits = self.output(self.decoder(x, memory, tgt_mask=causal, memory_key_padding_mask=None if valid is None else ~valid))
+        if province_bias is not None:
+            logits[:,0,self.province_token_ids] += province_bias.to(logits.dtype)
+        if self.city_o_token_id is not None:
+            allowed = torch.arange(tokens.shape[1],device=tokens.device)==1
+            logits[...,self.city_o_token_id] = logits[...,self.city_o_token_id].masked_fill(~allowed,-1e4)
+        return logits
 
     @torch.no_grad()
-    def generate(self, memory, tokenizer, valid=None):
+    def generate(self, memory, tokenizer, valid=None, province_bias=None):
         tokens = torch.full((len(memory), 1), tokenizer.BOS, device=memory.device, dtype=torch.long)
         scores, score_masks, done = [], [], torch.zeros(len(memory), dtype=torch.bool, device=memory.device)
         for _ in range(self.max_length + 1):
-            logits = self(tokens, memory, valid)[:, -1].float()
+            logits = self(tokens, memory, valid, province_bias=province_bias)[:, -1].float()
             logits[:, [tokenizer.PAD, tokenizer.BOS, tokenizer.UNK]] = -float("inf")
             probs = logits.softmax(-1)
             values, next_token = probs.max(-1)
@@ -157,7 +165,7 @@ class TextDecoder(nn.Module):
 
 
 class PlateModel(nn.Module):
-    def __init__(self, vocab_size, pretrained=True, dim=256, num_queries=16, detection_layers=6, text_layers=4, heads=8, max_length=16, backbone="vit_small_patch16_224.augreg_in21k_ft_in1k"):
+    def __init__(self, vocab_size, pretrained=True, dim=256, num_queries=16, detection_layers=6, text_layers=4, heads=8, max_length=16, backbone="vit_small_patch16_224.augreg_in21k_ft_in1k", native_roi=False, province_token_ids=None, city_o_token_id=None):
         super().__init__()
         self.num_queries, self.dim = num_queries, dim
         self.backbone = Backbone(dim, pretrained, backbone)
@@ -180,7 +188,24 @@ class PlateModel(nn.Module):
             nn.init.zeros_(head[-1].bias)
         nn.init.zeros_(self.corner_head[-1].weight)
         nn.init.zeros_(self.corner_head[-1].bias)
-        self.text = TextDecoder(vocab_size, dim, heads, text_layers, max_length)
+        self.text = TextDecoder(vocab_size, dim, heads, text_layers, max_length, province_token_ids, city_o_token_id)
+        self.native_roi = native_roi
+        if native_roi:
+            if not province_token_ids or len(province_token_ids)!=31:
+                raise ValueError('Native model requires an explicit 31-province vocabulary map')
+            from .native_roi import NativeEncoder, ProvinceHead
+            self.native_encoder = NativeEncoder(self.backbone)
+            self.province_head = ProvinceHead(dim,31)
+            self.native_gate = nn.Parameter(torch.tensor(-2.))
+            self.register_buffer('native_updates',torch.zeros((),dtype=torch.long))
+
+    def native_progress(self):
+        return (self.native_updates.float()/500).clamp(max=1)
+
+    def province_bias(self, logits):
+        if logits is None:
+            return None
+        return .25*self.native_progress()*(logits.float().log_softmax(-1)+math.log(31))
 
     def forward(self, images, valid_mask, dn=None):
         features, masks, recognition, rec_mask = self.backbone(images, valid_mask)
@@ -209,15 +234,29 @@ class PlateModel(nn.Module):
         result["recognition_features"], result["recognition_mask"] = recognition, rec_mask
         return result
 
-    def regions(self, outputs, batch_ids, quads, instances):
+    def regions(self, outputs, batch_ids, quads, instances, return_province=False):
         sampled = sample_quads(outputs["recognition_features"], batch_ids, quads, size=(8, 32))
         valid = sample_quads(outputs["recognition_mask"], batch_ids, quads, size=(8, 32)).flatten(1) > 0.5
+        province_logits = None
+        if self.native_roi and len(batch_ids):
+            from .native_roi import crop_native_regions
+            crops, mask = crop_native_regions(outputs,batch_ids,quads)
+            pixels = torch.from_numpy(crops).permute(0,3,1,2).to(sampled.device).float()/255
+            pixels = (pixels-pixels.new_tensor([.485,.456,.406])[None,:,None,None])/pixels.new_tensor([.229,.224,.225])[None,:,None,None]
+            feature = self.native_encoder(pixels)
+            native_valid = torch.from_numpy(mask).to(sampled.device)[:,None].float()/255
+            feature_mask = F.interpolate(native_valid,size=feature.shape[-2:],mode='nearest')>.5
+            feature = feature*feature_mask
+            native_position = position_2d(*feature.shape[-2:],self.dim,feature.device,feature.dtype).flatten(0,1)[None]
+            province_logits = self.province_head(feature,feature_mask,native_position)
+            sampled = sampled+self.native_progress()*self.native_gate.sigmoid()*F.adaptive_avg_pool2d(feature,(8,32))
+            valid = valid | (F.interpolate(native_valid,size=(8,32),mode='nearest').flatten(1)>.5)
         # An entirely off-image region gets a neutral sentinel, preventing NaNs.
         empty = ~valid.any(1)
         valid[empty, 0] = True
         pos = position_2d(8, 32, self.dim, sampled.device, sampled.dtype).reshape(1, 256, self.dim)
         memory = sampled.flatten(2).transpose(1, 2) + pos + instances[:, None]
-        return memory, valid
+        return (memory,valid,province_logits) if return_province else (memory, valid)
 
     def parameter_counts(self):
         return {"total": sum(p.numel() for p in self.parameters()), "trainable": sum(p.numel() for p in self.parameters() if p.requires_grad), "backbone": sum(p.numel() for p in self.backbone.vit.parameters())}

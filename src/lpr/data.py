@@ -12,7 +12,7 @@ from .geometry import xyxy_to_cxcywh
 
 
 class PlateDataset(Dataset):
-    def __init__(self, manifest, image_size=(384, 640), augment=False, limit=None, allow_source_coverage=False, synthetic_probability=0.0, augmentation=None):
+    def __init__(self, manifest, image_size=(384, 640), augment=False, limit=None, allow_source_coverage=False, synthetic_probability=0.0, augmentation=None, include_native=False):
         self.records = [json.loads(line) for line in Path(manifest).read_text().splitlines() if line.strip()]
         if limit:
             self.records = self.records[:limit]
@@ -20,6 +20,13 @@ class PlateDataset(Dataset):
         self.allow_source_coverage = allow_source_coverage
         self.synthetic_probability = synthetic_probability
         self.augmentation = augmentation
+        self.include_native = include_native
+        self.reserved_synthetic_identities = set()
+        if augment and (augmentation or {}).get('synthetic_city_o_probability',0):
+            heldout=Path('data/validation/independent_v1')
+            for name in ['val_all.jsonl','val_green_control.jsonl']:
+                for row in map(json.loads,(heldout/name).read_text().splitlines()):
+                    self.reserved_synthetic_identities.update(o['text'] for o in row['objects'] if o.get('text_valid'))
 
     def compose(self, record, image):
         """Known-complete procedural scenes made only from annotated plate pixels."""
@@ -41,7 +48,15 @@ class PlateDataset(Dataset):
         cells = random.sample(range(columns*rows), count)
         for cell in cells:
             obj = random.choice(candidates)
+            source_image = image
+            text = obj['text']
             src = np.float32(obj["quad"])
+            city_o = False
+            if (self.augmentation or {}).get('synthetic_city_o_probability',0) and '\u4e00'<=text[0]<='\u9fff' and random.random()<self.augmentation['synthetic_city_o_probability']:
+                from .city_o import render_city_o
+                source_image,text=render_city_o(text[0],self.reserved_synthetic_identities)
+                src=np.float32([[0,0],[439,0],[439,139],[0,139]])
+                city_o=True
             maximum_width=min(205,cell_width-12)
             pw = random.randint(min(90,maximum_width),maximum_width)
             ratio = np.linalg.norm(src[1] - src[0]) / max(np.linalg.norm(src[3] - src[0]), 1)
@@ -51,11 +66,12 @@ class PlateDataset(Dataset):
             dst = np.float32([[x,y],[x+pw,y],[x+pw,y+ph],[x,y+ph]])
             dst += np.random.uniform(-2,2,dst.shape).astype(np.float32)
             transform = cv2.getPerspectiveTransform(src, dst)
-            foreground = cv2.warpPerspective(image, transform, (ow, oh))
+            foreground = cv2.warpPerspective(source_image, transform, (ow, oh))
             mask = np.zeros((oh, ow), dtype=np.uint8)
             cv2.fillConvexPoly(mask, dst.round().astype(np.int32), 1)
             background[mask.astype(bool)] = foreground[mask.astype(bool)]
-            objects.append({**obj, "quad": dst.tolist(), "instance_id": str(len(objects))})
+            objects.append({**obj, "quad": dst.tolist(), "instance_id": str(len(objects)), 'text':text,
+                            **({'synthetic_city_o':True} if city_o else {})})
         return {**record, "image_id": record["image_id"] + "/synthetic", "objects": objects,
                 "coverage": "complete", "background_supervision": True, "ignore_polygons": []}, background
 
@@ -73,15 +89,19 @@ class PlateDataset(Dataset):
         if self.augment and self.augmentation:
             from .augmentation import augment_geometry
             record, image = augment_geometry(record, image, self.augmentation)
+        if self.include_native and self.augment and self.augmentation:
+            from .augmentation import augment_rgb
+            image = augment_rgb(image,self.augmentation)
+        native_image = np.ascontiguousarray(image) if self.include_native else None
         h, w = image.shape[:2]
         oh, ow = self.image_size
         scale = min(oh / h, ow / w)
         nh, nw = round(h * scale), round(w * scale)
         image = cv2.resize(image, (nw, nh), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
-        if self.augment and self.augmentation:
+        if self.augment and self.augmentation and not self.include_native:
             from .augmentation import augment_rgb
             image = augment_rgb(image, self.augmentation)
-        elif self.augment:
+        elif self.augment and not self.include_native:
             image = np.clip(image.astype(np.float32) * random.uniform(0.8, 1.2) + random.uniform(-12, 12), 0, 255).astype(np.uint8)
         # Bottom/right padding gives a simple auditable image-to-model transform.
         canvas = np.zeros((oh, ow, 3), dtype=np.float32)
@@ -116,6 +136,8 @@ class PlateDataset(Dataset):
             "image_id": record["image_id"], "image_path": record["image_path"],
             "original_size": (h, w), "resized_size": (nh, nw),
         }
+        if self.include_native:
+            target['native_image'] = native_image
         return torch.from_numpy(canvas).permute(2, 0, 1), torch.from_numpy(valid), target
 
 

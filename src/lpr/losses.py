@@ -208,7 +208,17 @@ def recognition_loss(model, outputs, targets, assignments, tokenizer, gt_probabi
         texts.extend(target["texts"][int(i)] for i in dst)
     if not texts:
         return outputs["logits"].sum() * 0, 0
-    memory, valid = model.regions(outputs, torch.cat(batch_ids), torch.cat(quads), torch.cat(instances))
+    memory, valid, province = model.regions(outputs, torch.cat(batch_ids), torch.cat(quads), torch.cat(instances),return_province=True)
     tokens = tokenizer.encode(texts, memory.device)
-    logits = model.text(tokens[:, :-1], memory, valid)
-    return weighted_text_loss(logits, tokens, tokenizer, text_settings), len(texts)
+    logits = model.text(tokens[:, :-1], memory, valid,province_bias=model.province_bias(province))
+    loss = weighted_text_loss(logits, tokens, tokenizer, text_settings)
+    if province is not None:
+        target = torch.full((len(texts),),-100,device=province.device,dtype=torch.long)
+        for index,token in enumerate(model.text.province_token_ids):
+            target[tokens[:,1]==token] = index
+        auxiliary = F.cross_entropy(province.float(),target,ignore_index=-100) if (target!=-100).any() else province.sum()*0
+        outputs['province_aux_loss'] = auxiliary
+        outputs['province_aux_accuracy'] = ((province.argmax(-1)==target)[target!=-100].float().mean()
+                                          if (target!=-100).any() else province.new_zeros(()))
+        loss = loss+(text_settings or {}).get('province_aux_weight',.3)*auxiliary
+    return loss, len(texts)

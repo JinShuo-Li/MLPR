@@ -5,9 +5,9 @@ import copy
 
 
 @torch.no_grad()
-def beam_decode(decoder, memory, tokenizer, valid=None, width=3, length_penalty=0.6):
+def beam_decode(decoder, memory, tokenizer, valid=None, width=3, length_penalty=0.6, province_bias=None):
     if width == 1:
-        return decoder.generate(memory, tokenizer, valid)
+        return decoder.generate(memory, tokenizer, valid,**({'province_bias':province_bias} if province_bias is not None else {}))
     batch = len(memory)
     tokens = torch.full((batch, 1, 1), tokenizer.BOS, dtype=torch.long, device=memory.device)
     scores = memory.new_zeros(batch, 1, dtype=torch.float32)
@@ -17,7 +17,8 @@ def beam_decode(decoder, memory, tokenizer, valid=None, width=3, length_penalty=
         beams = tokens.shape[1]
         expanded = memory[:, None].expand(-1, beams, -1, -1).flatten(0, 1)
         mask = None if valid is None else valid[:, None].expand(-1, beams, -1).flatten(0, 1)
-        logits = decoder(tokens.flatten(0, 1), expanded, mask)[:, -1].float()
+        kwargs = {} if province_bias is None else {'province_bias':province_bias[:,None].expand(-1,beams,-1).flatten(0,1)}
+        logits = decoder(tokens.flatten(0, 1), expanded, mask,**kwargs)[:, -1].float()
         logits[:, [tokenizer.PAD, tokenizer.BOS, tokenizer.UNK]] = -float('inf')
         logp = logits.log_softmax(-1).reshape(batch, beams, -1)
         logp = logp.masked_fill(done[..., None], -float('inf'))
@@ -51,9 +52,9 @@ def decode_regions(model, outputs, batch_ids, query_ids, tokenizer, protocol):
         for margin in margins:
             center = quad.mean(1, keepdim=True)
             expanded = center + (quad - center) * (1 + margin)
-            memory, valid = model.regions(outputs, bi, expanded, outputs['instances'][bi, qi])
+            memory, valid, province = model.regions(outputs, bi, expanded, outputs['instances'][bi, qi],return_province=True)
             alternatives.append(beam_decode(model.text, memory, tokenizer, valid,
-                                           width=protocol.get('beam_width', 1)))
+                                           width=protocol.get('beam_width', 1),province_bias=model.province_bias(province)))
         for i in range(len(bi)):
             selected = max(range(len(alternatives)), key=lambda j: float(alternatives[j][1][i]))
             texts, confidence, truncated = alternatives[selected]
@@ -103,7 +104,7 @@ def collect_protocol_predictions(model, manifest, tokenizer, protocol, gt_ocr=Fa
     collected = []
     for size in scales:
         settings = dict(protocol, image_size=size)
-        loader = DataLoader(PlateDataset(manifest, tuple(size)), batch_size=settings.get('batch_size', 1),
+        loader = DataLoader(PlateDataset(manifest, tuple(size),include_native=model.native_roi), batch_size=settings.get('batch_size', 1),
                             num_workers=2, pin_memory=True, collate_fn=collate)
         collected.append(collect_predictions(model, loader, tokenizer, protocol=settings, gt_ocr=gt_ocr))
     result = collected[0]

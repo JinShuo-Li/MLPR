@@ -34,6 +34,9 @@ def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshol
         targets = move_targets(targets, device)
         with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=device == "cuda"):
             outputs = model(images, masks)
+            if model.native_roi:
+                from .native_roi import attach_native_context
+                attach_native_context(outputs,targets,images.shape[-2:],allow_file_fallback=True)
             scores = outputs["logits"].float().softmax(-1)[..., 1]
             batch_ids, query_ids = (scores >= decode_threshold).nonzero(as_tuple=True)
             texts, confidences, truncated = [], [], []
@@ -45,8 +48,8 @@ def collect_predictions(model, loader, tokenizer, device="cuda", decode_threshol
                 # training when many unmatched queries have high foreground scores.
                 for start in range(0, len(batch_ids) if protocol is None else 0, 64):
                     bi, qi = batch_ids[start:start+64], query_ids[start:start+64]
-                    memory, valid = model.regions(outputs, bi, outputs["quads"][bi, qi], outputs["instances"][bi, qi])
-                    tt, cc, hit = model.text.generate(memory, tokenizer, valid)
+                    memory, valid, province = model.regions(outputs, bi, outputs["quads"][bi, qi], outputs["instances"][bi, qi],return_province=True)
+                    tt, cc, hit = model.text.generate(memory, tokenizer, valid,province_bias=model.province_bias(province))
                     texts.extend(tt); confidences.extend(cc.float().tolist()); truncated.extend(hit.tolist())
             lookup = {(int(b), int(q)): (text, conf, hit) for b, q, text, conf, hit in zip(batch_ids, query_ids, texts, confidences, truncated)}
             gt_texts = {}
