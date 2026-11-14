@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from lpr.evaluate import metrics
+from torch.utils.tensorboard import SummaryWriter
 
 
 def write_json(path, value):
@@ -38,9 +39,13 @@ def main():
         'changed_targets': changed,
         'metrics': metrics(normalized, config['protocol']['threshold']),
     }
+    scene_subsets = {name: metrics(group, config['protocol']['threshold']) for name, group in [
+        ('empty', [r for r in records if not r['gt']]),
+        ('nonempty', [r for r in records if r['gt']])]}
     args.output.mkdir(parents=True, exist_ok=True)
     for name, value in [('configuration', config), ('crop_2025_all', crop),
-                        ('lsv_author_samples_all', scene), ('annotation_sensitivity', sensitivity)]:
+                        ('lsv_author_samples_all', scene), ('annotation_sensitivity', sensitivity),
+                        ('lsv_scene_subsets', scene_subsets)]:
         write_json(args.output / f'{name}.json', value)
     preparation = json.loads(Path('data/manifests/external_evaluation/preparation.json').read_text())
     write_json(args.output / 'preparation.json', preparation)
@@ -94,6 +99,16 @@ produces E2E F1 **{percent(sensitivity['metrics']['e2e_f1'])}** and full-scene s
 **{percent(sensitivity['metrics']['full_scene_success_rate'])}**. It is a label-format
 diagnostic, not a replacement primary score or a fully reviewed correction set.
 
+Empty and nonempty scenes differ substantially: {scene_subsets['empty']['images']}
+empty frames have {percent(scene_subsets['empty']['full_scene_success_rate'])}
+correct no-output decisions; {scene_subsets['nonempty']['images']} nonempty frames
+have **{percent(scene_subsets['nonempty']['full_scene_success_rate'])}** full-scene
+success. Detection precision is **{percent(scene['detection_precision'])}**, with
+{scene['predicted_plates']:,} accepted predictions against {scene['gt_plates']:,}
+source targets. Conditional OCR exact accuracy on localized readable plates is
+**{percent(scene['localized_ocr_exact_accuracy'])}**. Duplicate predictions number
+{scene['duplicate_predictions']}; duplicates alone cannot explain the extra outputs.
+
 ## Artifacts and limits
 
 JSON files contain complete aggregate metrics, partition/sequence breakdowns,
@@ -108,7 +123,73 @@ later inspection found transcription errors and a mislabeled identity shared
 with training. Its historical scores are not a clean independent benchmark and
 should not be compared directly with these new source distributions.
 '''
+    diagnostic_path = args.run / 'crop_provided_region_diagnostic.json'
+    if diagnostic_path.exists():
+        diagnostic = json.loads(diagnostic_path.read_text())
+        write_json(args.output / diagnostic_path.name, diagnostic)
+        text += f'''
+## Exploratory provided-region crop diagnostic
+
+All {diagnostic['images']:,} crops were also evaluated with their input extent
+provided to the regional OCR head: fit within 192 x 96 while preserving aspect
+ratio, center on a mean-color 512 x 896 canvas, zero instance condition, beam 3,
+and no confidence rejection. Exact text accuracy is
+**{percent(diagnostic['top1_exact_accuracy'])}**, identity-macro accuracy
+**{percent(diagnostic['label_identity_macro_top1_accuracy'])}**, province-macro
+accuracy **{percent(diagnostic['province_macro_top1_accuracy'])}**, and CER
+**{percent(diagnostic['top1_character_error_rate'])}**.
+
+This changes scale/context and bypasses predicted localization and query
+conditioning. It is **not E2E**. The protocol was chosen after seeing the original
+pipeline failure and an eight-image smoke test, so it is an exploratory diagnostic,
+not an untouched benchmark or a replacement for the original 0% pipeline result.
+No image filtering or weight update was performed.
+'''
+    audit_path = args.output / 'data_audit.json'
+    if audit_path.exists():
+        audit = json.loads(audit_path.read_text())
+        if 'model_error_audit' in audit:
+            errors = audit['model_error_audit']
+            counts = errors['localized_ocr_original_labels']
+            text += f'''
+## Error inspection and next priorities
+
+Among {counts['localized_readable']:,} localized readable source targets,
+{counts['correct']} are exact; {counts['province_only_errors']} errors affect only
+the province character, {counts['body_only_errors']} preserve the province but
+change the remaining string, and {counts['province_and_body_errors']} affect both.
+These counts use original labels, including their known errors.
+
+Manual inspection of {errors['manually_reviewed_prediction_scenes']} prediction
+scenes found false detections on a bottle crate, taxi roof sign, roadside sign,
+and reflective-vest text, alongside province-character substitutions. Some
+predicted partial plates also lack source labels. None of the accepted prediction
+centers lies in model-input padding. This is sampled error attribution, not a
+manual classification of every unmatched prediction.
+
+Before fine-tuning, prioritize independently reviewed full-scene validation,
+identity/sequence separation, province coverage, and real annotated background
+negatives. OCR-only cropped data cannot establish full-scene annotation coverage
+or directly supervise missing background regions. Preserve the frozen results
+when comparing any subsequent adaptation. No fine-tuning has started.
+'''
     (args.output / 'README.md').write_text(text)
+    with SummaryWriter(str(args.run / 'tensorboard')) as writer:
+        for name in ['top1_exact_accuracy', 'strict_single_output_accuracy',
+                     'top1_character_error_rate', 'label_identity_macro_top1_accuracy',
+                     'province_macro_top1_accuracy']:
+            writer.add_scalar('external_crop_2025/' + name, crop[name], config['step'])
+        for prefix, values in [('external_lsv_sample_original', scene),
+                               ('external_lsv_sample_I_to_1_diagnostic', sensitivity['metrics'])]:
+            for name in ['detection_precision', 'detection_recall', 'e2e_precision',
+                         'e2e_recall', 'e2e_f1', 'full_scene_success_rate']:
+                writer.add_scalar(prefix + '/' + name, values[name], config['step'])
+        writer.add_text('external_evaluation/scope',
+                        'Frozen weights; all 12,590 acquired crops and all 900 author-sample frames. '
+                        'Crop recognition is not full-scene E2E. I-to-1 scores are diagnostic only.', config['step'])
+        if diagnostic_path.exists():
+            writer.add_scalar('external_crop_provided_region_diagnostic/top1_exact_accuracy',
+                              diagnostic['top1_exact_accuracy'], config['step'])
     print(args.output / 'README.md')
 
 

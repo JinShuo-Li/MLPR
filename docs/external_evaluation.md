@@ -87,6 +87,25 @@ Cached scales are accepted only when checkpoint, manifest, and semantic-protocol
 fingerprints match. Batch-size changes are resource settings and do not invalidate
 the cache. Output-directory reuse with different weights or labels fails explicitly.
 
+## Exploratory crop-scale diagnostic
+
+The unchanged full-scene pipeline failed on tightly cropped plate inputs, with
+multiple accepted regions inside individual plates. A separate provided-region
+diagnostic fits each crop within 192 x 96 pixels, centers it on a mean-color
+512 x 896 canvas, and decodes the known input extent with zero instance condition,
+beam width 3, and no confidence rejection. All acquired crops are included.
+
+```bash
+python -m tools.evaluate_crop_regions
+python tools/summarize_external_evaluation.py
+```
+
+This protocol was chosen after the original failure and an eight-image smoke
+test. It changes scale/context, supplies a region, and removes instance
+conditioning, so it is exploratory and cannot establish a single causal factor.
+It does not update weights and is not full-scene E2E performance. The original
+pipeline results remain published separately.
+
 The earlier reviewed 105-image pool is a monitoring/protocol-selection pool,
 not a clean independent benchmark: subsequent inspection found source
 transcription errors and a real plate identity shared with training under
