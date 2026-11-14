@@ -54,3 +54,20 @@ def test_scale_fusion_matches_geometry_instead_of_query_order_and_ignores_gt_tex
     assert len(fused[0]['pred']) == 2
     assert first[0]['pred'][1]['text'] == 'wrong'
     assert fused[0]['gt'] == first[0]['gt']
+
+
+def test_image_inference_fuses_original_pixel_coordinates_without_gt(monkeypatch):
+    from lpr import infer
+    calls = []
+    def fake_predict(model, tokenizer, path, size, threshold, device, protocol):
+        calls.append(size)
+        return [{'bbox_xyxy': [20., 40., 120., 80.], 'quad': [[20,40],[120,40],[120,80],[20,80]],
+                 'presence_confidence': .9, 'text_confidence': .8 if len(calls) == 1 else .95,
+                 'text': 'wrong' if len(calls) == 1 else 'AB12345', 'query': 0}]
+    monkeypatch.setattr(infer, 'predict', fake_predict)
+    protocol = dict(image_size=[512,896], scales=[[512,896],[768,1344]], text_score_weight=1.)
+    predictions = infer.predict_multiscale(None, None, 'unused.jpg', protocol, .5, 'cpu')
+    assert calls == protocol['scales']
+    assert len(predictions) == 1 and predictions[0]['text'] == 'AB12345'
+    assert predictions[0]['bbox_xyxy'] == [20.,40.,120.,80.]
+    assert abs(predictions[0]['score'] - .855) < 1e-6

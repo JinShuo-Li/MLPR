@@ -8,12 +8,13 @@ import numpy as np
 import torch
 
 from .geometry import cxcywh_to_xyxy
+from .inference import decode_regions, fuse_predictions
 from .model import PlateModel
 from .tokenizer import Tokenizer
 
 
 @torch.inference_mode()
-def predict(model, tokenizer, image_path, image_size, threshold, device="cuda"):
+def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", protocol=None):
     image = cv2.imread(str(image_path))
     if image is None:
         raise ValueError(f"Cannot decode image {image_path}")
@@ -21,7 +22,7 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda"):
     oh, ow = image_size
     scale = min(oh/h, ow/w)
     nh, nw = round(h*scale), round(w*scale)
-    rgb = cv2.cvtColor(cv2.resize(image,(nw,nh)),cv2.COLOR_BGR2RGB).astype(np.float32)/255
+    rgb = cv2.cvtColor(cv2.resize(image,(nw,nh), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR),cv2.COLOR_BGR2RGB).astype(np.float32)/255
     canvas = np.zeros((oh,ow,3),dtype=np.float32)
     canvas[:nh,:nw] = (rgb-np.array([.485,.456,.406]))/np.array([.229,.224,.225])
     images = torch.from_numpy(canvas).permute(2,0,1)[None].to(device)
@@ -34,9 +35,12 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda"):
         if not len(queries):
             return []
         batch_ids = torch.zeros_like(queries)
-        memory,mask = model.regions(output,batch_ids,output["quads"][0,queries],output["instances"][0,queries])
-        texts,confidences,hits = model.text.generate(memory,tokenizer,mask)
-    factors = output["boxes"].new_tensor([ow*w/nw,oh*h/nh])
+        if protocol:
+            texts,confidences,hits = decode_regions(model, output, batch_ids, queries, tokenizer, protocol)
+        else:
+            memory,mask = model.regions(output,batch_ids,output["quads"][0,queries],output["instances"][0,queries])
+            texts,confidences,hits = model.text.generate(memory,tokenizer,mask)
+    factors = torch.tensor([ow*w/nw,oh*h/nh], dtype=torch.float32, device=device)
     results = []
     for q,text,confidence,hit in zip(queries,texts,confidences,hits):
         quad = output["quads"][0,q].float()*factors
@@ -47,21 +51,45 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda"):
     return results
 
 
+def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device='cuda'):
+    records = []
+    for size in protocol.get('scales', [protocol['image_size']]):
+        predictions = predict(model, tokenizer, image_path, size, .05, device, protocol=protocol)
+        for pred in predictions:
+            x1, y1, x2, y2 = pred['bbox_xyxy']
+            pred['box'] = [(x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1]
+            pred['detection_score'] = pred['presence_confidence']
+            pred['score'] = pred['detection_score'] * pred['text_confidence'] ** protocol.get('text_score_weight', 0.)
+        records.append([{'image_id': str(image_path), 'gt': [], 'pred': predictions}])
+    fused = records[0]
+    for record in records[1:]:
+        fused = fuse_predictions(fused, record, protocol.get('text_score_weight', 0.))
+    predictions = [p for p in fused[0]['pred'] if p['score'] >= threshold]
+    for pred in predictions:
+        pred['presence_confidence'] = pred['detection_score']
+        pred.pop('box')
+    return predictions
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--checkpoint",required=True)
     parser.add_argument("--input",required=True,type=Path)
     parser.add_argument("--output",required=True,type=Path)
     parser.add_argument("--threshold",type=float)
+    parser.add_argument('--protocol', type=Path, help='Explicit inference protocol JSON; exported protocols are used automatically')
+    parser.add_argument('--device', choices=['cuda', 'cpu'], default='cuda')
     args=parser.parse_args()
     torch.set_num_threads(8)
     checkpoint=torch.load(args.checkpoint,map_location="cpu",weights_only=False)
     tokenizer=Tokenizer(**checkpoint["vocabulary"])
-    model=PlateModel(len(tokenizer),pretrained=False,**checkpoint["model_config"]).cuda().eval()
+    model=PlateModel(len(tokenizer),pretrained=False,**checkpoint["model_config"]).to(args.device).eval()
     model.load_state_dict(checkpoint["model"])
-    threshold=args.threshold if args.threshold is not None else checkpoint.get("threshold",.5)
+    protocol = json.loads(args.protocol.read_text()) if args.protocol else checkpoint.get('inference_protocol')
+    threshold=args.threshold if args.threshold is not None else (protocol.get('threshold', .5) if protocol else checkpoint.get("threshold",.5))
     paths=sorted(p for p in args.input.iterdir() if p.suffix.lower() in {".jpg",".jpeg",".png"}) if args.input.is_dir() else [args.input]
-    records=[{"image":str(path),"predictions":predict(model,tokenizer,path,checkpoint["image_size"],threshold)} for path in paths]
+    records=[{"image":str(path),"predictions":predict_multiscale(model,tokenizer,path,protocol,threshold,args.device)
+              if protocol else predict(model,tokenizer,path,checkpoint["image_size"],threshold,args.device)} for path in paths]
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(records,ensure_ascii=True,indent=2)+"\n")
     print(f"Saved predictions for {len(paths)} images to {args.output}")
