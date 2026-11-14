@@ -1,0 +1,246 @@
+{
+  "images": 900,
+  "confidence_threshold": 0.5,
+  "gt_plates": 1212,
+  "readable_gt_plates": 1187,
+  "predicted_plates": 2497,
+  "detection_precision": 0.45294353223868644,
+  "detection_recall": 0.9331683168316832,
+  "detection_f1": 0.609867888918846,
+  "e2e_precision": 0.1409072661581694,
+  "e2e_recall": 0.2957034540859309,
+  "e2e_f1": 0.19086460032626426,
+  "localized_readable_plates": 1125,
+  "localized_ocr_exact_accuracy": 0.312,
+  "localized_ocr_cer": 0.19644444444444445,
+  "mean_count_error": 1.4522222222222223,
+  "full_scene_success_rate": 0.17,
+  "duplicate_predictions": 5,
+  "matched_query_usage": [
+    171,
+    19,
+    0,
+    3,
+    120,
+    72,
+    211,
+    154,
+    51,
+    62,
+    69,
+    160,
+    0,
+    0,
+    33,
+    6
+  ],
+  "by_plate_count": {
+    "2": {
+      "recall": 0.9452054794520548,
+      "precision": 0.4490238611713666,
+      "gt_plates": 438
+    },
+    "3-4": {
+      "recall": 0.9330143540669856,
+      "precision": 0.6310679611650486,
+      "gt_plates": 418
+    },
+    "1": {
+      "recall": 0.9185393258426966,
+      "precision": 0.4383378016085791,
+      "gt_plates": 356
+    },
+    "0": {
+      "recall": 0.0,
+      "precision": 0.0,
+      "gt_plates": 0
+    }
+  },
+  "unreadable_detection_recall": 0.24,
+  "ap50": 0.8805878097933455,
+  "ap50_95": 0.5830047266926096,
+  "by_sequence": {
+    "move2move/137": {
+      "images": 300,
+      "confidence_threshold": 0.5,
+      "gt_plates": 355,
+      "readable_gt_plates": 355,
+      "predicted_plates": 965,
+      "detection_precision": 0.3170984455958549,
+      "detection_recall": 0.8619718309859155,
+      "detection_f1": 0.4636363636363636,
+      "e2e_precision": 0.0922279792746114,
+      "e2e_recall": 0.2507042253521127,
+      "e2e_f1": 0.13484848484848486,
+      "localized_readable_plates": 306,
+      "localized_ocr_exact_accuracy": 0.2908496732026144,
+      "localized_ocr_cer": 0.21475256769374415,
+      "mean_count_error": 2.066666666666667,
+      "full_scene_success_rate": 0.03666666666666667,
+      "duplicate_predictions": 2,
+      "matched_query_usage": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        51,
+        62,
+        49,
+        104,
+        0,
+        0,
+        33,
+        6
+      ],
+      "by_plate_count": {
+        "2": {
+          "recall": 0.949438202247191,
+          "precision": 0.48563218390804597,
+          "gt_plates": 178
+        },
+        "3-4": {
+          "recall": 0.6666666666666666,
+          "precision": 0.43037974683544306,
+          "gt_plates": 51
+        },
+        "1": {
+          "recall": 0.8174603174603174,
+          "precision": 0.29261363636363635,
+          "gt_plates": 126
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        }
+      },
+      "ap50": 0.8255812080744229,
+      "ap50_95": 0.47664048533249714
+    },
+    "move2static/168": {
+      "images": 300,
+      "confidence_threshold": 0.5,
+      "gt_plates": 181,
+      "readable_gt_plates": 181,
+      "predicted_plates": 189,
+      "detection_precision": 0.9259259259259259,
+      "detection_recall": 0.9668508287292817,
+      "detection_f1": 0.9459459459459459,
+      "e2e_precision": 0.19576719576719576,
+      "e2e_recall": 0.20441988950276244,
+      "e2e_f1": 0.20000000000000004,
+      "localized_readable_plates": 175,
+      "localized_ocr_exact_accuracy": 0.21142857142857144,
+      "localized_ocr_cer": 0.27346938775510204,
+      "mean_count_error": 0.06666666666666667,
+      "full_scene_success_rate": 0.47333333333333333,
+      "duplicate_predictions": 0,
+      "matched_query_usage": [
+        156,
+        19,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9668508287292817,
+          "precision": 1.0,
+          "gt_plates": 181
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        }
+      },
+      "ap50": 0.9676832548402932,
+      "ap50_95": 0.6206175015110457
+    },
+    "static2move/336": {
+      "images": 300,
+      "confidence_threshold": 0.5,
+      "gt_plates": 676,
+      "readable_gt_plates": 651,
+      "predicted_plates": 1343,
+      "detection_precision": 0.48399106478034254,
+      "detection_recall": 0.9615384615384616,
+      "detection_f1": 0.6438831104507182,
+      "e2e_precision": 0.1682872101720269,
+      "e2e_recall": 0.3456221198156682,
+      "e2e_f1": 0.22635814889336017,
+      "localized_readable_plates": 644,
+      "localized_ocr_exact_accuracy": 0.34937888198757766,
+      "localized_ocr_cer": 0.1668145519077196,
+      "mean_count_error": 2.223333333333333,
+      "full_scene_success_rate": 0.0,
+      "duplicate_predictions": 3,
+      "matched_query_usage": [
+        15,
+        0,
+        0,
+        3,
+        120,
+        72,
+        211,
+        153,
+        0,
+        0,
+        20,
+        56,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by_plate_count": {
+        "2": {
+          "recall": 0.9423076923076923,
+          "precision": 0.4268292682926829,
+          "gt_plates": 260
+        },
+        "3-4": {
+          "recall": 0.9700272479564033,
+          "precision": 0.660482374768089,
+          "gt_plates": 367
+        },
+        "1": {
+          "recall": 1.0,
+          "precision": 0.2237442922374429,
+          "gt_plates": 49
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        }
+      },
+      "unreadable_detection_recall": 0.24,
+      "ap50": 0.9261047613264775,
+      "ap50_95": 0.6635138597427732
+    }
+  },
+  "evaluation_scope": "All 900 frames of the author-provided sample from three sequences, not the complete LSV-LP release. Source annotation completeness is not certified.",
+  "step": 15000,
+  "protocol_id": "ensemble_beam3_512_768",
+  "threshold": 0.5,
+  "manifest_sha256": "13071045b904b9da7427d680c3c5a1d6aa4a09ace595bbc0b71789995bb10577",
+  "elapsed_seconds_with_concurrent_training": 79.6677799555473,
+  "gpu_peak_reserved_gib": 2.310546875,
+  "inference_batch_size": 4
+}

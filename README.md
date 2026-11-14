@@ -72,6 +72,14 @@ Both columns use the **same step-7,000 weights and images**. Enhanced settings w
 
 This small validation pool is reused for protocol selection and monitoring. These intermediate results are not an independent test benchmark or an official CCPD/CRPD leaderboard result. Wider source annotations contain known omissions. See the [annotation review](reports/annotation_review/README.md), [protocol comparisons](reports/inference_protocol/README.md), and [step-7,000 snapshot](reports/inference_protocol/step7000_fixed_protocol.json).
 
+Subsequent inspection also found transcription errors and a real plate identity shared with training under different source labels. The historical pool curves remain monitoring evidence; they do not establish independent generalization.
+
+### External evaluation before fine-tuning
+
+Frozen **step-15,000** weights were evaluated on every acquired image without threshold calibration or weight updates. On all **900 frames of the LSV-LP author sample**, detection recall is **93.32%**, detection precision **45.29%**, E2E F1 **19.09%**, and full-scene success **17.00%**. Nonempty-scene success is **6.33%**. This is the downloaded sample, not the complete LSV-LP release; source label errors and partial-plate omissions remain.
+
+All **12,590 newly acquired plate crops** were also evaluated. The unchanged full-scene pipeline has **0% exact text accuracy** on these tightly cropped inputs, with frequent multiple detections inside a single plate. A separately labeled exploratory diagnostic resizes the crops to training-like scale and supplies their region to OCR, obtaining **33.65% exact text accuracy** over all 12,590 images. It changes scale/context and bypasses predicted localization and instance conditioning, so it is **not E2E** and does not replace the original pipeline result. [Complete aggregate results and limitations](reports/external_evaluation_step15000/README.md), [dataset scope and reproduction](docs/external_evaluation.md).
+
 ### Single-image latency
 
 Measured with the model loaded and warmed up, including image decoding, preprocessing, both scales, beam-3 OCR, fusion, and filtering.
@@ -249,6 +257,7 @@ runs/          Local checkpoints, predictions, logs, and TensorBoard events (ign
 - [Source dataset evidence](docs/datasets.md) and [actual data audit](docs/data-audit.md)
 - [Individual annotation review](reports/annotation_review/README.md)
 - [Inference comparisons and latency](reports/inference_protocol/README.md)
+- [Full acquired external-data evaluation](reports/external_evaluation_step15000/README.md)
 - [References](docs/references.md)
 
 Original design documents contain proposals and alternatives; executable configurations, implementation notes, and measured reports describe current behavior. This is an ongoing Chinese-license-plate research project with limited domain and dense-scene validation.

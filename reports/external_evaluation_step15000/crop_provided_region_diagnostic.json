@@ -1,0 +1,126 @@
+{
+  "images": 12590,
+  "top1_exact_accuracy": 0.3364575059571088,
+  "strict_single_output_accuracy": 0.3364575059571088,
+  "any_accepted_prediction_exact_accuracy": 0.3364575059571088,
+  "top1_character_error_rate": 0.19620877750425644,
+  "correct_top1_images": 4236,
+  "no_accepted_output_images": 0,
+  "multiple_accepted_output_images": 0,
+  "unique_label_strings": 3531,
+  "label_identity_macro_top1_accuracy": 0.32616984026471807,
+  "province_macro_top1_accuracy": 0.4123903423779639,
+  "by_province": {
+    "\u4e91": {
+      "images": 2,
+      "top1_exact_accuracy": 0.5
+    },
+    "\u4eac": {
+      "images": 12,
+      "top1_exact_accuracy": 0.4166666666666667
+    },
+    "\u5180": {
+      "images": 14,
+      "top1_exact_accuracy": 0.42857142857142855
+    },
+    "\u5409": {
+      "images": 9,
+      "top1_exact_accuracy": 0.0
+    },
+    "\u5ddd": {
+      "images": 14,
+      "top1_exact_accuracy": 0.7142857142857143
+    },
+    "\u664b": {
+      "images": 17,
+      "top1_exact_accuracy": 0.4117647058823529
+    },
+    "\u6842": {
+      "images": 4,
+      "top1_exact_accuracy": 1.0
+    },
+    "\u6caa": {
+      "images": 49,
+      "top1_exact_accuracy": 0.20408163265306123
+    },
+    "\u6d25": {
+      "images": 6,
+      "top1_exact_accuracy": 0.5
+    },
+    "\u6d59": {
+      "images": 11861,
+      "top1_exact_accuracy": 0.32804991147458057
+    },
+    "\u6e1d": {
+      "images": 9,
+      "top1_exact_accuracy": 0.3333333333333333
+    },
+    "\u6e58": {
+      "images": 20,
+      "top1_exact_accuracy": 0.5
+    },
+    "\u743c": {
+      "images": 3,
+      "top1_exact_accuracy": 0.0
+    },
+    "\u7518": {
+      "images": 1,
+      "top1_exact_accuracy": 0.0
+    },
+    "\u7696": {
+      "images": 128,
+      "top1_exact_accuracy": 0.5625
+    },
+    "\u7ca4": {
+      "images": 15,
+      "top1_exact_accuracy": 0.6666666666666666
+    },
+    "\u82cf": {
+      "images": 171,
+      "top1_exact_accuracy": 0.6198830409356725
+    },
+    "\u8c6b": {
+      "images": 50,
+      "top1_exact_accuracy": 0.58
+    },
+    "\u8d35": {
+      "images": 30,
+      "top1_exact_accuracy": 0.0
+    },
+    "\u8d63": {
+      "images": 67,
+      "top1_exact_accuracy": 0.3880597014925373
+    },
+    "\u8fbd": {
+      "images": 38,
+      "top1_exact_accuracy": 0.18421052631578946
+    },
+    "\u9102": {
+      "images": 19,
+      "top1_exact_accuracy": 0.5789473684210527
+    },
+    "\u95fd": {
+      "images": 15,
+      "top1_exact_accuracy": 0.3333333333333333
+    },
+    "\u9655": {
+      "images": 13,
+      "top1_exact_accuracy": 0.5384615384615384
+    },
+    "\u9c81": {
+      "images": 20,
+      "top1_exact_accuracy": 0.6
+    },
+    "\u9ed1": {
+      "images": 3,
+      "top1_exact_accuracy": 0.3333333333333333
+    }
+  },
+  "step": 15000,
+  "evaluation_scope": "Post-hoc provided-region OCR diagnostic, not full-scene E2E or the original frozen protocol.",
+  "protocol": "Preserve aspect ratio; fit crop within 192x96, center on mean-color 512x896 canvas; canvas fully valid; input crop extent; zero instance condition; beam3; no confidence rejection.",
+  "selection": "Protocol chosen after observing the original pipeline failure and an eight-image smoke, so this is exploratory, not an untouched benchmark.",
+  "images_filtered": 0,
+  "weights_updated": false,
+  "elapsed_seconds_with_concurrent_training": 215.31136597692966
+}

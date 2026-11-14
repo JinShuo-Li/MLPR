@@ -1,0 +1,108 @@
+{
+  "checkpoint": "checkpoints/base_step_015000.pt",
+  "step": 15000,
+  "protocol": {
+    "image_size": [
+      512,
+      896
+    ],
+    "scales": [
+      [
+        512,
+        896
+      ],
+      [
+        768,
+        1344
+      ]
+    ],
+    "beam_width": 3,
+    "crop_margins": [
+      0.0
+    ],
+    "batch_size": 1,
+    "region_batch_size": 32,
+    "text_score_weight": 1.0,
+    "threshold": 0.5,
+    "calibration_step": 4000,
+    "threshold_candidates": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.85,
+      0.9,
+      0.93,
+      0.95,
+      0.97,
+      0.98,
+      0.99,
+      0.995,
+      0.999
+    ],
+    "minimum_detection_recall": 0.97,
+    "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+    "protocol_id": "ensemble_beam3_512_768"
+  },
+  "batch_size": 4,
+  "cuda_allocator_fraction": 0.1,
+  "weights_updated": false,
+  "threshold_tuned_on_external_data": false,
+  "run_signature": {
+    "checkpoint_sha256": "43821595ff3816d55e3ca751690bc846db12bf189bce5680695f7c954a8c8856",
+    "protocol": {
+      "image_size": [
+        512,
+        896
+      ],
+      "scales": [
+        [
+          512,
+          896
+        ],
+        [
+          768,
+          1344
+        ]
+      ],
+      "beam_width": 3,
+      "crop_margins": [
+        0.0
+      ],
+      "text_score_weight": 1.0,
+      "threshold": 0.5,
+      "calibration_step": 4000,
+      "threshold_candidates": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.85,
+        0.9,
+        0.93,
+        0.95,
+        0.97,
+        0.98,
+        0.99,
+        0.995,
+        0.999
+      ],
+      "minimum_detection_recall": 0.97,
+      "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+      "protocol_id": "ensemble_beam3_512_768"
+    },
+    "manifests": {
+      "data/manifests/external_evaluation/crop_2025_all.jsonl": "03d18ac9d5e8861789af3465190119a245c6971745a4cd63fa1f643f9994f0da",
+      "data/manifests/external_evaluation/lsv_author_samples_all.jsonl": "13071045b904b9da7427d680c3c5a1d6aa4a09ace595bbc0b71789995bb10577"
+    }
+  },
+  "resource_execution_note": "Crop scale 512 used batch 8; remaining scales use batch 4. Regional batch 32 throughout. Crop elapsed time excludes the reused first scale. One higher-scale batch-8 attempt hit its allocator cap; original training was unaffected."
+}
