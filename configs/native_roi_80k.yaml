@@ -1,0 +1,72 @@
+# Resume the current phase without resetting its 80,000-step endpoint.
+seed: 20261115
+data_dir: data/manifests/project80
+run_dir: runs/augmentation_80k
+image_size:
+- 512
+- 896
+batch_size: 32
+workers: 12
+steps: 80000
+eval_every: 1000
+early_eval_steps:
+- 4200
+eval_limit: null
+validation_manifest: data/validation/independent_v1/val_core.jsonl
+validation_tag: independent_core_native_roi
+validation_protocol: configs/inference_reviewed.json
+fixed_validation_threshold: 0.8
+evaluate_on_resume: true
+checkpoint_every: 1000
+retain_checkpoint_every: 5000
+learning_rate: 0.0001
+backbone_learning_rate: 1.0e-05
+weight_decay: 0.05
+warmup_steps: 1000
+freeze_backbone_steps: 0
+gt_crop_steps: 1000
+text_ramp_steps: 1
+denoising_start: 0
+denoising_groups: 2
+allow_source_coverage: false
+synthetic_probability: 0.15
+augmentation:
+  crop_probability: 0.6
+  rotation_probability: 0.6
+  color_probability: 0.8
+  degrade_probability: 0.15
+  synthetic_city_o_probability: 0.05
+province_sampling:
+  power: 1.0
+  cap: 5.0
+recognition_weighting:
+  province_weight: 2.0
+  digit_17_weight: 1.5
+  digit_17_margin_weight: 0.1
+  province_aux_weight: 0.3
+require_ready: true
+minimum_train_images: 30000
+source_probabilities:
+  crpd_multi: 0.25
+  crpd_double: 0.2
+  ccpd_base: 0.3
+  ccpd_green: 0.1
+  ccpd_robustness: 0.15
+coverage_note: Training-only augmentations preserve instance correspondence. Cut neighboring
+  plates become ignore regions. Source real-image annotations remain partial; synthetic
+  composition probability is 0.15. The frozen core is now used for validation monitoring
+  and selection, not a final untouched test set. Native RGB 64x256 ROI encoding and
+  visual province supervision are enabled. Non-exhaustive supervision masks remain
+  unchanged. O is supported only in the issuing-authority position; procedural O identities
+  exclude validation identity neighbors.
+model:
+  dim: 256
+  num_queries: 16
+  detection_layers: 6
+  text_layers: 4
+  heads: 8
+  max_length: 16
+  backbone: vit_small_patch16_224.augreg_in21k_ft_in1k
+  native_roi: true
+additional_characters:
+- O

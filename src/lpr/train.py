@@ -51,6 +51,7 @@ def main():
     parser.add_argument('--initialize-from', help='Load weights and vocabulary only; start a separate optimizer and step counter')
     parser.add_argument("--overfit", type=int, help="Limit training examples and disable image augmentation")
     parser.add_argument("--no-eval", action="store_true", help="Profiling only")
+    parser.add_argument('--stop-after-step',type=int,help='Save and exit at this global step without changing the configured schedule endpoint')
     args = parser.parse_args()
     if args.resume and args.initialize_from:
         parser.error('--resume and --initialize-from are mutually exclusive')
@@ -76,6 +77,13 @@ def main():
         if ready["train_images"] < config["minimum_train_images"]:
             raise ValueError("Quality-screened training dataset is below the required minimum")
     tokenizer = Tokenizer.load(data_dir / "vocabulary.json")
+    if config.get('additional_characters'):
+        tokenizer = Tokenizer(tokenizer.characters+[c for c in config['additional_characters'] if c not in tokenizer.mapping],tokenizer.max_length)
+    if config['model'].get('native_roi'):
+        config['model']['province_token_ids'] = [tokenizer.mapping[c] for c in tokenizer.characters if '\u4e00'<=c<='\u9fff' and c not in {'\u5b66','\u8b66'}]
+        config['model']['city_o_token_id'] = tokenizer.mapping.get('O')
+        (run_dir/'config.yaml').write_text(yaml.safe_dump(config,sort_keys=False))
+    resume_state = torch.load(args.resume,map_location='cpu',weights_only=False) if args.resume else None
     model = PlateModel(len(tokenizer), pretrained=not bool(args.resume or args.initialize_from), **config["model"]).to(device)
     initialization_step = 0
     if args.initialize_from:
@@ -89,21 +97,34 @@ def main():
     for name, parameter in model.named_parameters():
         backbone = name.startswith("backbone.vit.")
         decay = parameter.ndim >= 2 and not any(x in name for x in ["embedding", "positions", "references", "queries"])
-        groups.setdefault((backbone, decay), []).append(parameter)
-    optimizer = torch.optim.AdamW([
+        added = resume_state is not None and name not in resume_state['model']
+        groups.setdefault((backbone, decay, added), []).append(parameter)
+    optimizer_groups = [
         {"params": params, "lr": config["backbone_learning_rate"] if backbone else config["learning_rate"],
          "initial_lr": config["backbone_learning_rate"] if backbone else config["learning_rate"],
-         "weight_decay": config["weight_decay"] if decay else 0.0}
-        for (backbone, decay), params in groups.items()], fused=True)
+         "weight_decay": config["weight_decay"] if decay else 0.0,
+         **({'native_warmup_start':resume_state['step']} if added else {})}
+        for (backbone, decay, added), params in groups.items()]
+    names_by_id = {id(p):name for name,p in model.named_parameters()}
+    for group in optimizer_groups:
+        group['parameter_names'] = [names_by_id[id(p)] for p in group['params']]
+    if resume_state and all('parameter_names' in g for g in resume_state['optimizer']['param_groups']):
+        named = dict(model.named_parameters())
+        old_names = {n for g in resume_state['optimizer']['param_groups'] for n in g['parameter_names']}
+        if old_names==set(named):
+            optimizer_groups = [{**{k:v for k,v in g.items() if k!='params'},
+                                 'params':[named[n] for n in g['parameter_names']]}
+                                for g in resume_state['optimizer']['param_groups']]
+    optimizer = torch.optim.AdamW(optimizer_groups, fused=True)
     criterion = SetCriterion()
     train_data = PlateDataset(data_dir / "train.jsonl", tuple(config["image_size"]), augment=not bool(args.overfit),
                               limit=args.overfit, allow_source_coverage=config["allow_source_coverage"],
                               synthetic_probability=0.0 if args.overfit else config.get("synthetic_probability", 0.0),
-                              augmentation=config.get('augmentation'))
+                              augmentation=config.get('augmentation'),include_native=model.native_roi)
     val_manifest = Path(config['validation_manifest']) if config.get('validation_manifest') else data_dir / config.get("periodic_val_manifest", "val.jsonl")
     val_digest = hashlib.sha256(val_manifest.read_bytes()).hexdigest()
     val_tag = config.get("validation_tag", "validation")
-    val_data = PlateDataset(val_manifest, tuple(config["image_size"]), limit=config["eval_limit"])
+    val_data = PlateDataset(val_manifest, tuple(config["image_size"]), limit=config["eval_limit"],include_native=model.native_roi)
     generator = torch.Generator().manual_seed(config["seed"])
     sampler = None
     if config.get("source_probabilities"):
@@ -142,8 +163,14 @@ def main():
     writer.add_text("run/metadata", json.dumps(metadata, indent=2), 0)
     step, best_score, threshold = 0, (-1., -1.), 0.5
     if args.resume:
-        state = torch.load(args.resume, map_location="cpu", weights_only=False)
-        model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
+        state = resume_state
+        from .checkpoint_migration import restore_model, restore_optimizer
+        migration = restore_model(model,state,tokenizer)
+        if len(optimizer.param_groups)==len(state['optimizer']['param_groups']) and not migration['new_model_state_entries']:
+            optimizer.load_state_dict(state['optimizer'])
+        else:
+            migration.update(restore_optimizer(model,optimizer,state))
+        (run_dir/'checkpoint_migration.json').write_text(json.dumps(migration,indent=2)+'\n')
         step = state["step"]; threshold = state.get("threshold", 0.5)
         best_score = tuple(state.get("best_score", best_score))
         old_manifest = state.get("config", {}).get("periodic_val_manifest", "val.jsonl")
@@ -152,10 +179,14 @@ def main():
         if changed_validation:
             best_score, threshold = (-1., -1.), 0.5
             print("Validation pool changed; reset best-score and threshold selection.", flush=True)
+        if state['model_config']!=config['model']:
+            best_score = (-1.,-1.)
+            print('Recognition architecture changed; reset best selection while preserving step and optimizer.',flush=True)
         torch.set_rng_state(state["torch_rng"])
         torch.cuda.set_rng_state_all(state["cuda_rng"])
         np.random.set_state(state["numpy_rng"]); random.setstate(state["python_rng"])
         print("Resumed optimizer/model/RNG state; data workers start a new shuffled iterator.", flush=True)
+        resume_state = None
     def validate():
         previous_precision = torch.get_float32_matmul_precision()
         torch.set_float32_matmul_precision('highest')
@@ -206,7 +237,8 @@ def main():
     previous_log = start_time
     train_steps_since_log = 0
     last_metrics = baseline_metrics
-    while step < config["steps"]:
+    stop_step = min(config['steps'],args.stop_after_step) if args.stop_after_step is not None else config['steps']
+    while step < stop_step:
         model.train()
         frozen = step < config["freeze_backbone_steps"]
         for parameter in model.backbone.vit.parameters():
@@ -224,17 +256,26 @@ def main():
         decay = 0.1 + 0.9 * (1 + math.cos(math.pi * step / config["steps"])) / 2
         for group in optimizer.param_groups:
             group["lr"] = group["initial_lr"] * warmup * decay
+            if 'native_warmup_start' in group:
+                group['lr'] *= min(1.,max(0.,(step-group['native_warmup_start']+1)/500))
         gt_probability = max(0., 1 - step / config["gt_crop_steps"])
         text_weight = min(1., (step + 1) / config["text_ramp_steps"])
         dn = make_denoising(targets, model.num_queries, config["denoising_groups"]) if step >= config["denoising_start"] else None
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             outputs = model(images, masks, dn)
+            if model.native_roi:
+                from .native_roi import attach_native_context
+                attach_native_context(outputs,targets,images.shape[-2:])
             det_loss, components, assignments = criterion(outputs, targets, dn)
             ocr_loss, text_count = recognition_loss(model, outputs, targets, assignments, tokenizer,
                                                     gt_probability=gt_probability, jitter=0.03 if step > 100 else 0,
                                                     text_settings=config.get('recognition_weighting'))
             loss = det_loss + text_weight * ocr_loss
+            if 'province_aux_loss' in outputs:
+                components['province_aux'] = outputs['province_aux_loss']
+                components['province_aux_accuracy'] = outputs['province_aux_accuracy']
+                components['native_mix'] = model.native_progress()*model.native_gate.sigmoid()
         if not torch.isfinite(loss):
             raise FloatingPointError(f"Non-finite loss at step {step}")
         loss.backward()
@@ -242,6 +283,8 @@ def main():
         if not torch.isfinite(grad_norm):
             raise FloatingPointError(f"Non-finite gradient at step {step}")
         optimizer.step()
+        if model.native_roi:
+            model.native_updates.add_(1)
         step += 1
         train_steps_since_log += 1
         if step == 1 or step % 20 == 0:
@@ -276,7 +319,7 @@ def main():
             if new_best:
                 best_score = score
             previous_log = time.perf_counter(); train_steps_since_log = 0
-        if step % config["checkpoint_every"] == 0 or step == config["steps"] or new_best:
+        if step % config["checkpoint_every"] == 0 or step == stop_step or new_best:
             state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "step": step,
                      "model_config": config["model"], "image_size": config["image_size"], "config": config,
                      "vocabulary": {"characters": tokenizer.characters, "max_length": tokenizer.max_length},
