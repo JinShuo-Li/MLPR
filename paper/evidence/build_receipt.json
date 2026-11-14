@@ -1,0 +1,10 @@
+{
+  "main": {
+    "pages": 8,
+    "sha256": "d30c075bdd03c5fec8a95c0343035ce89760326ba7700a891215126120d22419"
+  },
+  "supplementary": {
+    "pages": 3,
+    "sha256": "1e18e7ddec18306c3f86c864d7c4eb13ed87e16a6ef7168a0896757709a3dfe8"
+  }
+}
