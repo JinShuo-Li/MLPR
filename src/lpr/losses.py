@@ -166,7 +166,30 @@ class SetCriterion(nn.Module):
         return total + dn_loss, losses, assignments
 
 
-def recognition_loss(model, outputs, targets, assignments, tokenizer, gt_probability=0.0, jitter=0.0):
+def weighted_text_loss(logits, tokens, tokenizer, settings=None):
+    settings = settings or {}
+    target = tokens[:, 1:]
+    losses = F.cross_entropy(logits.float().transpose(1, 2), target,
+                             ignore_index=tokenizer.PAD, reduction='none')
+    weights = (target != tokenizer.PAD).float()
+    if not settings:
+        return (losses.sum(1)/weights.sum(1).clamp(min=1)).mean()
+    province_ids = [i for c,i in tokenizer.mapping.items() if len(c)==1 and '\u4e00' <= c <= '\u9fff']
+    province = torch.isin(target[:,0],torch.tensor(province_ids,device=target.device))
+    weights[:,0] *= torch.where(province, weights.new_tensor(settings.get('province_weight',1.)), weights.new_tensor(1.))
+    one, seven = tokenizer.mapping.get('1'), tokenizer.mapping.get('7')
+    if one is not None and seven is not None:
+        digit = (target==one)|(target==seven)
+        weights *= torch.where(digit, weights.new_tensor(settings.get('digit_17_weight',1.)), weights.new_tensor(1.))
+    result = ((losses*weights).sum(1)/weights.sum(1).clamp(min=1)).mean()
+    if one is not None and seven is not None and settings.get('digit_17_margin_weight',0):
+        signed_gap = (logits[...,one].float()-logits[...,seven].float())*torch.where(target==one,1.,-1.)
+        auxiliary = F.softplus(1.-signed_gap)*digit
+        result = result + settings['digit_17_margin_weight']*(auxiliary.sum(1)/digit.sum(1).clamp(min=1)).mean()
+    return result
+
+
+def recognition_loss(model, outputs, targets, assignments, tokenizer, gt_probability=0.0, jitter=0.0, text_settings=None):
     batch_ids, quads, instances, texts = [], [], [], []
     for b, ((src, dst), target) in enumerate(zip(assignments, targets)):
         valid = target["text_valid"][dst]
@@ -188,6 +211,4 @@ def recognition_loss(model, outputs, targets, assignments, tokenizer, gt_probabi
     memory, valid = model.regions(outputs, torch.cat(batch_ids), torch.cat(quads), torch.cat(instances))
     tokens = tokenizer.encode(texts, memory.device)
     logits = model.text(tokens[:, :-1], memory, valid)
-    losses = F.cross_entropy(logits.float().transpose(1, 2), tokens[:, 1:], ignore_index=tokenizer.PAD, reduction="none")
-    lengths = (tokens[:, 1:] != tokenizer.PAD).sum(1)
-    return (losses.sum(1) / lengths.clamp(min=1)).mean(), len(texts)
+    return weighted_text_loss(logits, tokens, tokenizer, text_settings), len(texts)

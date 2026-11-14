@@ -12,13 +12,14 @@ from .geometry import xyxy_to_cxcywh
 
 
 class PlateDataset(Dataset):
-    def __init__(self, manifest, image_size=(384, 640), augment=False, limit=None, allow_source_coverage=False, synthetic_probability=0.0):
+    def __init__(self, manifest, image_size=(384, 640), augment=False, limit=None, allow_source_coverage=False, synthetic_probability=0.0, augmentation=None):
         self.records = [json.loads(line) for line in Path(manifest).read_text().splitlines() if line.strip()]
         if limit:
             self.records = self.records[:limit]
         self.image_size, self.augment = image_size, augment
         self.allow_source_coverage = allow_source_coverage
         self.synthetic_probability = synthetic_probability
+        self.augmentation = augmentation
 
     def compose(self, record, image):
         """Known-complete procedural scenes made only from annotated plate pixels."""
@@ -69,12 +70,18 @@ class PlateDataset(Dataset):
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         if self.synthetic_probability and random.random() < self.synthetic_probability:
             record, image = self.compose(record, image)
+        if self.augment and self.augmentation:
+            from .augmentation import augment_geometry
+            record, image = augment_geometry(record, image, self.augmentation)
         h, w = image.shape[:2]
         oh, ow = self.image_size
         scale = min(oh / h, ow / w)
         nh, nw = round(h * scale), round(w * scale)
         image = cv2.resize(image, (nw, nh), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
-        if self.augment:
+        if self.augment and self.augmentation:
+            from .augmentation import augment_rgb
+            image = augment_rgb(image, self.augmentation)
+        elif self.augment:
             image = np.clip(image.astype(np.float32) * random.uniform(0.8, 1.2) + random.uniform(-12, 12), 0, 255).astype(np.uint8)
         # Bottom/right padding gives a simple auditable image-to-model transform.
         canvas = np.zeros((oh, ow, 3), dtype=np.float32)
