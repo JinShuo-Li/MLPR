@@ -55,6 +55,11 @@ def detection_losses(outputs, targets, assignments):
             with torch.no_grad():
                 overlaps = box_iou(cxcywh_to_xyxy(outputs["boxes"][b].float()), cxcywh_to_xyxy(target["boxes"].float()))[0]
                 contributing[b] = overlaps.amax(1) >= 0.5
+        extent=target.get("valid_extent")
+        if extent is not None:
+            # Padding is known background regardless of missing real-scene labels.
+            outside=(outputs["boxes"][b,:,:2].detach()>=extent[None]).any(-1)
+            contributing[b] |= outside
         ignored = target.get("ignore_boxes")
         if ignored is not None and len(ignored):
             with torch.no_grad():
