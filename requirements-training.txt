@@ -12,3 +12,4 @@ requests==2.31.0
 beautifulsoup4==4.13.4
 pytest==9.2.0
 matplotlib==3.10.5
+lmdb==3.0.0
