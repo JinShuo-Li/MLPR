@@ -1,0 +1,28 @@
+{
+  "launched_utc": "2026-11-14T16:20:45.910530+00:00",
+  "command": [
+    "/root/miniconda3/envs/lpr/bin/python",
+    "-m",
+    "lpr.train",
+    "--config",
+    "configs/augmentation_80k.yaml",
+    "--initialize-from",
+    "checkpoints/base_step_020000.pt"
+  ],
+  "train_pid": 49333,
+  "tensorboard_pid": 49334,
+  "tensorboard_port": 6006,
+  "old_event_archive": "outputs/tensorboard_archive/20261114_162045",
+  "archived_event_directories": 7,
+  "batch_size": 32,
+  "planned_additional_steps": 80000,
+  "initialization_baseline_step": 20000,
+  "province_weight": 2.0,
+  "digit_17_weight": 1.5,
+  "smoke_completed_steps": 40,
+  "smoke_steady_steps_per_second": 1.0210683538092549,
+  "smoke_gpu_peak_gib": 22.581624507904053,
+  "test_count": 31,
+  "training_validation_isolation_conflicts": 0,
+  "real_geometry_correspondence_checks": 1000
+}
