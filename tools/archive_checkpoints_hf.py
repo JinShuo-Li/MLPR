@@ -11,7 +11,7 @@ import torch
 
 def main():
     api = HfApi()
-    repo = api.whoami()['name'] + '/vit-detr-alpr-checkpoints'
+    repo = api.whoami()['name'] + '/MLPR'
     source20 = Path('checkpoints/base_step_020000.pt')
     if not source20.exists():
         shutil.copyfile('runs/mixed_pilot/last.pt', source20)

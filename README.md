@@ -4,7 +4,7 @@
 
 [Results gallery: 10 challenging successes and 5 failures](https://jinshuo-li.github.io/vit-detr-alpr/) · Randomly sampled from the frozen independent core using the final step-20,000 model.
 
-The [new augmentation phase](reports/augmentation_80k/README.md) plans **80,000 additional steps** from the baseline step-20,000 weights, with batch 32, plate-centered crops, ±15° rotation, RGB variation, capped province balancing, and weighted province/`1`/`7` recognition. Baseline full checkpoints at 15k and 20k are archived in a private [Hugging Face repository](https://huggingface.co/jinshuoli/vit-detr-alpr-checkpoints).
+The [new augmentation phase](reports/augmentation_80k/README.md) plans **80,000 additional steps** from the baseline step-20,000 weights, with batch 32, plate-centered crops, ±15° rotation, RGB variation, capped province balancing, and weighted province/`1`/`7` recognition. Baseline full checkpoints at 15k and 20k are archived in a private [Hugging Face repository](https://huggingface.co/jinshuoli/MLPR).
 
 A PyTorch implementation combining a pretrained Vision Transformer, **16 learned plate queries**, a deformable DETR decoder, and a shared autoregressive text decoder. Queries represent plate instances; characters are decoded inside each predicted region.
 
