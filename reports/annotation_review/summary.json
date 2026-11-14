@@ -1,0 +1,19 @@
+{
+  "images": 105,
+  "plates": 138,
+  "ocr_eligible": 132,
+  "multi_plate_images": 26,
+  "sources": {
+    "crpd_multi": 6,
+    "crpd_double": 20,
+    "ccpd_base": 23,
+    "ccpd_green": 29,
+    "ccpd_robustness": 27
+  },
+  "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+  "reviewed_candidates": 163,
+  "excluded_candidates": 58,
+  "train_and_test_plate_identity_overlap": 0,
+  "train_and_test_exact_image_overlap": 0,
+  "unique_image_hashes": 105
+}
