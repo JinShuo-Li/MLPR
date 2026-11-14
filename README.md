@@ -1,44 +1,228 @@
 # ViT-DETR ALPR
 
-A research proposal for multi-plate automatic license plate recognition using a ViT backbone, 16 learned instance queries, a DETR-style detector, and a shared text decoder.
+**Detect and read multiple license plates directly from a full image.**
 
-**Status:** the first formal run is active: **20,000 steps, batch size 32, 252,154 training images**. Model, data preparation, training, evaluation, inference, and invariant checks are implemented. Final evaluation results are pending. See [implementation and local operation](docs/implementation.md) and [dataset audit](docs/data-audit.md) for commands and actual data decisions.
+A PyTorch implementation combining a pretrained Vision Transformer, **16 learned plate queries**, a deformable DETR decoder, and a shared autoregressive text decoder. Queries represent plate instances; characters are decoded inside each predicted region.
 
-## Recommended first experiment
+The project includes dataset preparation and auditing, mixed-source training, checkpoint recovery, full-image evaluation, multiscale inference, and TensorBoard monitoring. The model has **34.47M parameters** and is training on **252,154 images**, targeting **20,000 optimizer steps** with physical batch size **32**. Results and examples below are an intermediate **step-7,000** snapshot; final test evaluation is pending.
 
-Use a pretrained ViT with spatial feature maps, a six-layer multi-scale deformable detection decoder with 16 learned content queries and learned reference boxes, box and quadrilateral heads, and a shared autoregressive text decoder over rectified regional features. Train detection and recognition separately before joint fine-tuning.
+[Examples](#prediction-examples) · [Results](#results) · [Quick start](#quick-start) · [Training](#training) · [Documentation](#documentation)
 
-The 16 queries represent **plate instances**, not character positions. Character decoding uses its own positional embeddings and tokens. The model supports zero to 16 plate instances per forward pass; handling more instances requires an explicit overflow policy.
+## Prediction examples
 
-## Read the proposal
+Three selected successful **CRPD-multi project-validation** cases, each with **three plates**. All nine plates are localized at box IoU ≥ 0.5 and recognized with exact full-string matches, with no extra accepted detections in these images. These are qualitative success examples; aggregate results follow below.
 
-- [Architecture and alternatives](docs/architecture.md)
-- [Matching, loss definitions, and query collapse](docs/matching-and-collapse.md)
-- [Training curriculum and debugging](docs/training.md)
-- [Data contract and pipeline](docs/data-pipeline.md)
-- [Dataset evidence and completeness audit](docs/datasets.md)
-- [Evaluation and experiment matrix](docs/evaluation.md)
-- [Implementation milestones](docs/roadmap.md)
-- [Primary references](docs/references.md)
-- [Illustrative configuration](configs/proposal.yaml)
-- [Executable mixed-data pilot configuration](configs/mixed_pilot.yaml)
+Colored rectangles are **predicted boxes**; dashed white outlines are **predicted quadrilaterals**. Lower panels show predicted-region crops, decoded text, detection confidence, OCR confidence, and combined score. Inference uses no ground-truth regions or text. All examples use step-7,000 weights and the fixed multiscale protocol.
+
+### Case 1 — Mixed front and rear views
+
+![Three plates correctly detected and read across front and rear vehicle views](docs/assets/showcase/multi_plate_01.jpg)
+
+### Case 2 — Different distances and partial vehicle occlusion
+
+![Three plates correctly detected and read at different distances](docs/assets/showcase/multi_plate_02.jpg)
+
+### Case 3 — Foreground van and two distant cars
+
+![Three plates correctly detected and read on a van and two distant cars](docs/assets/showcase/multi_plate_03.jpg)
+
+Source: [CRPD](https://github.com/yxgong0/CRPD). All examples belong to the custom project validation split, independently of original source train/test filenames. [Prediction metadata](docs/assets/showcase/predictions.json) contains the actual boxes, quadrilaterals, scores, and verification. The [renderer](tools/render_readme_examples.py) reproduces these figures from local data and saved predictions.
+
+## Results
+
+The individually reviewed monitoring pool contains **105 images, 138 plates, and 132 OCR-eligible plates**, including **26 multi-plate images**. Unverifiable transcripts are masked for OCR while retaining their detection targets.
+
+Both columns use the **same step-7,000 weights and images**. Enhanced settings were selected at step 4,000 and kept fixed afterward.
+
+| Metric | Single-scale greedy | Multiscale + beam 3 |
+| --- | ---: | ---: |
+| E2E precision | 62.59% | **76.60%** |
+| E2E recall | 65.91% | **81.82%** |
+| E2E F1 | 64.21% | **79.12%** |
+| Full-scene success | 64.76% | **72.38%** |
+| Detection recall | 99.28% | **100.00%** |
+
+**E2E success** requires a one-to-one box match at IoU ≥ 0.5 and an exact full transcription. **Full-scene success** requires all plates to be localized, all readable plates to be read correctly, and no extra detections. OCR-masked plates still require detection.
+
+This small validation pool is reused for protocol selection and monitoring. These intermediate results are not an independent test benchmark or an official CCPD/CRPD leaderboard result. Wider source annotations contain known omissions. See the [annotation review](reports/annotation_review/README.md), [protocol comparisons](reports/inference_protocol/README.md), and [step-7,000 snapshot](reports/inference_protocol/step7000_fixed_protocol.json).
+
+### Single-image latency
+
+Measured with the model loaded and warmed up, including image decoding, preprocessing, both scales, beam-3 OCR, fusion, and filtering.
+
+| Device | Precision | Median | P90 |
+| --- | --- | ---: | ---: |
+| RTX 4080 SUPER, shared with training | BF16 | **297 ms** | 404 ms |
+| Xeon Platinum 8352V, 8 CPU threads | FP32 | **1,767 ms** | 2,142 ms |
+
+Five source-stratified images, including multi-plate scenes, were measured repeatedly. These are shared-machine measurements, not isolated deployment benchmarks. [Measurement details](reports/inference_protocol/README.md#warm-single-image-latency).
+
+## Model
+
+```mermaid
+flowchart LR
+    A[Full image] --> B[ViT-Small/16 + native detail features]
+    B --> C[Multi-scale feature pyramid]
+    C --> D[6-layer deformable DETR decoder]
+    Q[16 learned plate queries] --> D
+    D --> E[Presence, box, quadrilateral, type]
+    E --> F[Predicted-region feature sampling]
+    B --> F
+    F --> G[4-layer shared text decoder]
+    G --> H[Plate strings and confidence]
+```
+
+- **Spatial detail:** stride-8/16/32 detection features and a native stride-4 recognition path.
+- **Instance supervision:** geometric Hungarian matching, intermediate detection losses, training-only isolated denoising queries, and consistent box/text instance correspondence.
+- **Recognition:** an 8×32 bilinear quadrilateral feature sampler and autoregressive character decoder with EOS termination. Sampling is a bilinear surface warp, not an exact homography.
+- **Partial labels:** real scenes supply positive and duplicate-background supervision; procedural compositions supply known-complete foreground/background labels. Unreadable text remains a detection target.
+- **Capacity:** 16 plate queries per scale. Reliable handling of scenes beyond this capacity requires an explicit overflow policy and additional validation.
+
+## Quick start
+
+### Install
+
+The measured environment uses Python 3.12, PyTorch 2.8.0 / CUDA 12.8, and timm 1.0.31.
+
+```bash
+git clone https://github.com/JinShuo-Li/vit-detr-alpr.git
+cd vit-detr-alpr
+conda env create -f environment.yml
+conda activate lpr
+python -m pip install -e . --no-deps
+python -m pytest -q
+```
+
+The pinned environment is CUDA-oriented. Training requires CUDA; the image inference entry point also supports CPU. Datasets and checkpoint weights are local artifacts and are not included in a clone.
+
+### Recognize an image or directory
+
+```bash
+python -m lpr.infer \
+  --checkpoint runs/mixed_pilot/last.pt \
+  --input path/to/image.jpg \
+  --protocol configs/inference_reviewed.json \
+  --output runs/predictions.json
+```
+
+`--input` also accepts a directory of JPG/JPEG/PNG files. Add `--device cpu` for CPU inference. Output JSON includes transcriptions, original-image pixel boxes and quadrilaterals, detection/OCR confidence, combined score, query indices, and decoder length-limit flags.
+
+An exported checkpoint's embedded protocol is used automatically unless `--protocol` overrides it. Without an explicit or embedded protocol, inference uses the original single-scale greedy path. `--threshold` overrides the acceptance threshold.
+
+### Selected inference settings
+
+| Setting | Value |
+| --- | --- |
+| Input scales, height × width | 512×896 and 768×1344, prepared from the original image |
+| Text decoder | Beam search, width 3 |
+| Cross-scale association | One-to-one predicted-box IoU matching at 0.5 |
+| Text selection | Higher OCR confidence within each matched pair |
+| Detection confidence | Maximum within each matched pair |
+| Acceptance | Detection confidence × OCR confidence ≥ 0.5 |
+| Crop expansion | None |
+
+Unmatched scale candidates remain eligible until filtering. The protocol uses no GT crops, GT plate counts, or plate-string lexicon. OCR confidence is a length-normalized token score, not a calibrated whole-string correctness probability. [Full protocol](docs/inference_protocol.md).
+
+## Data
+
+The mixture includes CRPD-multi, CRPD-double, CCPD-base, CCPD-Green, and CCPD robustness subsets.
+
+| Custom project partition | Images |
+| --- | ---: |
+| Training | **252,154** |
+| Validation pool | 31,518 |
+| Test pool | 31,518 |
+| Total retained unique images | **315,190** |
+
+The approximately 80/10/10 source-stratified split groups readable plate identities and exact-image duplicates. Known readable-identity and exact-image overlap across project splits is checked; camera independence is not established. The reviewed 105-image pool is a validation subset.
+
+Blur, glare, low contrast, and small plates are retained. Invalid geometry, conflicting duplicate annotations, missing transcripts, and unknown scene coverage are handled explicitly. Downloaded source labels are not assumed exhaustive.
+
+```bash
+python tools/download_sources.py crpd_double ccpd_green ccpd_2019
+# Extract the author-provided CRPD-multi archive into data/raw/CRPD_multi.
+python tools/prepare_dataset.py --minimum-train-images 30000
+python tools/project_split.py
+python tools/visualize_quality.py --manifest data/manifests/project80/train.jsonl
+```
+
+The reviewed pool additionally requires the documented individual review decisions and `python tools/build_reviewed_pool.py`. Training expects prepared manifests and `READY.json`. See [local operation](docs/implementation.md) and the [data audit](docs/data-audit.md) for source layout and preparation details.
+
+Raw datasets, full prediction dumps, checkpoints, and credentials stay outside Git. The three annotated README previews are the selected visualization artifacts included here; source dataset terms continue to apply.
+
+## Training
+
+```bash
+python -u -m lpr.train --config configs/mixed_pilot.yaml
+
+# Restore model, optimizer, step count, and RNG state.
+python -u -m lpr.train --config configs/mixed_pilot.yaml \
+  --resume runs/mixed_pilot/last.pt
+```
+
+Configuration: **batch 32**, 512×896 input, BF16, AdamW, 500-step warmup, head/backbone learning rates 2e-4 / 2e-5. The recognition curriculum transitions from GT/jittered to predicted regions by step 4,000. Checkpoints and periodic validation run every 1,000 steps. Resume starts a new shuffled data-worker iterator; it is not sample-exact continuation.
+
+The complete local train → validation calibration → test → export workflow is:
+
+```bash
+python tools/run_experiment.py --config configs/mixed_pilot.yaml
+```
+
+This writes metrics and an `inference.pt` export locally. GitHub report publication is a separate explicit `--publish-report` option. Local checkpoint weights have not been published.
+
+### TensorBoard
+
+```bash
+tensorboard --logdir runs --host 0.0.0.0 --port 6006
+
+# Optional: evaluate new checkpoints in spare VRAM alongside training.
+python tools/watch_inference.py
+```
+
+| Prefix | Meaning |
+| --- | --- |
+| `train/` | Losses, learning rate, throughput, gradients, and GPU telemetry |
+| `validation/` | Historical original 95-image preview |
+| `validation_reviewed/` | Reviewed pool with the original in-process protocol |
+| `validation_inference_control/` | Fixed single-scale greedy control, batch 1 |
+| `validation_multiscale_fixed/` | Selected fixed two-scale beam-search protocol |
+
+The optional watcher requires the local reviewed pool, checkpoint, and saved run protocol; its CUDA allocator is capped at 12% of device capacity. Pool and inference-protocol changes must remain distinguishable in curves.
+
+## Evaluation
+
+```bash
+python -m lpr.evaluate \
+  --checkpoint runs/mixed_pilot/last.pt \
+  --manifest data/manifests/project80/val_reviewed.jsonl \
+  --protocol configs/inference_reviewed.json \
+  --output runs/reviewed_evaluation.json
+```
+
+Use `--calibrate` on validation only. The final workflow calibrates the selected protocol's threshold on validation with its detection-recall floor, then fixes the threshold for test. Localization-conditional OCR accuracy and GT-region diagnostics are distinct from full-image E2E performance. [Metric definitions](docs/inference_protocol.md#metric-definitions).
+
+## Repository layout
+
+```text
+src/lpr/       Model, data, losses, training, inference, and evaluation
+configs/       Executable training and inference configurations
+tools/         Data preparation, audits, visualization, benchmarks, and monitoring
+tests/         Matching, geometry, data, metric, and inference invariants
+docs/          Design, implementation notes, and prediction previews
+reports/       Measured results and annotation-review evidence
+data/          Local datasets and manifests (ignored)
+runs/          Local checkpoints, predictions, logs, and TensorBoard events (ignored)
+```
+
+## Documentation
+
 - [Implementation and local operation](docs/implementation.md)
+- [Inference protocol, E2E metrics, and experiments](docs/inference_protocol.md)
+- [Architecture](docs/architecture.md) and [matching / query-collapse prevention](docs/matching-and-collapse.md)
+- [Training design](docs/training.md) and [data pipeline](docs/data-pipeline.md)
+- [Source dataset evidence](docs/datasets.md) and [actual data audit](docs/data-audit.md)
+- [Individual annotation review](reports/annotation_review/README.md)
+- [Inference comparisons and latency](reports/inference_protocol/README.md)
+- [References](docs/references.md)
 
-## Key decisions
-
-1. Preserve enough spatial detail for small plates; increasing query count cannot recover missing image detail.
-2. Use one-to-one Hungarian assignment to supervise instances, with unmatched queries trained as no-object only on images eligible for background supervision.
-3. Use the same instance assignment for box, corner, type, and text supervision at the final detection layer.
-4. Start with geometric matching. Recognition cost is an optional later ablation, not a dependency of the baseline matcher.
-5. Use denoising queries only during training, with attention masks that prevent label leakage into normal queries.
-6. Distinguish unreadable text from missing objects. An unreadable plate remains a positive detection target.
-7. Treat CRPD as the leading Chinese multi-plate candidate; do not claim that any downloaded release has zero missing labels without auditing it.
-8. Keep actual datasets, identifying image samples, credentials, and model artifacts outside Git.
-
-## Repository language
-
-Documentation, filenames, configuration keys, code comments, commit messages, and future issue/PR text must be English. Native-script plate characters may appear only where required as machine-readable vocabulary or annotation data; explanations and identifiers remain English. This initial proposal uses ASCII placeholder transcriptions.
-
-## Open decisions
-
-Target geography, deployment hardware, latency budget, smallest expected plate size, camera resolution, dataset access, and the maximum real scene count need confirmation before fixing a production configuration. These do not prevent reviewing this design.
+Original design documents contain proposals and alternatives; executable configurations, implementation notes, and measured reports describe current behavior. This is an ongoing Chinese-license-plate research project with limited domain and dense-scene validation.
