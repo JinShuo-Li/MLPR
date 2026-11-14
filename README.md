@@ -6,7 +6,7 @@ A PyTorch implementation combining a pretrained Vision Transformer, **16 learned
 
 The project includes dataset preparation and auditing, mixed-source training, checkpoint recovery, full-image evaluation, multiscale inference, and TensorBoard monitoring. The model has **34.47M parameters** and is training on **252,154 images**, targeting **20,000 optimizer steps** with physical batch size **32**. Results and examples below are an intermediate **step-7,000** snapshot; final test evaluation is pending.
 
-[Examples](#prediction-examples) · [Results](#results) · [Quick start](#quick-start) · [Training](#training) · [Documentation](#documentation)
+[Successes](#prediction-examples) · [Failures](#failure-cases) · [Results](#results) · [Quick start](#quick-start) · [Training](#training) · [Documentation](#documentation)
 
 ## Prediction examples
 
@@ -27,6 +27,32 @@ Colored rectangles are **predicted boxes**; dashed white outlines are **predicte
 ![Three plates correctly detected and read on a van and two distant cars](docs/assets/showcase/multi_plate_03.jpg)
 
 Source: [CRPD](https://github.com/yxgong0/CRPD). All examples belong to the custom project validation split, independently of original source train/test filenames. [Prediction metadata](docs/assets/showcase/predictions.json) contains the actual boxes, quadrilaterals, scores, and verification. The [renderer](tools/render_readme_examples.py) reproduces these figures from local data and saved predictions.
+
+## Failure cases
+
+Three selected failures from the **same step-7,000 checkpoint, reviewed validation pool, and fixed multiscale protocol** as the success examples. Every GT plate is localized in these cases; the failures are transcription errors or an extra output, not missing detections. GT text is shown for comparison after inference, never supplied to the model.
+
+Green boxes indicate correctly read predictions, red boxes indicate OCR errors, and amber boxes indicate extra detections. Dashed white outlines remain predicted quadrilaterals. These are diagnostic examples, not estimates of failure frequency.
+
+### Failure 1 — Wrong province character in a night scene
+
+All three plates are localized, but one province character is wrong despite a combined score of **0.912**. Only two of three complete strings are correct; exact-match E2E scoring and full-scene success penalize this error.
+
+![Night scene with three localized plates and one incorrectly recognized province character](docs/assets/failures/failed_case_01.jpg)
+
+### Failure 2 — Two queries produce the same plate
+
+Four GT plates are detected and read correctly, but **five predictions** pass the threshold. Two queries output the same physical plate and survive cross-scale association. The extra prediction is a false positive even though its string is correct, so full-scene success fails. Cross-scale association alone does not suppress within-scale query duplicates.
+
+![Four plates with five accepted predictions because two queries duplicate the same plate](docs/assets/failures/failed_case_02.jpg)
+
+### Failure 3 — High-confidence character confusion under blur
+
+The single plate is localized, but **G is decoded as 0**, producing the wrong full string with a combined score of **0.953**. A high detection/OCR score does not guarantee exact transcription, and localization accuracy alone does not establish recognition accuracy.
+
+![Blurred plate with correct localization but a high-confidence G-to-zero transcription error](docs/assets/failures/failed_case_03.jpg)
+
+Sources: [CRPD](https://github.com/yxgong0/CRPD) for the night and duplicate cases; [CCPD](https://github.com/detectRecog/CCPD) for the blurred case. [Failure metadata](docs/assets/failures/predictions.json) preserves predictions, GT comparison text, matching results, and error labels. Reproduce the figures with `python tools/render_readme_failures.py` in the prepared local workspace.
 
 ## Results
 
@@ -148,7 +174,7 @@ python tools/visualize_quality.py --manifest data/manifests/project80/train.json
 
 The reviewed pool additionally requires the documented individual review decisions and `python tools/build_reviewed_pool.py`. Training expects prepared manifests and `READY.json`. See [local operation](docs/implementation.md) and the [data audit](docs/data-audit.md) for source layout and preparation details.
 
-Raw datasets, full prediction dumps, checkpoints, and credentials stay outside Git. The three annotated README previews are the selected visualization artifacts included here; source dataset terms continue to apply.
+Raw datasets, full prediction dumps, checkpoints, and credentials stay outside Git. The three successful and three failed README previews are the selected visualization artifacts included here; source dataset terms continue to apply.
 
 ## Training
 
