@@ -1,0 +1,398 @@
+[
+  {
+    "case": 1,
+    "asset": "failed_case_01.jpg",
+    "title": "NIGHT SCENE / PROVINCE CHARACTER ERROR",
+    "step": 7000,
+    "protocol_id": "ensemble_beam3_512_768",
+    "threshold": 0.5,
+    "project_split": "validation",
+    "source": "crpd_multi",
+    "gt_plates": 3,
+    "accepted_predictions": 3,
+    "localized_gt_plates": 3,
+    "exact_matched_plates": 2,
+    "full_scene_success": false,
+    "source_image_sha256": "96105a755436a8e7060eddc5e6fd482531864602cc51488b448bfe65f2612130",
+    "predictions": [
+      {
+        "label": "P1",
+        "status": "correct",
+        "text": "\u5dddA3W2Y7",
+        "gt_text": "\u5dddA3W2Y7",
+        "bbox_xyxy": [
+          1604.144514799118,
+          135.24066720690044,
+          1707.5369274616241,
+          182.59432860783167
+        ],
+        "quad": [
+          [
+            1609.7988510131836,
+            135.4531042916434
+          ],
+          [
+            1707.6803970336914,
+            146.75537109375
+          ],
+          [
+            1702.3369216918945,
+            182.28507450648715
+          ],
+          [
+            1603.9938354492188,
+            170.98712376185824
+          ]
+        ],
+        "score": 0.9822184486636054,
+        "detection_score": 0.9986955523490906,
+        "text_confidence": 0.9835013747215271,
+        "query": 3,
+        "scale_votes": 2,
+        "matched_gt_index": 2,
+        "matched_gt_iou": 0.9481815099716187,
+        "maximum_gt_iou": 0.9481815099716187
+      },
+      {
+        "label": "P2",
+        "status": "correct",
+        "text": "\u5dddATV803",
+        "gt_text": "\u5dddATV803",
+        "bbox_xyxy": [
+          1242.5694179534912,
+          463.54037966047014,
+          1374.3167209625244,
+          518.4947286333356
+        ],
+        "quad": [
+          [
+            1245.7537078857422,
+            463.5894339425223
+          ],
+          [
+            1373.8785552978516,
+            475.0786481584821
+          ],
+          [
+            1371.5344619750977,
+            518.2733590262277
+          ],
+          [
+            1243.1001663208008,
+            506.5807996477399
+          ]
+        ],
+        "score": 0.974683227003613,
+        "detection_score": 0.9997695088386536,
+        "text_confidence": 0.9749079346656799,
+        "query": 6,
+        "scale_votes": 2,
+        "matched_gt_index": 1,
+        "matched_gt_iou": 0.9649945497512817,
+        "maximum_gt_iou": 0.9649945497512817
+      },
+      {
+        "label": "P3",
+        "status": "ocr_error",
+        "text": "\u8d35AP1573",
+        "gt_text": "\u9102AP1573",
+        "bbox_xyxy": [
+          248.61175060272217,
+          831.721863065447,
+          400.89916706085205,
+          882.1561799730572
+        ],
+        "quad": [
+          [
+            249.84795570373535,
+            833.0578177315848
+          ],
+          [
+            400.118408203125,
+            831.68701171875
+          ],
+          [
+            400.4344367980957,
+            881.1403329031808
+          ],
+          [
+            248.79183769226074,
+            881.9691467285156
+          ]
+        ],
+        "score": 0.9121112376774683,
+        "detection_score": 0.9943581223487854,
+        "text_confidence": 0.9172864556312561,
+        "query": 12,
+        "scale_votes": 2,
+        "matched_gt_index": 0,
+        "matched_gt_iou": 0.942467987537384,
+        "maximum_gt_iou": 0.942467987537384
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "asset": "failed_case_02.jpg",
+    "title": "MULTI-PLATE SCENE / DUPLICATE QUERY OUTPUT",
+    "step": 7000,
+    "protocol_id": "ensemble_beam3_512_768",
+    "threshold": 0.5,
+    "project_split": "validation",
+    "source": "crpd_multi",
+    "gt_plates": 4,
+    "accepted_predictions": 5,
+    "localized_gt_plates": 4,
+    "exact_matched_plates": 4,
+    "full_scene_success": false,
+    "source_image_sha256": "21c71db339a6c3cdf829a5e367abd236c6d66707577df4738b1e4108192133e6",
+    "predictions": [
+      {
+        "label": "P1",
+        "status": "correct",
+        "text": "\u5dddA237BU",
+        "gt_text": "\u5dddA237BU",
+        "bbox_xyxy": [
+          1290.0823044776917,
+          99.20566320419312,
+          1361.76255941391,
+          125.19482987267631
+        ],
+        "quad": [
+          [
+            1290.8697509765625,
+            99.2269788469587
+          ],
+          [
+            1361.564598083496,
+            100.34142085484096
+          ],
+          [
+            1361.3622665405273,
+            124.74116461617605
+          ],
+          [
+            1290.1108932495117,
+            124.98068945748464
+          ]
+        ],
+        "score": 0.964745598120544,
+        "detection_score": 0.9991832375526428,
+        "text_confidence": 0.9655342102050781,
+        "query": 2,
+        "scale_votes": 2,
+        "matched_gt_index": 3,
+        "matched_gt_iou": 0.6681882739067078,
+        "maximum_gt_iou": 0.6681882739067078
+      },
+      {
+        "label": "P2",
+        "status": "correct",
+        "text": "\u5dddAY5Z99",
+        "gt_text": "\u5dddAY5Z99",
+        "bbox_xyxy": [
+          162.3942768573761,
+          149.95554787772042,
+          241.06240153312683,
+          176.85557229178292
+        ],
+        "quad": [
+          [
+            163.10970783233643,
+            150.2428763253348
+          ],
+          [
+            240.82594871520996,
+            150.4940741402762
+          ],
+          [
+            240.6038761138916,
+            176.75172533307756
+          ],
+          [
+            162.5323247909546,
+            175.9164374215262
+          ]
+        ],
+        "score": 0.9948390355294272,
+        "detection_score": 0.9981324076652527,
+        "text_confidence": 0.9967004656791687,
+        "query": 0,
+        "scale_votes": 2,
+        "matched_gt_index": 2,
+        "matched_gt_iou": 0.5498189330101013,
+        "maximum_gt_iou": 0.5498189330101013
+      },
+      {
+        "label": "P3",
+        "status": "duplicate",
+        "text": "\u5dddA7K69Y",
+        "gt_text": null,
+        "bbox_xyxy": [
+          803.4288704395294,
+          221.72862461635043,
+          884.0555655956268,
+          250.40444510323658
+        ],
+        "quad": [
+          [
+            803.935718536377,
+            222.0401654924665
+          ],
+          [
+            883.7332534790039,
+            222.50922611781527
+          ],
+          [
+            883.7184906005859,
+            250.077144077846
+          ],
+          [
+            803.8496017456055,
+            250.00189099993023
+          ]
+        ],
+        "score": 0.8917454292788278,
+        "detection_score": 0.9246877431869507,
+        "text_confidence": 0.9643746614456177,
+        "query": 5,
+        "scale_votes": 2,
+        "matched_gt_index": null,
+        "matched_gt_iou": null,
+        "maximum_gt_iou": 0.7907096743583679
+      },
+      {
+        "label": "P4",
+        "status": "correct",
+        "text": "\u5dddA7K69Y",
+        "gt_text": "\u5dddA7K69Y",
+        "bbox_xyxy": [
+          801.739296913147,
+          221.5991633278983,
+          881.8436193466187,
+          250.5528054918562
+        ],
+        "quad": [
+          [
+            802.2037696838379,
+            221.7953109741211
+          ],
+          [
+            881.5771293640137,
+            222.24947793143136
+          ],
+          [
+            881.557559967041,
+            250.23118155343192
+          ],
+          [
+            801.965446472168,
+            250.28420039585657
+          ]
+        ],
+        "score": 0.960179197898615,
+        "detection_score": 0.9994296431541443,
+        "text_confidence": 0.9607271552085876,
+        "query": 1,
+        "scale_votes": 2,
+        "matched_gt_index": 1,
+        "matched_gt_iou": 0.7931975722312927,
+        "maximum_gt_iou": 0.7931975722312927
+      },
+      {
+        "label": "P5",
+        "status": "correct",
+        "text": "\u82cfAP3W58",
+        "gt_text": "\u82cfAP3W58",
+        "bbox_xyxy": [
+          1330.8770513534546,
+          798.6644268035889,
+          1451.1951684951782,
+          839.3994508470807
+        ],
+        "quad": [
+          [
+            1331.7839813232422,
+            798.8359287806919
+          ],
+          [
+            1450.7343292236328,
+            799.9870736258371
+          ],
+          [
+            1450.7288360595703,
+            839.1632734026227
+          ],
+          [
+            1331.1689758300781,
+            838.3651951381138
+          ]
+        ],
+        "score": 0.9547269330256185,
+        "detection_score": 0.9996699094772339,
+        "text_confidence": 0.9550421833992004,
+        "query": 15,
+        "scale_votes": 2,
+        "matched_gt_index": 0,
+        "matched_gt_iou": 0.819594144821167,
+        "maximum_gt_iou": 0.819594144821167
+      }
+    ]
+  },
+  {
+    "case": 3,
+    "asset": "failed_case_03.jpg",
+    "title": "BLURRED PLATE / HIGH-CONFIDENCE OCR ERROR",
+    "step": 7000,
+    "protocol_id": "ensemble_beam3_512_768",
+    "threshold": 0.5,
+    "project_split": "validation",
+    "source": "ccpd_robustness",
+    "gt_plates": 1,
+    "accepted_predictions": 1,
+    "localized_gt_plates": 1,
+    "exact_matched_plates": 0,
+    "full_scene_success": false,
+    "source_image_sha256": "62743e02daa2544476417f2b5541a2d0db91ac5369ef5e1b8fc9493678529fc8",
+    "predictions": [
+      {
+        "label": "P1",
+        "status": "ocr_error",
+        "text": "\u7696A0516Y",
+        "gt_text": "\u7696AG516Y",
+        "bbox_xyxy": [
+          312.0533471737268,
+          494.6838615834713,
+          547.0289547038528,
+          589.4119621813297
+        ],
+        "quad": [
+          [
+            316.384549410838,
+            494.8363399505615
+          ],
+          [
+            540.7185853202388,
+            505.13723134994507
+          ],
+          [
+            543.5152536068323,
+            589.6461224555969
+          ],
+          [
+            320.9452402366782,
+            578.5422575473785
+          ]
+        ],
+        "score": 0.9525220361315405,
+        "detection_score": 0.999929666519165,
+        "text_confidence": 0.9525890350341797,
+        "query": 4,
+        "scale_votes": 2,
+        "matched_gt_index": 0,
+        "matched_gt_iou": 0.9287939071655273,
+        "maximum_gt_iou": 0.9287939071655273
+      }
+    ]
+  }
+]
