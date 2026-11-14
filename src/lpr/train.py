@@ -2,6 +2,7 @@
 
 import argparse
 import contextlib
+import hashlib
 import json
 import math
 import os
@@ -87,7 +88,10 @@ def main():
     train_data = PlateDataset(data_dir / "train.jsonl", tuple(config["image_size"]), augment=not bool(args.overfit),
                               limit=args.overfit, allow_source_coverage=config["allow_source_coverage"],
                               synthetic_probability=0.0 if args.overfit else config.get("synthetic_probability", 0.0))
-    val_data = PlateDataset(data_dir / config.get("periodic_val_manifest", "val.jsonl"), tuple(config["image_size"]), limit=config["eval_limit"])
+    val_manifest = data_dir / config.get("periodic_val_manifest", "val.jsonl")
+    val_digest = hashlib.sha256(val_manifest.read_bytes()).hexdigest()
+    val_tag = config.get("validation_tag", "validation")
+    val_data = PlateDataset(val_manifest, tuple(config["image_size"]), limit=config["eval_limit"])
     generator = torch.Generator().manual_seed(config["seed"])
     sampler = None
     if config.get("source_probabilities"):
@@ -110,7 +114,8 @@ def main():
                 "cuda": torch.version.cuda, "train_images": len(train_data), "periodic_val_images": len(val_data),
                 "git_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
                 "git_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip()),
-                "coverage": config["coverage_note"], "initialization": "ImageNet-pretrained ViT; detection and text heads random."}
+                "coverage": config["coverage_note"], "validation_manifest_sha256": val_digest,
+                "validation_tag": val_tag, "initialization": "Restored checkpoint." if args.resume else "ImageNet-pretrained ViT; detection and text heads random."}
     (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(metadata), flush=True)
     writer.add_text("run/metadata", json.dumps(metadata, indent=2), 0)
@@ -120,16 +125,48 @@ def main():
         model.load_state_dict(state["model"]); optimizer.load_state_dict(state["optimizer"])
         step = state["step"]; threshold = state.get("threshold", 0.5)
         best_score = tuple(state.get("best_score", best_score))
+        old_manifest = state.get("config", {}).get("periodic_val_manifest", "val.jsonl")
+        changed_validation = old_manifest != config.get("periodic_val_manifest", "val.jsonl") or (
+            state.get("validation_manifest_sha256") not in (None, val_digest))
+        if changed_validation:
+            best_score, threshold = (-1., -1.), 0.5
+            print("Validation pool changed; reset best-score and threshold selection.", flush=True)
         torch.set_rng_state(state["torch_rng"])
         torch.cuda.set_rng_state_all(state["cuda_rng"])
         np.random.set_state(state["numpy_rng"]); random.setstate(state["python_rng"])
         print("Resumed optimizer/model/RNG state; data workers start a new shuffled iterator.", flush=True)
+    def validate():
+        records = collect_predictions(model, val_loader, tokenizer)
+        selected_threshold, _ = calibrate_threshold(records)
+        values = metrics(records, selected_threshold)
+        values.update({"step": step, "split": val_tag, "coverage": config["coverage_note"],
+                       "manifest_sha256": val_digest})
+        stem = "val" if val_tag == "validation" else val_tag
+        (run_dir / f"{stem}_step_{step:06d}.json").write_text(json.dumps(values, indent=2) + "\n")
+        for key, value in values.items():
+            if isinstance(value, (int, float)):
+                writer.add_scalar(f"{val_tag}/{key}", value, step)
+        print("VALIDATION " + json.dumps(values), flush=True)
+        writer.flush()
+        return selected_threshold, values
+
+    baseline_metrics = {}
+    if args.resume and config.get("evaluate_on_resume", False):
+        threshold, baseline_metrics = validate()
+        # Include the unchanged resumed model in selection on the new pool.
+        baseline_score = (baseline_metrics["e2e_f1"], baseline_metrics["detection_f1"])
+        if baseline_score > best_score:
+            best_score = baseline_score
+            state.update(config=config, threshold=threshold, best_score=best_score,
+                         last_metrics=baseline_metrics, validation_manifest_sha256=val_digest)
+            atomic_save(state, run_dir / "best.pt")
+        del state
     iterator = iter(loader)
     log_path = run_dir / "train.jsonl"
     start_time = time.perf_counter()
     previous_log = start_time
     train_steps_since_log = 0
-    last_metrics = {}
+    last_metrics = baseline_metrics
     while step < config["steps"]:
         model.train()
         frozen = step < config["freeze_backbone_steps"]
@@ -193,26 +230,18 @@ def main():
         evaluate_now = not args.no_eval and (step % config["eval_every"] == 0 or step in config.get("early_eval_steps",[]) or step == config["steps"])
         new_best = False
         if evaluate_now:
-            records = collect_predictions(model, val_loader, tokenizer)
-            threshold, _ = calibrate_threshold(records)
-            last_metrics = metrics(records, threshold)
-            last_metrics.update({"step": step, "split": "validation_prefix", "coverage": config["coverage_note"]})
-            (run_dir / f"val_step_{step:06d}.json").write_text(json.dumps(last_metrics, indent=2) + "\n")
-            for key, value in last_metrics.items():
-                if isinstance(value, (int, float)):
-                    writer.add_scalar(f"validation/{key}", value, step)
+            threshold, last_metrics = validate()
             score = (last_metrics["e2e_f1"], last_metrics["detection_f1"])
             new_best = score > best_score
             if new_best:
                 best_score = score
-            print("VALIDATION " + json.dumps(last_metrics), flush=True)
-            writer.flush()
             previous_log = time.perf_counter(); train_steps_since_log = 0
         if step % config["checkpoint_every"] == 0 or step == config["steps"] or new_best:
             state = {"model": model.state_dict(), "optimizer": optimizer.state_dict(), "step": step,
                      "model_config": config["model"], "image_size": config["image_size"], "config": config,
                      "vocabulary": {"characters": tokenizer.characters, "max_length": tokenizer.max_length},
                      "threshold": threshold, "best_score": best_score, "last_metrics": last_metrics,
+                     "validation_manifest_sha256": val_digest,
                      "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all(),
                      "numpy_rng": np.random.get_state(), "python_rng": random.getstate()}
             atomic_save(state, run_dir / "last.pt")

@@ -19,7 +19,8 @@ def main():
     args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=True)
     training=[json.loads(line) for line in (args.run_dir/"train.jsonl").read_text().splitlines()]
-    validations=[json.loads(p.read_text()) for p in sorted(args.run_dir.glob("val_step_*.json"))]
+    reviewed=[json.loads(p.read_text()) for p in sorted(args.run_dir.glob("validation_reviewed_step_*.json"))]
+    validations=reviewed or [json.loads(p.read_text()) for p in sorted(args.run_dir.glob("val_step_*.json"))]
     val=json.loads((args.run_dir/"validation_full.json").read_text())
     test=json.loads((args.run_dir/"test_full.json").read_text())
     metadata=json.loads((args.run_dir/"metadata.json").read_text())
@@ -39,8 +40,9 @@ def main():
         axes[1,0].plot(vs,[r["e2e_f1"] for r in validations],marker="o",label="E2E F1")
         axes[1,0].plot(vs,[r["localized_ocr_exact_accuracy"] or 0 for r in validations],marker="o",label="Localized OCR exact accuracy")
         axes[1,0].legend()
-    axes[0,1].set_title("Periodic stratified validation: detection")
-    axes[1,0].set_title("Periodic stratified validation: recognition")
+    pool_name = "reviewed" if reviewed else "original preview"
+    axes[0,1].set_title(f"Periodic {pool_name} validation: detection")
+    axes[1,0].set_title(f"Periodic {pool_name} validation: recognition")
     telemetry=[r for r in training if "gpu_utilization_percent" in r]
     if telemetry:
         axes[1,1].plot([r["step"] for r in telemetry],[r["gpu_utilization_percent"] for r in telemetry],label="GPU utilization (%)")

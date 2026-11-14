@@ -8,8 +8,10 @@ workers: 8
 steps: 20000
 eval_every: 1000
 early_eval_steps: [250, 500, 1250, 1500]
-eval_limit: 96
-periodic_val_manifest: val_preview.jsonl
+eval_limit: 105
+periodic_val_manifest: val_reviewed.jsonl
+validation_tag: validation_reviewed
+evaluate_on_resume: true
 checkpoint_every: 1000
 learning_rate: 0.0002
 backbone_learning_rate: 0.00002
