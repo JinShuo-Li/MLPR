@@ -1,0 +1,20 @@
+{
+  "parameters": {
+    "total": 34474935,
+    "trainable": 34474935,
+    "backbone": 21665664
+  },
+  "vocabulary_size": 71,
+  "gpu": "NVIDIA GeForce RTX 4080 SUPER",
+  "gpu_memory_bytes": 33796456448,
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "train_images": 252154,
+  "periodic_val_images": 105,
+  "git_revision": "99317f78e1aeb3e6b35a380c8380a252be8fddca",
+  "git_dirty": false,
+  "coverage": "Visual checks found missing plates. Real scenes use positive and duplicate-only supervision; synthetic scenes provide complete background labels. Official annotations are not certified exhaustive.",
+  "validation_manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+  "validation_tag": "validation_reviewed",
+  "initialization": "Restored checkpoint."
+}

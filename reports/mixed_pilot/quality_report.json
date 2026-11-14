@@ -1,0 +1,126 @@
+{
+  "raw_images_considered": 361533,
+  "retained_train_images": 252154,
+  "retained_train_plates": 259854,
+  "retained_readable_train_plates": 259407,
+  "training_source_counts": {
+    "ccpd_base": 158065,
+    "ccpd_robustness": 78531,
+    "crpd_double": 4882,
+    "ccpd_green": 9411,
+    "crpd_multi": 1265
+  },
+  "source_split_counts": {
+    "crpd_multi/train": 1265,
+    "crpd_double/train": 4882,
+    "ccpd_base/train": 158065,
+    "ccpd_green/train": 9411,
+    "ccpd_robustness/train": 78531,
+    "crpd_multi/val": 158,
+    "crpd_double/val": 610,
+    "ccpd_base/val": 19758,
+    "ccpd_green/val": 1176,
+    "ccpd_robustness/val": 9816,
+    "crpd_multi/test": 158,
+    "crpd_double/test": 610,
+    "ccpd_base/test": 19758,
+    "ccpd_green/test": 1176,
+    "ccpd_robustness/test": 9816
+  },
+  "project_evaluation_counts": {
+    "val": {
+      "crpd_multi": 158,
+      "crpd_double": 300,
+      "ccpd_base": 300,
+      "ccpd_green": 300,
+      "ccpd_robustness": 300
+    },
+    "test": {
+      "crpd_multi": 158,
+      "crpd_double": 300,
+      "ccpd_base": 300,
+      "ccpd_green": 300,
+      "ccpd_robustness": 300
+    }
+  },
+  "rejected_images": 14,
+  "rejection_reasons": {
+    "empty_unknown_coverage_annotations": 4,
+    "out_of_image_geometry": 1,
+    "implausible_plate_dimensions": 7,
+    "degenerate_geometry": 1,
+    "corner_winding": 1
+  },
+  "excluded_duplicate_train_images": 43911,
+  "corner_order_repairs": {
+    "crpd_multi": 176,
+    "crpd_double": 823
+  },
+  "ocr_mask_reasons": {
+    "unreadable_text_placeholder": 441,
+    "missing_or_unsupported_text": 6
+  },
+  "quality_thresholds": {
+    "minimum_contrast_std": 10,
+    "minimum_laplacian_variance": 12,
+    "maximum_extreme_pixel_fraction": 0.9,
+    "minimum_model_plate_size": [
+      40,
+      8
+    ],
+    "model_image_size": [
+      512,
+      896
+    ],
+    "pixel_metrics_action": "diagnostic_only"
+  },
+  "protocol": "Custom project split; not an official benchmark. No camera-independence claim.",
+  "coverage": "CRPD visual spot checks found missing plates. All real full scenes use partial/target-only supervision; synthetic scenes are complete.",
+  "readiness_minimum_train_images": 30000,
+  "upstream_original_split_report": "/root/autodl-tmp/licenseplate/data/manifests/mixed/quality_report.json",
+  "split_policy": "Custom source-stratified approximately 80/10/10, grouped by plate identity and exact image content. Official source split membership remains in original_split.",
+  "project_pool_images": 315190,
+  "project_pool_splits": {
+    "train": 252154,
+    "val": 31518,
+    "test": 31518
+  },
+  "actual_split_fractions": {
+    "train": 0.8000063453789777,
+    "val": 0.09999682731051113,
+    "test": 0.09999682731051113
+  },
+  "plate_identity_groups": 217076,
+  "largest_identity_group_images": 76,
+  "verified_cross_split_leakage": {
+    "train_val": {
+      "plate_identities": 0,
+      "image_hashes": 0
+    },
+    "train_test": {
+      "plate_identities": 0,
+      "image_hashes": 0
+    },
+    "val_test": {
+      "plate_identities": 0,
+      "image_hashes": 0
+    }
+  },
+  "additional_no_ocr_exclusions": 0,
+  "exact_duplicate_records_removed": 43911,
+  "conflicting_duplicate_pixel_groups_excluded": 2418,
+  "project_curation_masks": {
+    "unreadable_text_placeholder": 542,
+    "missing_or_unsupported_text": 7
+  },
+  "pixel_quality_policy": "Blur, contrast, exposure and scale are diagnostics, not image exclusion or OCR masking criteria. User explicitly accepts blurred cases.",
+  "recovered_pixel_filtered_source_images": 664,
+  "upstream_rejection_reasons": {
+    "no_usable_ocr_target": 664,
+    "empty_unknown_coverage_annotations": 4,
+    "out_of_image_geometry": 1,
+    "implausible_plate_dimensions": 7,
+    "degenerate_geometry": 1,
+    "corner_winding": 1
+  }
+}

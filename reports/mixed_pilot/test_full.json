@@ -1,0 +1,111 @@
+{
+  "images": 1358,
+  "confidence_threshold": 0.8,
+  "gt_plates": 2001,
+  "readable_gt_plates": 1967,
+  "predicted_plates": 2148,
+  "detection_precision": 0.9138733705772812,
+  "detection_recall": 0.9810094952523738,
+  "detection_f1": 0.9462521089419137,
+  "e2e_precision": 0.7728989612842304,
+  "e2e_recall": 0.8322318251143874,
+  "e2e_f1": 0.8014687882496941,
+  "localized_readable_plates": 1933,
+  "localized_ocr_exact_accuracy": 0.8468701500258665,
+  "localized_ocr_cer": 0.029433034422910037,
+  "mean_count_error": 0.15243004418262152,
+  "full_scene_success_rate": 0.7268041237113402,
+  "duplicate_predictions": 4,
+  "matched_query_usage": [
+    73,
+    79,
+    95,
+    43,
+    912,
+    69,
+    79,
+    32,
+    74,
+    101,
+    114,
+    107,
+    29,
+    71,
+    60,
+    25
+  ],
+  "by_plate_count": {
+    "3-4": {
+      "recall": 0.9691358024691358,
+      "precision": 0.8870056497175142,
+      "gt_plates": 486
+    },
+    "5+": {
+      "recall": 0.9333333333333333,
+      "precision": 1.0,
+      "gt_plates": 15
+    },
+    "2": {
+      "recall": 0.9833333333333333,
+      "precision": 0.8274894810659187,
+      "gt_plates": 600
+    },
+    "1": {
+      "recall": 0.9866666666666667,
+      "precision": 0.9977528089887641,
+      "gt_plates": 900
+    }
+  },
+  "unreadable_detection_recall": 0.8823529411764706,
+  "ap50": 0.9747415946238174,
+  "ap50_95": 0.8217049242582602,
+  "step": 20000,
+  "protocol": "Official source annotations; predicted regions; no NMS; coverage not certified exhaustive.",
+  "inference_protocol": {
+    "image_size": [
+      512,
+      896
+    ],
+    "scales": [
+      [
+        512,
+        896
+      ],
+      [
+        768,
+        1344
+      ]
+    ],
+    "beam_width": 3,
+    "crop_margins": [
+      0.0
+    ],
+    "batch_size": 1,
+    "region_batch_size": 8,
+    "text_score_weight": 1.0,
+    "threshold": 0.5,
+    "calibration_step": 4000,
+    "threshold_candidates": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.85,
+      0.9,
+      0.93,
+      0.95,
+      0.97,
+      0.98,
+      0.99,
+      0.995,
+      0.999
+    ],
+    "minimum_detection_recall": 0.97,
+    "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+    "protocol_id": "ensemble_beam3_512_768"
+  }
+}
