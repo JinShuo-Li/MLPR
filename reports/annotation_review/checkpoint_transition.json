@@ -1,0 +1,41 @@
+{
+  "step": 4000,
+  "batch_size": 32,
+  "total_optimizer_steps": 20000,
+  "original_preview": {
+    "images": 95,
+    "gt_plates": 159,
+    "readable_gt_plates": 158,
+    "confidence_threshold": 0.9000000000000002,
+    "ap50": 0.9235314842952176,
+    "ap50_95": 0.7171476487075142,
+    "detection_precision": 0.6046511627906976,
+    "detection_recall": 0.9811320754716981,
+    "detection_f1": 0.7482014388489208,
+    "e2e_precision": 0.22568093385214008,
+    "e2e_recall": 0.3670886075949367,
+    "e2e_f1": 0.2795180722891566,
+    "localized_ocr_exact_accuracy": 0.3741935483870968,
+    "localized_ocr_cer": 0.1802536231884058
+  },
+  "reviewed_pool": {
+    "images": 105,
+    "gt_plates": 138,
+    "readable_gt_plates": 132,
+    "confidence_threshold": 0.9000000000000002,
+    "ap50": 0.9892085789245975,
+    "ap50_95": 0.7990193953236979,
+    "detection_precision": 0.7965116279069767,
+    "detection_recall": 0.9927536231884058,
+    "detection_f1": 0.8838709677419354,
+    "e2e_precision": 0.3795180722891566,
+    "e2e_recall": 0.4772727272727273,
+    "e2e_f1": 0.4228187919463087,
+    "localized_ocr_exact_accuracy": 0.48091603053435117,
+    "localized_ocr_cer": 0.14376321353065538
+  },
+  "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+  "interpretation": "Same model weights; pool composition and OCR eligibility changed. This difference is not training progress.",
+  "validation_tag": "validation_reviewed",
+  "checks": "14 tests passed; reviewed loader retains 138 detection targets and 132 OCR targets; no train/test exact-image or readable-identity overlap."
+}

@@ -173,3 +173,16 @@ The manifest and identifying review cards remain in ignored local data directori
 | S065 | ccpd_robustness | accept | Oblique Haval front retained. |
 | S066 | ccpd_robustness | accept | Blurred VW rear retained; adjacent car plate is occluded/outside view. |
 | S067 | ccpd_robustness | accept | Blurred Honda front retained. |
+
+## Checkpoint transition
+
+The next complete atomic checkpoint was step 4000. Training was stopped after that save and resumed from step 4000 with model, optimizer, step, and RNG state restored. Data workers start a new shuffled iterator. Batch size remains 32 and the total target remains 20000 optimizer steps. The original best checkpoint was archived locally before selecting a new best on the reviewed pool.
+
+The unchanged step-4000 model was evaluated on both pools before further optimization:
+
+| Pool | Images | AP50 | Detection F1 | E2E F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Original preview | 95 | 92.35% | 74.82% | 27.95% |
+| Individually reviewed | 105 | 98.92% | 88.39% | 42.28% |
+
+This comparison changes annotation completeness, source composition, and OCR eligibility. It must not be described as a learning gain or as a controlled estimate of annotation error alone. The original curves remain under `validation/`; reviewed curves begin at step 4000 under `validation_reviewed/`. All aggregate baseline values are in checkpoint_transition.json.
