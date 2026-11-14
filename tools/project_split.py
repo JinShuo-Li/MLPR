@@ -173,6 +173,8 @@ def main():
                    'excluded_duplicate_train_images':duplicates,'protocol':'Custom project split; not an official benchmark. No camera-independence claim.',
                    'ocr_mask_reasons':dict(Counter(reason for r in pools['train'] for obj in r['objects'] for reason in obj['quality']['ocr_mask_reasons']))})
     report['quality_thresholds']['pixel_metrics_action']='diagnostic_only'
+    report['upstream_rejection_reasons']=dict(report['rejection_reasons'])
+    report['rejection_reasons']={reason:count for reason,count in report['rejection_reasons'].items() if reason!='no_usable_ocr_target'}
     report['rejected_images']=max(0,report['rejected_images']-recovered)
     (args.output/'quality_report.json').write_text(json.dumps(report,indent=2)+'\n')
     if len(pools['train'])<30000:raise RuntimeError('Custom training pool is smaller than required')

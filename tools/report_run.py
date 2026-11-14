@@ -82,7 +82,7 @@ This report contains measured results from optimizer step {test['step']}. It is 
 - Original source membership remains recorded. Exact-image and plate-identity overlap across project splits is explicitly checked. Camera independence is not established.
 - Project evaluation uses the documented stratified subsets of project holdouts, with all eligible CRPD-multi project holdouts included. It does not evaluate every held-out image or reproduce official source splits.
 - Visual inspection found unannotated real plates. Real-scene training therefore uses positive and duplicate-only supervision; known-complete procedural compositions supply background supervision.
-- OCR eligibility uses the documented contrast, blur, exposure, model-resolution, and text-validity rules. This automatic screen does not certify all transcriptions as correct.
+- Blurred cases are retained as requested. Contrast, sharpness, exposure, and resized plate dimensions are diagnostic only. Missing/placeholder transcriptions are masked for OCR, with their detection targets retained. The annotation screen does not certify every transcription as correct.
 
 ## Run
 
