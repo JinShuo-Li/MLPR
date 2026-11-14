@@ -1,0 +1,65 @@
+{
+  "images": 95,
+  "confidence_threshold": 0.9000000000000002,
+  "gt_plates": 159,
+  "readable_gt_plates": 158,
+  "predicted_plates": 1347,
+  "detection_precision": 0.09725315515961395,
+  "detection_recall": 0.8238993710691824,
+  "detection_f1": 0.1739707835325365,
+  "e2e_precision": 0.0,
+  "e2e_recall": 0.0,
+  "e2e_f1": 0.0,
+  "localized_readable_plates": 130,
+  "localized_ocr_exact_accuracy": 0.0,
+  "localized_ocr_cer": 0.6982758620689655,
+  "mean_count_error": 12.505263157894737,
+  "full_scene_success_rate": 0.0,
+  "duplicate_predictions": 13,
+  "matched_query_usage": [
+    1,
+    5,
+    4,
+    3,
+    55,
+    6,
+    8,
+    1,
+    8,
+    13,
+    11,
+    6,
+    0,
+    3,
+    6,
+    1
+  ],
+  "by_plate_count": {
+    "3-4": {
+      "recall": 0.7037037037037037,
+      "precision": 0.16964285714285715,
+      "gt_plates": 54
+    },
+    "5+": {
+      "recall": 0.7,
+      "precision": 0.25925925925925924,
+      "gt_plates": 10
+    },
+    "2": {
+      "recall": 0.8947368421052632,
+      "precision": 0.14166666666666666,
+      "gt_plates": 38
+    },
+    "1": {
+      "recall": 0.9122807017543859,
+      "precision": 0.06074766355140187,
+      "gt_plates": 57
+    }
+  },
+  "unreadable_detection_recall": 1.0,
+  "ap50": 0.0860079093041389,
+  "ap50_95": 0.04571455376700217,
+  "step": 500,
+  "split": "validation_prefix",
+  "coverage": "Visual checks found missing plates. Real scenes use positive and duplicate-only supervision; synthetic scenes provide complete background labels. Official annotations are not certified exhaustive."
+}

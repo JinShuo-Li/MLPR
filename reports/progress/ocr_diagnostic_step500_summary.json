@@ -1,0 +1,12 @@
+{
+  "checkpoint_step": 500,
+  "readable_instances": 158,
+  "teacher_forced_gt_token_accuracy": 0.39828526890101323,
+  "free_gt_region_exact": 0.0,
+  "free_predicted_region_exact": 0.0,
+  "free_gt_region_cer": 0.6942222222222222,
+  "free_predicted_region_cer": 0.6977777777777778,
+  "foreground_predictions_at_0_9": 1345,
+  "foreground_predictions_centered_in_padding": 715,
+  "protocol": "GT-region diagnostic uses the same geometrically matched normal-query condition. It is not E2E evaluation."
+}
