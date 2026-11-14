@@ -1,0 +1,123 @@
+{
+  "device": "cuda",
+  "threads": 2,
+  "checkpoint_step": 4000,
+  "precision": "BF16 autocast",
+  "concurrent_training": true,
+  "batch_size": 1,
+  "unique_images": 5,
+  "model_load_seconds": 0.8864049739204347,
+  "first_inference_ms": 1835.1107127964497,
+  "median_ms": 297.3879277706146,
+  "p90_ms": 403.82743440568447,
+  "min_ms": 139.19987110421062,
+  "max_ms": 563.9137681573629,
+  "measurements": [
+    {
+      "source": "crpd_multi",
+      "repeat": 0,
+      "milliseconds": 346.4705697260797,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 3
+    },
+    {
+      "source": "crpd_double",
+      "repeat": 0,
+      "milliseconds": 386.54315285384655,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 2
+    },
+    {
+      "source": "ccpd_base",
+      "repeat": 0,
+      "milliseconds": 214.8662731051445,
+      "accepted_predictions": 1,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_green",
+      "repeat": 0,
+      "milliseconds": 298.76986192539334,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_robustness",
+      "repeat": 0,
+      "milliseconds": 297.3879277706146,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "crpd_multi",
+      "repeat": 1,
+      "milliseconds": 397.9006200097501,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 3
+    },
+    {
+      "source": "crpd_double",
+      "repeat": 1,
+      "milliseconds": 407.77864400297403,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 2
+    },
+    {
+      "source": "ccpd_base",
+      "repeat": 1,
+      "milliseconds": 266.921634785831,
+      "accepted_predictions": 1,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_green",
+      "repeat": 1,
+      "milliseconds": 274.7404249384999,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_robustness",
+      "repeat": 1,
+      "milliseconds": 139.19987110421062,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "crpd_multi",
+      "repeat": 2,
+      "milliseconds": 332.5872216373682,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 3
+    },
+    {
+      "source": "crpd_double",
+      "repeat": 2,
+      "milliseconds": 563.9137681573629,
+      "accepted_predictions": 3,
+      "gt_plate_count_for_stratum_only": 2
+    },
+    {
+      "source": "ccpd_base",
+      "repeat": 2,
+      "milliseconds": 143.32019723951817,
+      "accepted_predictions": 1,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_green",
+      "repeat": 2,
+      "milliseconds": 150.49352403730154,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    },
+    {
+      "source": "ccpd_robustness",
+      "repeat": 2,
+      "milliseconds": 237.21688007935882,
+      "accepted_predictions": 2,
+      "gt_plate_count_for_stratum_only": 1
+    }
+  ],
+  "timing_scope": "Image decode, preprocessing, transfers, both scales, beam-3 OCR, cross-scale fusion, thresholding; excludes model load and metric calculation."
+}

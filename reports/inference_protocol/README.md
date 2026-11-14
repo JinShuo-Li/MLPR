@@ -40,3 +40,16 @@ Reserved allocator memory excludes CUDA context/driver overhead. The inference p
 `tools/watch_inference.py` evaluates new checkpoints in a separate process and records `validation_inference_control/` and `validation_multiscale_fixed/` on the existing TensorBoard server at port 6006. Historical `validation_reviewed/` remains the original in-process protocol. Training is not restarted. The final validation/test/export workflow uses the selected protocol from the run directory and recalibrates only its threshold on validation with the detection-recall floor; that threshold is then fixed for test and included in the export.
 
 `configs/inference_reviewed.json` is the reproducible selected configuration. `tools/compare_inference.py` reproduces the selection from a frozen local checkpoint. The reviewed pool is small and reused for selection and monitoring, so these improvements require confirmation on independently reviewed holdout data before broader claims. Source coverage and plate-count mixtures differ across images; report both E2E F1 and scene success.
+
+## Warm single-image latency
+
+A direct batch-1 runner reads each original image once, prepares both scales, performs beam-3 recognition, associates scale predictions, and applies the fixed score threshold. It does not run evaluation metrics or construct DataLoader workers. Measurements use the frozen step-4000 model and five source-stratified images, including single- and multi-plate scenes. These are small-sample wall-clock measurements on the active training machine, not isolated hardware benchmarks. Model construction/loading and the first inference call are measured separately and excluded from warm statistics.
+
+| Device | Precision / CPU threads | Warm median | Warm P90 | Measured range |
+| --- | --- | ---: | ---: | ---: |
+| RTX 4080 SUPER, shared with active training | BF16 autocast / 2 threads | 297 ms | 404 ms | 139–564 ms |
+| Xeon Platinum 8352V, shared CPU host | FP32 / 8 threads | 1767 ms | 2142 ms | 1279–2159 ms |
+
+GPU measurements contain 15 runs (5 images, 3 repeats); CPU measurements contain 10 runs (5 images, 2 repeats). Part of the GPU measurement overlaps the CPU benchmark as well as training, so host contention also contributes. CPU inference allocates no GPU model or tensors. Warm filesystem caching, the source image dimensions, predicted candidate count, and variable EOS termination affect latency. Process startup and Python imports are outside the model-load timer. No claim is made about isolated GPU latency or optimized INT8 CPU deployment.
+
+Reproduce with `python tools/benchmark_single_image.py --device cuda --threads 2 --repeats 3` or `python tools/benchmark_single_image.py --device cpu --threads 8 --repeats 2`. The JSON files retain per-run timing without image paths or plate strings.
