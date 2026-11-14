@@ -56,6 +56,8 @@ Sources: [CRPD](https://github.com/yxgong0/CRPD) for the night and duplicate cas
 
 ## Results
 
+On the new **173-image frozen independent core**, the final **step-20,000** model at the previously fixed **0.8** threshold achieves **58.62% E2E F1**, **93.79% detection recall**, and **56.65% full-scene success**. There are **102 exact localized-and-read plates out of 177**, so localization alone overstates recognition quality. Membership was frozen before scoring; no holdout calibration or fine-tuning was performed. [Dataset audit, scope, and complete baseline](reports/independent_validation_v1/README.md).
+
 The individually reviewed monitoring pool contains **105 images, 138 plates, and 132 OCR-eligible plates**, including **26 multi-plate images**. Unverifiable transcripts are masked for OCR while retaining their detection targets.
 
 Both columns use the **same step-7,000 weights and images**. Enhanced settings were selected at step 4,000 and kept fixed afterward.

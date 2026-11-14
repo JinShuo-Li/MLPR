@@ -77,3 +77,20 @@ The current AP metrics rank the pipeline's joint detection/OCR scores, so they a
 ## Verification
 
 The initial freeze passed all-image decoding and loader correspondence checks, the baseline training isolation guard, and **25 repository tests**, including unreadable/ambiguous/background handling and ignore-region protection of real GT and duplicate detections. No training or weight updates were performed while constructing this collection.
+
+## First fixed-model baseline
+
+The **step-20,000** export was scored only after the freeze receipt was committed at `47d263a`. No annotations, membership, thresholds, or weights were changed after seeing its outputs. Both thresholds below were chosen before this collection was scored.
+
+| Scope | Threshold | Detection precision | Detection recall | E2E F1 | Full-scene success |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **Strict core: 173 images** | 0.5 | 67.83% | 98.87% | 46.90% | 38.73% |
+| **Strict core: 173 images** | **0.8** | **97.08%** | **93.79%** | **58.62%** | **56.65%** |
+| LPDS combined: 207 images | 0.5 | 67.38% | 92.86% | 47.97% | 38.65% |
+| LPDS combined: 207 images | 0.8 | 97.20% | 87.39% | 60.93% | 56.04% |
+| Detection supplement: 34 images | 0.8 | 97.67% | 68.85% | 74.58% | 52.94% |
+| Same-source green control: 21 images | 0.8 | 100.00% | 100.00% | 78.95% | 80.95% |
+
+At threshold 0.8 the strict core has **166/177 localized plates**, **102/177 exact localized-and-read plates**, and **98/173 completely correct scenes**. Conditional OCR accuracy among localized plates is **102/166 = 61.45%**. Core AP50 is 96.28%, using the pipeline's joint-score ranking. This supports the distinction between strong localization on these core scenes and substantially weaker exact transcription; it does not justify a high general E2E accuracy claim. At 0.5 there are more false positives; raising the threshold to the already established 0.8 improves precision without changing the 102 exact successes.
+
+Supplement E2E F1 uses only 29 readable GT and exempts predictions matched to unreadable GT from the OCR denominator. It must not replace the core headline. The small green control is from the training source family and must not be pooled into external-domain claims. Full metrics at both fixed thresholds are in [baseline_step20000.json](baseline_step20000.json); checkpoint SHA-256, freeze hash, protocol, and no-calibration declaration are in [baseline_configuration.json](baseline_configuration.json). Identifying raw/scored predictions remain local under `runs/independent_validation_v1_step20000/`. Scalar summaries use a separate TensorBoard run there and checkpoint step 20,000.

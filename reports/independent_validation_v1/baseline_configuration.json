@@ -1,0 +1,61 @@
+{
+  "checkpoint": "runs/mixed_pilot/inference.pt",
+  "checkpoint_step": 20000,
+  "checkpoint_sha256": "b0f707889b2098ce77d06a15fe96209ad7bcdcf2ed8ce4154c91579043b711ce",
+  "freeze_sha256": "58a60237dbd6a7f4c43d5ffbe9c2548a2c3acb9e00fe4c27f18966e3a11c2c09",
+  "frozen_utc": "2026-11-14T13:22:33.243850+00:00",
+  "protocol": {
+    "image_size": [
+      512,
+      896
+    ],
+    "scales": [
+      [
+        512,
+        896
+      ],
+      [
+        768,
+        1344
+      ]
+    ],
+    "beam_width": 3,
+    "crop_margins": [
+      0.0
+    ],
+    "batch_size": 4,
+    "region_batch_size": 32,
+    "text_score_weight": 1.0,
+    "threshold": 0.5,
+    "calibration_step": 4000,
+    "threshold_candidates": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.85,
+      0.9,
+      0.93,
+      0.95,
+      0.97,
+      0.98,
+      0.99,
+      0.995,
+      0.999
+    ],
+    "minimum_detection_recall": 0.97,
+    "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+    "protocol_id": "ensemble_beam3_512_768"
+  },
+  "thresholds": [
+    0.5,
+    0.8
+  ],
+  "threshold_selection": "Historical .5 and final-run .8; fixed before holdout scoring",
+  "weights_updated": false,
+  "holdout_used_for_calibration": false
+}

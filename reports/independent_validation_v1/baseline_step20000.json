@@ -1,0 +1,480 @@
+{
+  "val_all": {
+    "0.5": {
+      "images": 207,
+      "confidence_threshold": 0.5,
+      "gt_plates": 238,
+      "readable_gt_plates": 206,
+      "predicted_plates": 328,
+      "detection_precision": 0.6737804878048781,
+      "detection_recall": 0.9285714285714286,
+      "detection_f1": 0.7809187279151943,
+      "e2e_precision": 0.3987138263665595,
+      "e2e_recall": 0.6019417475728155,
+      "e2e_f1": 0.4796905222437137,
+      "localized_readable_plates": 204,
+      "localized_ocr_exact_accuracy": 0.6078431372549019,
+      "localized_ocr_cer": 0.07983193277310924,
+      "mean_count_error": 0.4927536231884058,
+      "full_scene_success_rate": 0.3864734299516908,
+      "duplicate_predictions": 10,
+      "matched_query_usage": [
+        6,
+        2,
+        1,
+        0,
+        14,
+        50,
+        9,
+        2,
+        14,
+        65,
+        14,
+        2,
+        8,
+        26,
+        8,
+        0
+      ],
+      "by_plate_count": {
+        "3-4": {
+          "recall": 0.6086956521739131,
+          "precision": 0.7,
+          "gt_plates": 23
+        },
+        "1": {
+          "recall": 0.9890710382513661,
+          "precision": 0.6830188679245283,
+          "gt_plates": 183
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        },
+        "2": {
+          "recall": 0.8125,
+          "precision": 0.6190476190476191,
+          "gt_plates": 32
+        }
+      },
+      "unreadable_detection_recall": 0.53125,
+      "ap50": 0.9058071103043154,
+      "ap50_95": 0.5709370368283893
+    },
+    "0.8": {
+      "images": 207,
+      "confidence_threshold": 0.8,
+      "gt_plates": 238,
+      "readable_gt_plates": 206,
+      "predicted_plates": 214,
+      "detection_precision": 0.9719626168224299,
+      "detection_recall": 0.8739495798319328,
+      "detection_f1": 0.9203539823008848,
+      "e2e_precision": 0.6169154228855721,
+      "e2e_recall": 0.6019417475728155,
+      "e2e_f1": 0.6093366093366092,
+      "localized_readable_plates": 195,
+      "localized_ocr_exact_accuracy": 0.6358974358974359,
+      "localized_ocr_cer": 0.06153846153846154,
+      "mean_count_error": 0.14492753623188406,
+      "full_scene_success_rate": 0.5603864734299517,
+      "duplicate_predictions": 2,
+      "matched_query_usage": [
+        6,
+        2,
+        0,
+        0,
+        13,
+        48,
+        8,
+        0,
+        12,
+        63,
+        13,
+        2,
+        8,
+        25,
+        8,
+        0
+      ],
+      "by_plate_count": {
+        "3-4": {
+          "recall": 0.4782608695652174,
+          "precision": 0.9166666666666666,
+          "gt_plates": 23
+        },
+        "1": {
+          "recall": 0.9398907103825137,
+          "precision": 0.9772727272727273,
+          "gt_plates": 183
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        },
+        "2": {
+          "recall": 0.78125,
+          "precision": 0.9615384615384616,
+          "gt_plates": 32
+        }
+      },
+      "unreadable_detection_recall": 0.40625,
+      "ap50": 0.9058071103043154,
+      "ap50_95": 0.5709370368283893
+    },
+    "ignored_predictions_above_threshold": {
+      "0.5": 0,
+      "0.8": 0
+    }
+  },
+  "val_core": {
+    "0.5": {
+      "images": 173,
+      "confidence_threshold": 0.5,
+      "gt_plates": 177,
+      "readable_gt_plates": 177,
+      "predicted_plates": 258,
+      "detection_precision": 0.6782945736434108,
+      "detection_recall": 0.9887005649717514,
+      "detection_f1": 0.8045977011494253,
+      "e2e_precision": 0.3953488372093023,
+      "e2e_recall": 0.576271186440678,
+      "e2e_f1": 0.46896551724137925,
+      "localized_readable_plates": 175,
+      "localized_ocr_exact_accuracy": 0.5828571428571429,
+      "localized_ocr_cer": 0.08653061224489796,
+      "mean_count_error": 0.4682080924855491,
+      "full_scene_success_rate": 0.3872832369942196,
+      "duplicate_predictions": 10,
+      "matched_query_usage": [
+        3,
+        1,
+        0,
+        0,
+        11,
+        46,
+        6,
+        0,
+        9,
+        54,
+        11,
+        1,
+        7,
+        22,
+        4,
+        0
+      ],
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9880952380952381,
+          "precision": 0.6887966804979253,
+          "gt_plates": 168
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.46153846153846156,
+          "gt_plates": 6
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gt_plates": 3
+        }
+      },
+      "ap50": 0.9628078931913363,
+      "ap50_95": 0.6138358348663631
+    },
+    "0.8": {
+      "images": 173,
+      "confidence_threshold": 0.8,
+      "gt_plates": 177,
+      "readable_gt_plates": 177,
+      "predicted_plates": 171,
+      "detection_precision": 0.9707602339181286,
+      "detection_recall": 0.9378531073446328,
+      "detection_f1": 0.9540229885057471,
+      "e2e_precision": 0.5964912280701754,
+      "e2e_recall": 0.576271186440678,
+      "e2e_f1": 0.5862068965517242,
+      "localized_readable_plates": 166,
+      "localized_ocr_exact_accuracy": 0.6144578313253012,
+      "localized_ocr_cer": 0.06540447504302926,
+      "mean_count_error": 0.06936416184971098,
+      "full_scene_success_rate": 0.5664739884393064,
+      "duplicate_predictions": 2,
+      "matched_query_usage": [
+        3,
+        1,
+        0,
+        0,
+        10,
+        44,
+        5,
+        0,
+        8,
+        52,
+        10,
+        1,
+        7,
+        21,
+        4,
+        0
+      ],
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9345238095238095,
+          "precision": 0.9751552795031055,
+          "gt_plates": 168
+        },
+        "0": {
+          "recall": 0.0,
+          "precision": 0.0,
+          "gt_plates": 0
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.8571428571428571,
+          "gt_plates": 6
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gt_plates": 3
+        }
+      },
+      "ap50": 0.9628078931913363,
+      "ap50_95": 0.6138358348663631
+    },
+    "ignored_predictions_above_threshold": {
+      "0.5": 0,
+      "0.8": 0
+    }
+  },
+  "val_detection_supplement": {
+    "0.5": {
+      "images": 34,
+      "confidence_threshold": 0.5,
+      "gt_plates": 61,
+      "readable_gt_plates": 29,
+      "predicted_plates": 70,
+      "detection_precision": 0.6571428571428571,
+      "detection_recall": 0.7540983606557377,
+      "detection_f1": 0.7022900763358779,
+      "e2e_precision": 0.41509433962264153,
+      "e2e_recall": 0.7586206896551724,
+      "e2e_f1": 0.5365853658536586,
+      "localized_readable_plates": 29,
+      "localized_ocr_exact_accuracy": 0.7586206896551724,
+      "localized_ocr_cer": 0.03940886699507389,
+      "mean_count_error": 0.6176470588235294,
+      "full_scene_success_rate": 0.38235294117647056,
+      "duplicate_predictions": 0,
+      "matched_query_usage": [
+        3,
+        1,
+        1,
+        0,
+        3,
+        4,
+        3,
+        2,
+        5,
+        11,
+        3,
+        1,
+        1,
+        4,
+        4,
+        0
+      ],
+      "by_plate_count": {
+        "3-4": {
+          "recall": 0.55,
+          "precision": 0.6470588235294118,
+          "gt_plates": 20
+        },
+        "1": {
+          "recall": 1.0,
+          "precision": 0.625,
+          "gt_plates": 15
+        },
+        "2": {
+          "recall": 0.7692307692307693,
+          "precision": 0.6896551724137931,
+          "gt_plates": 26
+        }
+      },
+      "unreadable_detection_recall": 0.53125,
+      "ap50": 0.7424775836575459,
+      "ap50_95": 0.4552061475536764
+    },
+    "0.8": {
+      "images": 34,
+      "confidence_threshold": 0.8,
+      "gt_plates": 61,
+      "readable_gt_plates": 29,
+      "predicted_plates": 43,
+      "detection_precision": 0.9767441860465116,
+      "detection_recall": 0.6885245901639344,
+      "detection_f1": 0.8076923076923077,
+      "e2e_precision": 0.7333333333333333,
+      "e2e_recall": 0.7586206896551724,
+      "e2e_f1": 0.7457627118644068,
+      "localized_readable_plates": 29,
+      "localized_ocr_exact_accuracy": 0.7586206896551724,
+      "localized_ocr_cer": 0.03940886699507389,
+      "mean_count_error": 0.5294117647058824,
+      "full_scene_success_rate": 0.5294117647058824,
+      "duplicate_predictions": 0,
+      "matched_query_usage": [
+        3,
+        1,
+        0,
+        0,
+        3,
+        4,
+        3,
+        0,
+        4,
+        11,
+        3,
+        1,
+        1,
+        4,
+        4,
+        0
+      ],
+      "by_plate_count": {
+        "3-4": {
+          "recall": 0.4,
+          "precision": 0.8888888888888888,
+          "gt_plates": 20
+        },
+        "1": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gt_plates": 15
+        },
+        "2": {
+          "recall": 0.7307692307692307,
+          "precision": 1.0,
+          "gt_plates": 26
+        }
+      },
+      "unreadable_detection_recall": 0.40625,
+      "ap50": 0.7424775836575459,
+      "ap50_95": 0.4552061475536764
+    },
+    "ignored_predictions_above_threshold": {
+      "0.5": 0,
+      "0.8": 0
+    }
+  },
+  "val_green_control": {
+    "0.5": {
+      "images": 21,
+      "confidence_threshold": 0.5,
+      "gt_plates": 21,
+      "readable_gt_plates": 19,
+      "predicted_plates": 22,
+      "detection_precision": 0.9545454545454546,
+      "detection_recall": 1.0,
+      "detection_f1": 0.9767441860465117,
+      "e2e_precision": 0.75,
+      "e2e_recall": 0.7894736842105263,
+      "e2e_f1": 0.7692307692307692,
+      "localized_readable_plates": 19,
+      "localized_ocr_exact_accuracy": 0.7894736842105263,
+      "localized_ocr_cer": 0.02631578947368421,
+      "mean_count_error": 0.047619047619047616,
+      "full_scene_success_rate": 0.7619047619047619,
+      "duplicate_predictions": 0,
+      "matched_query_usage": [
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by_plate_count": {
+        "1": {
+          "recall": 1.0,
+          "precision": 0.9545454545454546,
+          "gt_plates": 21
+        }
+      },
+      "unreadable_detection_recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 0.8913467138569061
+    },
+    "0.8": {
+      "images": 21,
+      "confidence_threshold": 0.8,
+      "gt_plates": 21,
+      "readable_gt_plates": 19,
+      "predicted_plates": 21,
+      "detection_precision": 1.0,
+      "detection_recall": 1.0,
+      "detection_f1": 1.0,
+      "e2e_precision": 0.7894736842105263,
+      "e2e_recall": 0.7894736842105263,
+      "e2e_f1": 0.7894736842105263,
+      "localized_readable_plates": 19,
+      "localized_ocr_exact_accuracy": 0.7894736842105263,
+      "localized_ocr_cer": 0.02631578947368421,
+      "mean_count_error": 0.0,
+      "full_scene_success_rate": 0.8095238095238095,
+      "duplicate_predictions": 0,
+      "matched_query_usage": [
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "by_plate_count": {
+        "1": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gt_plates": 21
+        }
+      },
+      "unreadable_detection_recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 0.8913467138569061
+    },
+    "ignored_predictions_above_threshold": {
+      "0.5": 1,
+      "0.8": 0
+    }
+  }
+}
