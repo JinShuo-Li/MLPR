@@ -64,3 +64,31 @@ def test_unknown_regions_do_not_receive_background_loss():
     outputs["logits"][0,1] = torch.tensor([100.,-100.])
     second = detection_losses(outputs,[target],pair)["class"]
     assert torch.allclose(first,second)
+
+
+def test_padding_is_background_on_incomplete_scenes():
+    target={"boxes":torch.tensor([[.2,.2,.1,.05]]),"quads":torch.zeros(1,4,2),"quad_valid":torch.tensor([False]),
+            "background_supervision":False,"duplicate_background":True,"valid_extent":torch.tensor([.5,1.])}
+    outputs={"boxes":torch.tensor([[[.2,.2,.1,.05],[.8,.8,.1,.05]]]),"logits":torch.tensor([[[0.,3.],[0.,3.]]])}
+    pairs=[(torch.tensor([0]),torch.tensor([0]))]
+    high_foreground=detection_losses(outputs,[target],pairs)["class"]
+    outputs["logits"][0,1]=torch.tensor([3.,0.])
+    low_foreground=detection_losses(outputs,[target],pairs)["class"]
+    assert low_foreground<high_foreground
+
+
+def test_synthetic_scenes_preserve_portrait_letterboxing(tmp_path):
+    import cv2,json,random
+    from lpr.data import PlateDataset
+    image=np.full((400,200,3),120,dtype=np.uint8)
+    path=tmp_path/'image.jpg';cv2.imwrite(str(path),image)
+    record={"image_id":"example","image_path":str(path),"source":"example","coverage":"partial","objects":[
+        {"quad":[[40,200],[160,200],[160,240],[40,240]],"text":"ABCDEFG","text_valid":True,"type":0}]}
+    manifest=tmp_path/'train.jsonl';manifest.write_text(json.dumps(record)+'\n')
+    dataset=PlateDataset(manifest,(512,896),synthetic_probability=1.)
+    random.seed(42)
+    _,mask,target=dataset[0]
+    assert target['background_supervision']
+    assert target['resized_size']==(512,256)
+    assert torch.allclose(target['valid_extent'],torch.tensor([256/896,1.]))
+    assert not mask[:,256:].any()
