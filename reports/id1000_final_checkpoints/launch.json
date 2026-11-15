@@ -1,0 +1,18 @@
+{
+  "pid": 123252,
+  "started_at_utc": "2026-11-15T16:31:09.872911+00:00",
+  "command": [
+    "/root/miniconda3/envs/lpr/bin/python",
+    "-u",
+    "-m",
+    "tools.evaluate_id_checkpoints",
+    "--archive",
+    "data/audits/id1000_final_checkpoints",
+    "--output",
+    "data/audits/id1000_final_checkpoints/evaluation"
+  ],
+  "upload_revision": "2a0c20aa8561e0f0d0be2866ae4fdbc83a0bca1c",
+  "status": "launched; completion not monitored",
+  "log": "data/audits/id1000_final_checkpoints/evaluation.log",
+  "results_directory": "data/audits/id1000_final_checkpoints/evaluation"
+}
