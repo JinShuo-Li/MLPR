@@ -1,12 +1,6 @@
 {
   "crop_images": 12590,
   "crop_unique_label_strings": 3531,
-  "lsv_author_sample_frames": 900,
-  "lsv_sequences": 3,
-  "lsv_plates": 1212,
-  "lsv_readable_plates": 1187,
-  "lsv_scope": "Complete downloaded author sample, not the complete LSV-LP release",
   "crop_geometry_policy": "Only text/count metrics are valid; input extent is not plate-box GT",
-  "filtering": "No blur, confidence, or difficulty filtering; no source-split subsampling",
-  "lsv_readable_plates_with_unsupported_characters": 198
+  "filtering": "No blur, confidence, or difficulty filtering; no source-split subsampling"
 }

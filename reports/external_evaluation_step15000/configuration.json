@@ -100,9 +100,9 @@
       "protocol_id": "ensemble_beam3_512_768"
     },
     "manifests": {
-      "data/manifests/external_evaluation/crop_2025_all.jsonl": "03d18ac9d5e8861789af3465190119a245c6971745a4cd63fa1f643f9994f0da",
-      "data/manifests/external_evaluation/lsv_author_samples_all.jsonl": "13071045b904b9da7427d680c3c5a1d6aa4a09ace595bbc0b71789995bb10577"
+      "data/manifests/external_evaluation/crop_2025_all.jsonl": "03d18ac9d5e8861789af3465190119a245c6971745a4cd63fa1f643f9994f0da"
     }
   },
-  "resource_execution_note": "Crop scale 512 used batch 8; remaining scales use batch 4. Regional batch 32 throughout. Crop elapsed time excludes the reused first scale. One higher-scale batch-8 attempt hit its allocator cap; original training was unaffected."
+  "resource_execution_note": "Crop scale 512 used batch 8; remaining scales use batch 4. Regional batch 32 throughout. Crop elapsed time excludes the reused first scale. One higher-scale batch-8 attempt hit its allocator cap; original training was unaffected.",
+  "publication_scope": "Retained crop evaluation metadata only; source fingerprints list only the retained crop manifest."
 }

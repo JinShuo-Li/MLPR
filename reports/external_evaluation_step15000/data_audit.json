@@ -33,21 +33,15 @@
   "known_baseline_overlap": {
     "train": {
       "crop_shared_label_strings": 0,
-      "crop_shared_image_byte_hashes": 0,
-      "lsv_shared_label_strings": 0,
-      "lsv_shared_image_byte_hashes": 0
+      "crop_shared_image_byte_hashes": 0
     },
     "val_pool": {
       "crop_shared_label_strings": 0,
-      "crop_shared_image_byte_hashes": 0,
-      "lsv_shared_label_strings": 0,
-      "lsv_shared_image_byte_hashes": 0
+      "crop_shared_image_byte_hashes": 0
     },
     "test_pool": {
       "crop_shared_label_strings": 0,
-      "crop_shared_image_byte_hashes": 0,
-      "lsv_shared_label_strings": 0,
-      "lsv_shared_image_byte_hashes": 0
+      "crop_shared_image_byte_hashes": 0
     }
   },
   "overlap_limit": "Exact source label and byte-hash checks do not establish true vehicle, camera, visual, or near-duplicate independence. Source label errors can hide identities.",
@@ -56,31 +50,5 @@
     "reviewed_label_strings": 90,
     "observed_inconsistent_transcripts": 0,
     "scope": "Stratified sample, not exhaustive annotation certification"
-  },
-  "manual_lsv_full_scene_audit": {
-    "reviewed_frames": 12,
-    "sequences": 3,
-    "observations": [
-      "At least one numeral 1 is transcribed as I in source labels.",
-      "Some visible partial plates are unannotated.",
-      "No evaluation frames were removed based on these observations."
-    ]
-  },
-  "model_error_audit": {
-    "localized_ocr_original_labels": {
-      "localized_readable": 1125,
-      "correct": 351,
-      "province_only_errors": 251,
-      "body_only_errors": 124,
-      "province_and_body_errors": 399
-    },
-    "accepted_centers_in_padding": 0,
-    "manually_reviewed_prediction_scenes": 6,
-    "observations": [
-      "False detections on a bottle crate, taxi roof sign, roadside sign, and text on a reflective work vest.",
-      "Province-character substitutions on localized readable plates.",
-      "Some predicted partial plates lack source GT and should not automatically be called hallucinations."
-    ],
-    "scope": "Six manually inspected cases support error categories; not exhaustive attribution of every false positive."
   }
 }
