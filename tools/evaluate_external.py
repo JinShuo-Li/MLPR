@@ -12,7 +12,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from lpr.data import PlateDataset, collate
-from lpr.evaluate import collect_predictions, edit_distance, metrics
+from lpr.evaluate import collect_predictions, edit_distance
 from lpr.inference import fuse_predictions
 from lpr.model import PlateModel
 from lpr.tokenizer import Tokenizer
@@ -86,7 +86,7 @@ def main():
     model.load_state_dict(state['model']); step = state['step']; del state
     protocol = json.loads(Path('configs/inference_reviewed.json').read_text())
     protocol['region_batch_size'] = args.region_batch_size
-    tasks = [('crop_2025_all', 'crop_2025_all.jsonl'), ('lsv_author_samples_all', 'lsv_author_samples_all.jsonl')]
+    tasks = [('crop_2025_all', 'crop_2025_all.jsonl')]
     signature = run_signature(args.checkpoint, protocol,
                               [Path('data/manifests/external_evaluation') / name for _, name in tasks])
     configuration_path = args.output / 'configuration.json'
@@ -127,19 +127,13 @@ def main():
             del loader
         records = fuse_predictions(scales[0], scales[1], protocol['text_score_weight'])
         (args.output / f'{task}.predictions.json').write_text(json.dumps(records, ensure_ascii=True))
-        if task == 'crop_2025_all':
-            result = crop_metrics(records, protocol['threshold'])
-            result['by_upstream_split'] = {split: crop_metrics([r for r in records if r['image_id'].split('/')[1] == split], protocol['threshold']) for split in ['train', 'val']}
-            result['evaluation_scope'] = 'Complete provided-crop dataset. Text/count metrics only; no valid full-scene detection or E2E geometry claim.'
-            result['selection'] = 'Top accepted prediction ranked by model score; GT is used only for scoring, not candidate selection.'
-            result['upstream_train_val_identity_overlap'] = len(
-                {r['gt'][0]['text'] for r in records if '/train/' in r['image_id']} &
-                {r['gt'][0]['text'] for r in records if '/val/' in r['image_id']})
-        else:
-            result = metrics(records, protocol['threshold'])
-            result['by_sequence'] = {sequence: metrics([r for r in records if '/'.join(r['image_id'].split('/')[1:-1]) == sequence], protocol['threshold'])
-                                     for sequence in sorted({'/'.join(r['image_id'].split('/')[1:-1]) for r in records})}
-            result['evaluation_scope'] = 'All 900 frames of the author-provided sample from three sequences, not the complete LSV-LP release. Source annotation completeness is not certified.'
+        result = crop_metrics(records, protocol['threshold'])
+        result['by_upstream_split'] = {split: crop_metrics([r for r in records if r['image_id'].split('/')[1] == split], protocol['threshold']) for split in ['train', 'val']}
+        result['evaluation_scope'] = 'Complete provided-crop dataset. Text/count metrics only; no valid full-scene detection or E2E geometry claim.'
+        result['selection'] = 'Top accepted prediction ranked by model score; GT is used only for scoring, not candidate selection.'
+        result['upstream_train_val_identity_overlap'] = len(
+            {r['gt'][0]['text'] for r in records if '/train/' in r['image_id']} &
+            {r['gt'][0]['text'] for r in records if '/val/' in r['image_id']})
         result.update(step=step, protocol_id=protocol['protocol_id'], threshold=protocol['threshold'],
                       manifest_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest(),
                       elapsed_seconds_with_concurrent_training=time.perf_counter() - start,

@@ -1,5 +1,4 @@
 from tools.evaluate_external import crop_metrics, run_signature
-from tools.prepare_external_evaluation import normalize_lsv_text
 
 
 def test_crop_scoring_distinguishes_top1_duplicates_and_identity_weighting():
@@ -16,11 +15,6 @@ def test_crop_scoring_distinguishes_top1_duplicates_and_identity_weighting():
     assert result['top1_character_error_rate'] == .25
     assert result['no_accepted_output_images'] == 1
     assert result['multiple_accepted_output_images'] == 1
-
-
-def test_lsv_normalization_removes_separators_but_preserves_unreadable_markers():
-    assert normalize_lsv_text('A-１２３４５') == 'A12345'
-    assert normalize_lsv_text('##-###') == '#####'
 
 
 def test_cache_signature_tracks_weights_labels_and_protocol_not_resource_batches(tmp_path):

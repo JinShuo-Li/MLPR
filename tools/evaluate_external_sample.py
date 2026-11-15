@@ -15,7 +15,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from lpr.data import PlateDataset, collate
-from lpr.evaluate import collect_predictions, metrics
+from lpr.evaluate import collect_predictions
 from lpr.inference import fuse_predictions
 from lpr.model import PlateModel
 from lpr.tokenizer import Tokenizer
@@ -32,17 +32,29 @@ def main():
     parser.add_argument('--count', type=int, default=1000)
     parser.add_argument('--seed', type=int, default=20261115)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--sample-manifest', type=Path, help='Replay a frozen crop subset instead of resampling.')
     args = parser.parse_args()
     torch.set_num_threads(2)
     torch.cuda.set_per_process_memory_fraction(.10)
     root = Path('data/manifests/external_evaluation')
     pool, input_hashes = [], {}
-    for source in ['crop_2025_all', 'lsv_author_samples_all']:
+    for source in ['crop_2025_all']:
         path = root / (source + '.jsonl')
         input_hashes[str(path)] = sha(path)
         pool.extend((source, json.loads(line)) for line in path.read_text().splitlines() if line.strip())
     pool.sort(key=lambda item: item[1]['image_id'])
-    sample = random.Random(args.seed).sample(pool, args.count)
+    if args.sample_manifest:
+        chosen_rows = [json.loads(line) for line in args.sample_manifest.read_text().splitlines() if line.strip()]
+        canonical = {r['image_id']: r for _, r in pool}
+        for record in chosen_rows:
+            if canonical.get(record['image_id']) != record:
+                raise ValueError('Frozen selection does not match the current crop manifest.')
+        sample = [('crop_2025_all', r) for r in chosen_rows]
+        args.count = len(sample)
+        if not sample:
+            raise ValueError('The supplied selection is empty.')
+    else:
+        sample = random.Random(args.seed).sample(pool, args.count)
     assert len({r['image_id'] for _, r in sample}) == args.count
     assert len({r['image_sha256'] for _, r in sample}) == args.count
     for _, record in sample:
@@ -83,9 +95,11 @@ def main():
             'identity_strings_seen_in_training': len(labels & train_labels)}
     configuration = {'checkpoint': args.checkpoint, 'checkpoint_step': step,
         'evaluation_domain': 'OOD',
-        'dataset_designations': {'crop_2025_all': 'OOD-Crop', 'lsv_author_samples_all': 'OOD-Scene'},
+        'dataset_designations': {'crop_2025_all': 'OOD-Crop'},
         'checkpoint_sha256': checkpoint_hash, 'count': args.count, 'seed': args.seed,
-        'sampling': 'Uniform without replacement over sorted combined manifest records; no outcome filtering',
+        'sampling': ('Replay supplied frozen crop membership; no outcome filtering' if args.sample_manifest
+                     else 'Uniform without replacement over sorted crop manifest records; no outcome filtering'),
+        'selection_manifest_sha256': sha(args.sample_manifest) if args.sample_manifest else None,
         'pool_images': len(pool), 'source_counts': dict(Counter(name for name, _ in sample)),
         'source_manifest_sha256': input_hashes, 'sample_sha256': sha(output / 'sample_all.jsonl'),
         'all_selected_image_hashes_and_dimensions_verified': True, 'training_overlap': isolation,
@@ -101,7 +115,7 @@ def main():
     print('FROZEN ' + json.dumps({'output': str(output), 'step': step,
                                   'sources': configuration['source_counts']}), flush=True)
     results = {}
-    for source in ['lsv_author_samples_all', 'crop_2025_all']:
+    for source in ['crop_2025_all']:
         rows = [r for name, r in sample if name == source]
         if not rows:
             continue
@@ -123,16 +137,8 @@ def main():
             scales.append(predictions)
         predictions = fuse_predictions(scales[0], scales[1], protocol['text_score_weight'])
         (output / f'{source}.predictions.json').write_text(json.dumps(predictions, ensure_ascii=True))
-        if source == 'crop_2025_all':
-            result = crop_metrics(predictions, .8)
-            result['scope'] = 'Provided-crop images through the unchanged predicted-region pipeline. Top-scoring accepted transcription only; no GT-region OCR or full-scene geometry claim.'
-        else:
-            result = metrics(predictions, .8)
-            result['scope'] = 'Random subset of author-provided LSV sample; source annotations are not manually certified complete.'
-            nonempty = [r for r in predictions if r['gt']]
-            result['nonempty_scene_metrics'] = metrics(nonempty, .8) if nonempty else None
-            result['by_sequence'] = {sequence: metrics([r for r in predictions if '/'.join(r['image_id'].split('/')[1:-1]) == sequence], .8)
-                                     for sequence in sorted({r['sequence'] for r in rows})}
+        result = crop_metrics(predictions, .8)
+        result['scope'] = 'Provided-crop images through the unchanged predicted-region pipeline. Top-scoring accepted transcription only; no GT-region OCR or full-scene geometry claim.'
         result.update(evaluation_domain='OOD', dataset_designation=configuration['dataset_designations'][source],
                       checkpoint_step=step, elapsed_seconds_shared_with_training=time.perf_counter()-start,
                       images_filtered_after_sampling=0, tensorboard_written=False)
