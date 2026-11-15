@@ -1,35 +1,65 @@
 {
-  "selection": "Three outcome-selected qualitative examples from fixed ID-1000; not representative sampling.",
+  "selection": "Three newly inspected, outcome-selected cases from fixed ID-1000; not representative sampling.",
+  "layout": {
+    "case_rows": 3,
+    "model_columns": 4,
+    "model_order": [
+      "HyperLPR3",
+      "YOLOv5",
+      "YOLOv8",
+      "MLPR"
+    ],
+    "same_display_crop_for_all_models": true
+  },
   "examples": [
     {
-      "image_sha256": "fdd0291ba8154409831e3796144f2166898ae355b1b79efbe277cf550a83ed69",
-      "condition": "Oblique view",
+      "image_sha256": "833d8e89c618d5a29769f5046ab95ef8a43c7ff501c3b9fd9e874a7d2e321a0f",
+      "condition": "Perspective",
       "mlpr_exact": true,
-      "all_three_baselines_exact": false
+      "all_three_baselines_exact": false,
+      "per_model_exact": {
+        "HyperLPR3": false,
+        "YOLOv5": false,
+        "YOLOv8": false,
+        "MLPR": true
+      },
+      "mlpr_iou_at_least_0_5": true
     },
     {
-      "image_sha256": "75f3a7580ce80fb60cf4170b6b7b04e48dd4979f3887ee3a46dfe610c205c744",
-      "condition": "Motion blur",
+      "image_sha256": "ff87c85d4de9b898c8dd569c2bad2ea04b0458b5d5976a4d090acba666ec95ce",
+      "condition": "Reflection",
       "mlpr_exact": true,
-      "all_three_baselines_exact": false
+      "all_three_baselines_exact": false,
+      "per_model_exact": {
+        "HyperLPR3": false,
+        "YOLOv5": false,
+        "YOLOv8": false,
+        "MLPR": true
+      },
+      "mlpr_iou_at_least_0_5": true
     },
     {
-      "image_sha256": "305e39d205f041b503ee8eba2955545960d8d46dc627b933d791e636955e0a33",
-      "condition": "Night color cast",
+      "image_sha256": "f07bb0b8e96194cf0f9323ed53e28eebb92363d532b36e935a4e2ebc68593eed",
+      "condition": "Headlight glare",
       "mlpr_exact": true,
-      "all_three_baselines_exact": false
+      "all_three_baselines_exact": false,
+      "per_model_exact": {
+        "HyperLPR3": false,
+        "YOLOv5": false,
+        "YOLOv8": false,
+        "MLPR": true
+      },
+      "mlpr_iou_at_least_0_5": true
     }
   ],
-  "radar_metrics": [
+  "quantitative_metrics": [
     "e2e_f1",
     "e2e_precision",
     "e2e_recall",
     "full_scene_success_rate",
     "localized_ocr_exact_accuracy"
   ],
-  "radar_axis_range": [
-    0,
-    100
-  ],
-  "correlated_metrics": true
+  "quantitative_display": "Raw-percentage paired dot comparison; axis ticks at 70, 80, 90, 100.",
+  "baseline_outputs": "All accepted outputs shown; no target-conditioned candidate selection.",
+  "province_display": "Latin province abbreviations replace only the first glyph for Times New Roman labels; scoring uses original strings."
 }

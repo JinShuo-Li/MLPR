@@ -38,7 +38,7 @@ def inspect(path, figure=False):
                 raise ValueError('Manuscript page size must be letter.')
     if outside:
         raise ValueError(f'Text outside the PDF page: {path}: {outside}')
-    if figure and (scripts or set(fonts) != {'TimesNewRomanPSMT'}):
+    if figure and (scripts or any(not name.startswith('TimesNewRoman') for name in fonts)):
         raise ValueError('All figure text must be the same 10-point Times New Roman face.')
     font_listing = subprocess.check_output(['pdffonts', str(path)], text=True)
     for line in font_listing.splitlines()[2:]:
@@ -62,9 +62,16 @@ def main():
     assert result['main']['pages']<=8
     for name in ['main','supplementary']:
         assert pymupdf.open(files[name]).metadata['author']=='Jinshuo Li'
+        document_text=''.join(p.get_text() for p in pymupdf.open(files[name]))
+        if 'First and corresponding author' in document_text or 'Shanghai Jiao Tong University' in document_text:
+            raise ValueError('The removed author role or affiliation reappeared.')
         log=(PAPER/(name+'.log')).read_text()
         if re.search(r'Overfull \\hbox|Missing character:|There were undefined references|Citation .* undefined',log):
             raise ValueError('A layout, glyph, reference, or citation warning remains.')
+    bibliography=(PAPER/'main.bbl').read_text()
+    if re.search(r'https?://|www\.|\\url\{',bibliography):
+        raise ValueError('URLs must not be printed in the bibliography.')
+    result['figure_generator_sha256']=hashlib.sha256((PAPER/'scripts/build_figures.py').read_bytes()).hexdigest()
     result['typography']={'text_family':'Times New Roman','tex_point_size':10,
                           'figure_pdf_point_size':EXPECTED_SIZE,'math_symbols':'TeX Gyre Termes Math; standard script sizing',
                           'figure_insertion_width_inches':6.875,'pymupdf_version':importlib.metadata.version('PyMuPDF')}

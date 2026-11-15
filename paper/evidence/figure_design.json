@@ -1,0 +1,42 @@
+{
+  "revision": "Side-by-side model outputs and a global-to-native schematic",
+  "references": [
+    {
+      "title": "CodeFormer",
+      "source": "https://papers.neurips.cc/paper_files/paper/2022/file/c573258c38d0a3919d8c1364053c45df-Paper-Conference.pdf",
+      "inspected_pages": [
+        2,
+        4
+      ],
+      "influence": "Aligned qualitative panels, encoder shapes, tensor volumes, and module grouping."
+    },
+    {
+      "title": "ProPainter",
+      "source": "https://arxiv.org/pdf/2309.03897",
+      "inspected_pages": [
+        1,
+        4
+      ],
+      "influence": "Image-based input/output flow, restrained pastel module groups, and distinct data paths."
+    },
+    {
+      "title": "ACE-Ego-Hand",
+      "source": "https://arxiv.org/pdf/2608.20308",
+      "inspected_pages": [
+        1
+      ],
+      "influence": "Compact quantitative summary with strong emphasis on the proposed method."
+    }
+  ],
+  "original_assets_reused": false,
+  "all_model_outputs": "Recorded fixed-ID-1000 predictions; no new inference or threshold changes.",
+  "teaser_layout": "Three cases x four systems, followed by five raw-percentage paired-dot comparisons.",
+  "architecture": "Original diagram of MLPR; photograph and ROI thumbnails come from recorded model predictions.",
+  "reference_urls_printed_in_manuscript": false,
+  "reference_pdf_sha256": {
+    "codeformer.pdf": "61d46f9569c3da9f8d760d05eaa16009854e42cdb774f827919639c13b0e7bd5",
+    "propainter.pdf": "d7bb98bdb7662fcf00178099e9488b2f2ab289364e44311ea973f104dec49fff",
+    "ace_ego_hand.pdf": "15de23ce0612b4b5be888e8f2e76ce81101e9e5aea4885f76ab973eda403530f"
+  },
+  "generator_sha256": "950c1e9372d5a1f93fce070927153504c5716afbed9555e988aad3a244bf6e20"
+}
