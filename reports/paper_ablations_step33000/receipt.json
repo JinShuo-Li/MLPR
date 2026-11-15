@@ -1,0 +1,16 @@
+{
+  "private_artifact_directory": "data/audits/paper_ablations_step033000_20261115_034341",
+  "evaluator_sha256": "439e682a2fff4ab39e9447eee6b23a554a45f6d6d87dc4ea39c16ef2dbf81354",
+  "manifest_sha256": "d09441253d3e3ccf8d7b2f337bbe07d62cd33c3de904d3b655012a6e499bb02c",
+  "checkpoint_sha256": "66b25e7c6f26ea7a5017b32945403d32b4d4fa0af84bda8123c7064b2ba6c1eb",
+  "images_per_variant": 1000,
+  "variants": [
+    "full",
+    "single_scale_512",
+    "greedy",
+    "no_province_bias",
+    "no_native_fusion"
+  ],
+  "tensorboard_written": false,
+  "training_interrupted": false
+}
