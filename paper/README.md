@@ -1,38 +1,99 @@
-# MLPR paper draft
+# MLPR manuscript
 
-This directory contains a thorough English manuscript in the **official ICCV 2025 two-column style**, plus a separate implementation supplement. It is a working draft, not an accepted or submitted ICCV paper. Author information is intentionally unfinished.
+**Jinshuo Li**, Shanghai Jiao Tong University; first and corresponding author.
 
-- `main.tex` and `sections/`: main manuscript, method equations, data audit, protocol, measured development snapshots, and limitations.
-- `supplementary.tex`: coordinate contracts, supervision states, checkpoint migration, sampling, and geometric-capacity evidence.
-- `main.pdf` and `supplementary.pdf`: compiled reading copies.
-- `references.bib`: primary research, source dataset, and standards references.
-- `evidence/snapshot.json`: frozen aggregate measurements and source digests; no identifying examples or raw transcripts.
-- `figures/trajectory.pdf`: a measured training trajectory, not an architecture diagram or ablation.
+[Main paper](main.pdf) · [Supplement](supplementary.pdf)
 
-The requested **Model Structure**, **Model Comparison**, and **Ablation Study** subsections are explicit placeholders. They contain no invented diagrams, competitor results, controlled comparisons, or significance claims. The main method describes the implemented concepts and objectives while leaving detailed architecture presentation reserved. No ablation experiments are scheduled or run by the paper scripts.
+The manuscript includes the implemented architecture, training objectives,
+coverage-aware data protocol, measured public pretrained comparisons, component
+analysis, and an observed training trace. It retains ICCV 2025 two-column page
+geometry while applying the author's requested **Times New Roman, 10-point text**
+to the body, headings, captions, tables, and final-size figure labels. Title and
+caption sizes therefore intentionally override the template defaults. Mathematical
+notation uses matching TeX Gyre Termes Math for symbol coverage and standard
+script sizes. Ordinary text never silently falls back to a substitute serif.
 
-The final native-reader 80k training result is pending. The paper labels early checkpoints and distinguishes the preserved 20k baseline, the augmentation phase, and the native-reader continuation. Multiple interventions and further training are coupled; the paper does not attribute gains to individual changes. The clean core is now a validation set used for monitoring and selection, not an untouched final test. See the evidence snapshot for the exact capture point.
+![MLPR teaser](figures/teaser.png)
 
-## Build
+## Completed content
 
-With a standard TeX Live installation containing LaTeX base/recommended/extra packages and recommended fonts:
+- Three individually inspected, outcome-selected challenging plate examples that
+  MLPR transcribes exactly and none of the three evaluated baselines does.
+- A five-axis radar chart of raw ID-1000 E2E F1, precision, recall, scene success,
+  and localized OCR accuracy, all on 0--100% axes. These metrics are correlated.
+- A vector model diagram, tensor dimensions, objectives, and parameter counts.
+- HyperLPR3, YOLOv5 + OCR, and YOLOv8 + OCR measured on identical frozen images.
+- Five fixed-checkpoint configurations: complete, single scale, greedy decoding,
+  province bias removed, and native feature fusion removed; plus selected cases.
+- Both training-stage logs and reviewed-core evaluations through the captured
+  update, with the unobserved remainder of the 100k schedule left blank/shaded.
+- Supplementary coordinate, migration, coverage, sampling, and per-source tables.
+
+The full schedule is **100k cumulative optimizer updates**: 20k foundation plus
+80k continuation. The native reader enters at cumulative 24k. Published ID/OOD
+comparisons and component analysis use cumulative 53k (continuation step 33k).
+The training plot's latest observed step is separately recorded in
+`evidence/numbers.tex` and `evidence/snapshot.json`; it does not imply completed
+100k training. Final-endpoint and expanded-dataset measurements remain pending.
+
+The baseline comparison uses public pretrained systems with different training
+exposure and inference budgets. Fixed-checkpoint component interventions do not
+measure an independently retrained counterfactual. Greedy decoding's slightly
+higher F1 is reported without replacing the predefined full-model protocol.
+The reviewed core remains monitored validation; ID source annotations remain
+partial; the crop evaluation is geographically concentrated and is not E2E.
+
+## Typography and fonts
+
+LuaLaTeX, `fontspec`, `unicode-math`, and a locally installed licensed Times New
+Roman family are required. Font binaries are not redistributed here. The local
+build uses the Microsoft Core Fonts Times family, with provenance and hashes in
+`evidence/font_provenance.json`. Figures embed the actual Times New Roman font.
+Their labels are 10 TeX points at the final 6.875-inch insertion width, using the
+exact PDF-point conversion rather than scaling a smaller plot's typography.
+Math scripts retain standard relative sizes. `evidence/build_receipt.json`
+records embedded fonts, text sizes, PDF page counts, and geometric checks.
+The optional inspector is installed from `requirements-editing.txt` and runs as
+`python paper/scripts/verify_pdf.py` after compilation.
+
+## Build and regenerate
 
 ```bash
-cd paper
-make
-```
-
-Normal builds use the committed evidence and do not access training data or a GPU. To deliberately capture a new aggregate snapshot from the configured local workspace:
-
-```bash
-/root/miniconda3/envs/lpr/bin/python paper/scripts/snapshot_results.py
 make -C paper
 ```
 
-Review and commit a changed snapshot with its regenerated table/plot. The script never changes annotations, checkpoint weights, or training state. It requires the existing private local artifacts, so a repository clone alone cannot refresh the evidence. Compiled PDFs can be opened without those artifacts.
+Normal builds use the committed figures, aggregate evidence, and tables; they do
+not run inference, access raw datasets, or refresh live training numbers.
+
+Explicit editorial regeneration requires local private artifacts:
+
+```bash
+/root/miniconda3/envs/lpr/bin/python paper/scripts/build_figures.py
+/root/miniconda3/envs/lpr/bin/python paper/scripts/snapshot_results.py
+/root/miniconda3/envs/lpr/bin/python paper/scripts/build_supplement_tables.py
+make -C paper
+```
+
+To repeat the component analysis without changing training or TensorBoard:
+
+```bash
+python -m tools.evaluate_paper_ablations \
+  --checkpoint data/audits/external_sample_1000_seed20261115_step033000_20261115_021850/model_snapshot.pt \
+  --reference-run data/audits/id_sample_1000_seed20261115_step033000_20261115_025238
+```
+
+Evidence snapshots record source-file digests and the complete logged prefix
+read at capture time. The private runs contain image-level predictions and
+checkpoint artifacts; only aggregate results and the specifically authorized
+publication figures are committed. Display windows are chosen around annotated plates after inference only; they
+do not supply regions or text to any evaluated predictor. No labels, training
+configuration, benchmark
+membership, or checkpoint counters are changed to prepare this manuscript.
 
 ## Template provenance
 
-`iccv.sty` and `ieeenat_fullname.bst` are copied unchanged from the [official ICCV 2025 author kit](https://media.eventhosts.cc/Conferences/ICCV2025/ICCV2025-Author-Kit.zip), linked by the [ICCV 2025 author guidelines](https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines). `UPSTREAM_TEMPLATE.md` retains the kit's original README. The draft uses the camera-ready layout with page numbers, not a confidential submission header. Style comments and attribution are retained. The template year identifies the formatting source and is not a claim of conference submission.
-
-Before any actual submission, fill authorship and reserved sections, complete and verify the final evaluation, check the target year's current kit and page policy, and perform the required anonymization. Main content and supplementary material remain separate documents.
+`iccv.sty` and `ieeenat_fullname.bst` remain unchanged copies from the
+[official ICCV 2025 author kit](https://media.eventhosts.cc/Conferences/ICCV2025/ICCV2025-Author-Kit.zip).
+`UPSTREAM_TEMPLATE.md` and `evidence/template_provenance.json` retain provenance.
+The style year identifies the formatting source, not a submission or acceptance.
+Final venue-specific formatting and final-data replacement remain editorial steps.

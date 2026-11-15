@@ -1,0 +1,23 @@
+% Author-requested uniform Times New Roman text and 10-point type.
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Times New Roman}
+\usepackage{unicode-math}
+\setmathfont{TeX Gyre Termes Math}
+\usepackage{caption}
+\DeclareCaptionFont{uniformten}{\fontsize{10}{12}\selectfont}
+\captionsetup{font=uniformten}
+\makeatletter
+\renewcommand{\small}{\fontsize{10}{12}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+\renewcommand{\scriptsize}{\fontsize{10}{12}\selectfont}
+\renewcommand{\tiny}{\fontsize{10}{12}\selectfont}
+\renewcommand{\large}{\fontsize{10}{12}\selectfont}
+\renewcommand{\Large}{\fontsize{10}{12}\selectfont}
+\renewcommand{\LARGE}{\fontsize{10}{12}\selectfont}
+\renewcommand{\huge}{\fontsize{10}{12}\selectfont}
+\renewcommand{\Huge}{\fontsize{10}{12}\selectfont}
+\def\elvbf{\fontsize{10}{12}\selectfont\bfseries}
+\def\tenbf{\fontsize{10}{12}\selectfont\bfseries}
+\makeatother

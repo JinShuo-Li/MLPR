@@ -12,7 +12,16 @@ where $v_j$ is the corner-validity indicator. The Hungarian algorithm minimizes 
 
 \subsection{Model Structure}
 \label{sec:structure}
-\placeholder{Reserved for the detailed model architecture, layer and tensor-shape specification, and model-structure figure. No architecture diagram or per-layer table is supplied in this draft. The following subsections specify the implemented method and objectives independently of that presentation.}
+The global backbone combines a ViT-S/16 with a convolutional detail path. The 384-channel ViT tokens are projected to 256 channels and fused into a stride-8/16/32 detection pyramid; a stride-4 branch supplies recognition features. Six 256-dimensional detection layers use eight attention heads, 16 learned instance embeddings, and spatially initialized box references. Each layer refines boxes and binary plate scores; the final instance feature also predicts four corners and a four-way type label. Corner offsets are bounded to 25\% of box dimensions.
+
+The shared four-layer autoregressive decoder has width 256, eight heads, maximum content length 16, and a 72-token vocabulary including control tokens. A separate 71,616-parameter native encoder uses two copied stride-2 convolutional blocks and a 256-channel projection. Its 31-way visual province head has 24,992 parameters. The complete model has 34,572,057 parameters. \Cref{fig:architecture} shows the two visual paths and their instance-associated fusion.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.pdf}
+\caption{Implemented model structure. Global queries localize instances; predicted geometry retrieves native RGB evidence. The native branch contributes pooled visual features and a soft visual province cue to the shared reader. Ground-truth geometry is never used at inference.}
+\label{fig:architecture}
+\end{figure*}
 
 \subsection{Supervision with Incomplete Scene Labels}
 \label{sec:partial}
@@ -73,4 +82,4 @@ Rotation is sampled uniformly from $[-15^\circ,15^\circ]$ with probability 0.6 a
 Province factors are estimated from readable-instance frequencies under the configured source mixture. For frequency $f_c$, the clipped inverse-frequency factor is $r_c=\operatorname{clip}((31f_c)^{-1},0.2,5)$. An image containing several readable provinces uses $\min_c r_c$, multiplied by its source weight. This conservative aggregation prevents a rare secondary plate from automatically boosting a common co-occurring province. The resulting distribution is not uniform; crop and composition further change realized exposure.
 
 \subsection{Position-Specific Symbol Support}
-The current national standard excludes letter \texttt{O} from serial coding but explicitly lists issuing-authority code \texttt{O} in Appendix A~\cite{ga36,ga36registry}. We append one token without changing existing token IDs and allow it only in the second character position. Five percent of instances within existing procedural compositions may contain a rendered province+\texttt{O}+five-digit string. These identity strings exclude one-edit neighbors of all readable frozen validation identities; all-zero serials are rejected. No uncertain source annotation is unmasked, and no frozen \texttt{O} label is changed to zero. This is glyph and positional support, not a determination of an individual registration's legal status.
+GA 36-2018 excludes letter \texttt{O} from serial coding but explicitly lists issuing-authority code \texttt{O} in Appendix A~\cite{ga36,ga36registry}. We append one token without changing existing token IDs and allow it only in the second character position. Rare procedural issuing-authority examples provide known-pixel glyph supervision while excluding conservative validation identity neighbors. Source labels are not silently unmasked or changed.

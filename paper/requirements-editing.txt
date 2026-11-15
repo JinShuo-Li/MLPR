@@ -1,0 +1,2 @@
+# Optional PDF inspection in an isolated environment.
+PyMuPDF==2.1

@@ -1,40 +1,56 @@
-\section{Experimental Protocol and Observations}
-\subsection{Training and Checkpoint Continuation}
-The preserved baseline completes 20,000 updates. A new augmentation phase starts from those model weights with a fresh optimizer and an endpoint of 80,000 additional updates. It uses physical batch 32, BF16, global training resolution $512\times896$, AdamW~\cite{loshchilov2019adamw}, weight decay 0.05, peak learning rates $10^{-4}$ for non-backbone parameters and $10^{-5}$ for the pretrained backbone, 1,000-step warmup, and cosine decay to 10\% of those rates. The backbone is immediately trainable. Ground-truth regional conditioning decays over the first 1,000 phase updates; OCR is subsequently supervised on predicted, detached corners using the same geometric assignment.
+\section{Experiments}
+\subsection{Training Strategy}
+The complete schedule contains \textbf{100,000 optimizer updates}: 20,000 foundation updates followed by 80,000 continuation updates. Physical batch size is 32, with BF16, $512\times896$ global inputs, and AdamW~\cite{loshchilov2019adamw}. The continuation uses peak learning rates $10^{-4}$ for new/non-backbone parameters and $10^{-5}$ for the pretrained backbone, weight decay 0.05, 1,000-update warmup, and cosine decay to 10\% of peak. Foundation weights initialize the continuation with a fresh optimizer. The native reader is introduced at cumulative update 24,000, preserving existing optimizer moments; new parameters warm up for 500 updates. All updates count toward the same 100k schedule.
 
-The native-reader transition occurs at phase step 4,000, preserving the global counter, RNG checkpoint state, existing model tensors, and 452 existing Adam parameter states. Newly added tensors have fresh optimizer state and a 500-update learning-rate warmup. Expanded vocabulary tensors retain their old rows and moments; new-row moments are zero. A retained functional continuation advances to step 4,020 before ordinary training resumes. These updates count toward the same 80,000 endpoint. Worker iterators restart on resume, so checkpoint continuation does not claim a bitwise identical sample stream.
+The foundation learns localization and transcription; continuation adds the paired crop/rotation/color policy, province-aware sampling, and targeted character supervision described above. Ground-truth regional conditioning decays during the first 1,000 continuation updates, after which OCR uses detached predicted geometry. \Cref{fig:trajectory} includes every available logged segment through cumulative update \SnapshotCumulativeStep, without extrapolating the unfinished schedule. Objective terms change across stages, so loss heights are not compared as identical objectives.
 
-The current native model has 34,572,057 parameters. Initial physical-batch-32 functional validation remains within 22.66\,GiB peak allocated tensor memory on the local RTX 4080 SUPER. This memory statistic is not a deployment latency measurement. The loss includes a new auxiliary classification term after transition, so raw loss magnitudes before and after it are not directly comparable. Complete model structure is reserved in \cref{sec:structure}.
+\subsection{Inference and Metrics}
+MLPR uses scales $512\times896$ and $768\times1344$, predicted native RGB regions, and beam width 3. Accepted score is plate confidence times geometric-mean sequence confidence, including termination, at threshold 0.8. Cross-scale IoU matching retains the higher detection score and the text with higher sequence confidence. Unassociated predictions remain candidates. There is no within-scale NMS; duplicates are penalized.
 
-\subsection{Full-Image Inference}
-The fixed protocol uses detector scales $512\times896$ and $768\times1344$, predicted regions, and beam width 3. Decoded sequence confidence is the geometric mean token probability including sequence termination. Accepted score is detection confidence times sequence confidence, with fixed threshold 0.8. Cross-scale predictions are associated geometrically at IoU at least 0.5: the associated pair retains the larger detection score and the text with larger sequence confidence. Unassociated predictions remain candidates. There is no within-scale non-maximum suppression, and duplicate outputs are penalized by evaluation.
+Evaluation uses one-to-one box matching at IoU at least 0.5, maximizing eligible match count before IoU; text never selects matches. E2E true positives additionally require exact transcription. Localized OCR is conditional on a matched readable target. Complete-scene success requires all annotated plates, all readable strings, and no extra output. The supplement retains unreadables and explicit ignore regions with a documented overlap exemption; the readable core has no ignores. AP ranks the pipeline's joint score and is not detector-only AP.
 
-For the native model, each scale retrieves native RGB using its own exact inverse resize transform. Province bias is applied in both training and generation, including expanded beams. Four-corner RGB warping and the existing feature-map warp are different operations: the former is projective, while the latter is a bilinear quadrilateral sampling surface. Inference never receives the target count, string, region, or province. The changed recognition path is logged under its own validation tag; the historically fixed threshold is not retuned on this collection.
+\subsection{Pretrained System Comparison}
+All systems use the exact frozen ID-1000 membership and labels. MLPR is the cumulative-53k checkpoint (33k continuation updates). HyperLPR3 uses its official 640-pixel high mode; the YOLO pipelines use official single-scale 640-pixel inference, confidence 0.3, and NMS IoU 0.5. Their shared OCR checkpoint is unchanged. YOLOv5 rectifies predicted corners; the evaluated YOLOv8 demo uses axis-aligned crops. No target region or text is supplied to any reader. Settings are not selected on ID-1000.
 
-\subsection{Metrics and Ignore Handling}
-Evaluation matches predictions to GT at box IoU at least 0.5, maximizing eligible match cardinality before IoU. Transcript correctness does not enter matching. Detection precision and recall count all confirmed plates, including unreadable ones. E2E true positives additionally require exact full-string equality. A prediction matched to an unreadable GT is exempted from the OCR prediction denominator; unmatched predictions remain penalized. Completely correct scenes require every plate to be localized, every readable string to be exact, and no extra output.
-
-Supplemental ignore regions remove a prediction when intersection over its own area is at least 0.5, except that predictions overlapping any regular GT at IoU at least 0.5 remain scored. This exception preserves penalties on duplicates near true plates. The strict core has no ignore regions. Reported AP ranks the pipeline's joint detection/OCR score, not a detector-only score. Localized OCR accuracy is conditional on matching and cannot replace end-to-end recall. Province accuracy is likewise conditioned on localization; digit confusion counts use edit alignment so that insertions and deletions do not shift all later comparisons.
-
-\subsection{Measured Development Trajectory}
-\label{sec:observations}
-The frozen 173-scene core exposes a baseline gap: detection recall is 93.79\%, whereas E2E F1 is 58.62\%. The new phase's separately recorded step-zero execution gives 57.47\% F1 with identical archived model tensors. Batch composition and execution differ; the specific numerical source of the two changed exact strings is not isolated. We therefore preserve both observations rather than silently merging them into one baseline.
-
-\input{evidence/results_table}
-
-\begin{figure}[t]
+\begin{table}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/trajectory.pdf}
-\caption{Observed strict-core validation trajectory of one continuing run. The vertical marker denotes the native-reader transition. Several interventions and additional training are coupled; this curve is not an ablation and does not identify their individual causal effects. Points are the frozen evidence snapshot, not promised final results.}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+System & E2E F1 & Scene & OCR & Det. R\\
+\midrule
+HyperLPR3 high & 86.35 & 85.00 & 87.78 & 97.94\\
+YOLOv5 + OCR & 80.66 & 79.80 & 81.81 & 99.80\\
+YOLOv8 + OCR & 74.03 & 73.30 & 74.58 & 99.61\\
+\textbf{MLPR (53k)} & \textbf{94.79} & \textbf{93.80} & \textbf{95.96} & 99.51\\
+\bottomrule
+\end{tabular}
+\caption{Frozen ID-1000 results (percent). OCR is conditional on localization. Pretraining exposure and inference budgets differ; comparisons characterize these pretrained systems.}
+\label{tab:baselines}
+\end{table}
+
+MLPR improves E2E F1 by 8.44 points over the strongest tested baseline, HyperLPR3. On the 316-image robustness source, F1 is 86.30\% versus 60.39\%, 50.62\%, and 33.81\% for HyperLPR3, YOLOv5, and YOLOv8. This difference accompanies similar aggregate detection recall and a wider recognition gap. The source groups and denominator policy are in the supplement. One YOLOv8 empty-crop exception remains a no-output failure rather than a skipped image. External-weight training overlap cannot be certified; these are not equal-data retraining comparisons.
+
+\subsection{Component Analysis}
+\input{evidence/ablation_numbers}
+\input{evidence/ablations_table}
+Every configuration uses the same weights, membership, threshold, and matcher. Single-scale inference reuses the recorded $512\times896$ predictions. Greedy decoding changes only beam width. Removing province bias retains the trained visual encoder and classifier. Removing native fusion sets its feature gate to zero while retaining the visual province cue and validity masks, separating direct feature contribution from that cue.
+
+Two-scale fusion adds \ScaleDelta\ F1 points at the declared operating point. Removing the province cue reduces F1 by \ProvinceDelta\ points, a small observed effect that does not measure the auxiliary training loss's contribution. Greedy decoding slightly exceeds beam-3 in F1 while complete-scene success is unchanged; beam search is therefore not uniformly beneficial here. Removing native feature fusion changes F1 by \NativeDelta\ points. These are interventions on the trained inference system, not independently trained counterfactual architectures. \Cref{fig:components} shows selected changed decisions rather than representative error frequencies.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/components.pdf}
+\caption{Selected component-sensitive examples on fixed ID-1000. Each panel compares the complete reader with the named component removed, using the same predicted-region pipeline and weights. Selection is based on changed exact-match outcomes; unchanged source pixels are shown for inspection.}
+\label{fig:components}
+\end{figure*}
+
+\subsection{Training Trace and External Evaluation}
+\input{evidence/results_table}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/trajectory.pdf}
+\caption{Measured training evidence through cumulative update \SnapshotCumulativeStep. Left: readable-core validation at recorded checkpoints; the dashed marker denotes native-reader introduction at 24k. Right: logged loss (faint) and trailing-window median, with the unobserved remainder of the 100k schedule shaded. Stage objectives differ, and no future scores are interpolated.}
 \label{fig:trajectory}
-\end{figure}
-
-At phase step 2,000, 173 of 177 core plates are localized and 122 have exact strings. A read-only replay at regional batch 8 and image batch 1 reproduces 51 localized OCR errors: 29 differ only in province, 36 involve a province error possibly with other errors, four include a symbol unsupported by the original vocabulary, and one differs only through \texttt{1}/\texttt{7}. There are four missed GT plates and three extra accepted predictions. These overlapping error categories do not sum to a disjoint taxonomy. The replay's distinct batch setting is recorded; its exact counts motivate the province specialization without estimating an ablation effect.
-
-The latest native-model validation included in this draft is phase step \LatestNativeStep, with \LatestNativeFone\% E2E F1 and \LatestNativeScene\% completely correct scenes. It is an early continuation snapshot, not the completed 80,000-update result. The auxiliary visual classifier has seen only a small fraction of the planned training budget. The final checkpoint, selected checkpoint, broader-domain evaluation, and deployment latency remain unmeasured for the finished method. No improvement is attributed to the native branch alone.
-
-\subsection{Model Comparison}
-\placeholder{Reserved for cross-model comparisons under matched training, inference, annotation-coverage, and leakage-control protocols. No competitor table, ranking, or unmeasured baseline score is inserted.}
-
-\subsection{Ablation Study}
-\placeholder{Reserved for controlled ablation results. No ablation experiments were run for this development iteration, and the continuing training trajectory is not presented as one.}
+\end{figure*}
+The latest readable-core validation is cumulative update \LatestCumulativeEvalStep, with \LatestNativeFone\% E2E F1 and \LatestNativeScene\% scene success. This monitored set is not a final independent test, and its late trajectory is not monotonic. Fixed-checkpoint comparisons are retained rather than mixing their scores with the newest monitoring point. At the fixed 53k checkpoint, external crop accuracy is 759/934 = 81.26\%, CER is 4.34\%, and identity-macro accuracy is 82.62\%. Supplied-crop FAcc scores the top accepted string, not full-scene E2E F1. Final 100k-endpoint and expanded-data measurements remain to be completed.

@@ -1,16 +1,18 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage[pagenumbers]{iccv}
 \usepackage{mathtools}
+\input{typography}
 \usepackage[breaklinks,colorlinks,allcolors=blue]{hyperref}
+\hypersetup{pdfauthor={Jinshuo Li},pdftitle={MLPR: Native-Resolution Visual Reading with Instance Queries and Province Supervision}}
 \def\confName{ICCV}
 \def\confYear{2025}
 \input{evidence/numbers}
 \title{MLPR: Supplementary Implementation and Evidence Notes}
-\author{Anonymous Authors}
+\author{Jinshuo Li\\Shanghai Jiao Tong University\\First and corresponding author}
 \begin{document}
 \maketitle
 \section{Scope of This Supplement}
-This document accompanies the working draft and records implementation contracts, annotation decisions, and evidence boundaries. It does not fill the reserved model-structure, model-comparison, or ablation-study sections. At the frozen paper snapshot, the running phase has reached training step \SnapshotTrainStep; the latest recorded native-model evaluation is step \LatestNativeStep. The planned endpoint remains 80,000 phase updates, in addition to the completed 20,000-update baseline. These are different counters, not an optimizer reset at the native-reader transition.
+This supplement records coordinate contracts, coverage states, checkpoint migration, sampling, and additional measured results for MLPR. The frozen snapshot has reached cumulative training update \SnapshotCumulativeStep; the latest reviewed-core evaluation is at cumulative update \LatestCumulativeEvalStep. The complete schedule is 100,000 updates: 20,000 foundation updates and an 80,000-update continuation. Fixed ID-1000 baseline and component comparisons use the same cumulative-53,000 checkpoint. Final-endpoint and expanded-dataset results remain pending.
 
 \section{Coordinate and Instance Contracts}
 \paragraph{Global-to-native mapping.}
@@ -53,7 +55,7 @@ Sampling begins from source probability divided by image count in that source. R
 
 For the configured mixture, the expected readable-instance shares before random crop/composition change from approximately 30.7\% to 20.8\% for the dominant CCPD province and 45.9\% to 31.1\% for the dominant CRPD province. Their combined share decreases from 76.6\% to 51.9\%. These are analytic expectations under the current manifest, not a claim about realized historical batches. The remaining imbalance is intentional under the cap and co-occurrence constraint. A later crop may retain a different set of neighbors, and a procedural draw may contain zero to six instances, so realized per-step exposure differs.
 
-No class factor can manufacture more independent cars, cameras, or weather conditions. Repeated draws from a small multi-plate source can remain highly correlated despite a large total training corpus. The draft therefore treats sampling diversity, image count, and independent capture count as different quantities. It also avoids interpreting the small province-quota validation set as a natural road-traffic prior.
+No class factor can manufacture more independent cars, cameras, or weather conditions. Repeated draws from a small multi-plate source can remain highly correlated despite a large total training corpus. We therefore treat sampling diversity, image count, and independent capture count as different quantities. It also avoids interpreting the small province-quota validation set as a natural road-traffic prior.
 
 \section{Checkpoint Migration and Run Boundaries}
 The original 15,000- and 20,000-update baseline snapshots are immutable archives with full optimizer and RNG state. A separate augmentation phase loads the 20,000-update model weights and starts a fresh optimizer at phase step zero. The native-reader revision is a later \emph{within-phase} transition: the predecessor is saved at phase step 4,000, and the new reader preserves those trained tensors, Adam moments, and global step.
@@ -73,10 +75,16 @@ At $W/H=3.2$ and $\theta=15^\circ$, this is approximately 0.46, exceeding the bo
 
 A separate CPU-only diagnostic samples 1,000 source training images uniformly, not according to the balanced training sampler. It compares each valid corner label with its tight axis-aligned box. The observed fractions outside the bound are 311/1,040 before augmentation and 492/1,014 after the sampled crop/rotation policy. These counts involve different surviving-instance totals because crops remove or ignore some neighbors. They are properties of the label-to-head compatibility check, not percentages of failed inference or evidence of a measured accuracy gain from modifying the head. The accepted implementation leaves this parameterization unchanged.
 
+\section{Additional Evaluation Breakdown}
+\input{evidence/supplement_tables}
+The five source groups retain their natural proportions from uniform sampling. The difficult source combines CCPD-derived blur, perspective, exposure, and other robustness material. Source-specific figures describe this frozen sample rather than official dataset leaderboard protocols. The two CRPD groups total only 15 images, and source annotations remain partial or target-only.
+
+The native-fusion intervention retains the native province classifier and masks. Its larger decline therefore concerns direct feature fusion in this trained system. The province-bias intervention removes only the additive inference cue; it cannot estimate how training would behave without its auxiliary loss. Greedy decoding's marginally higher F1 is preserved without replacing the predefined full-model protocol. No variant was used to retune thresholds or choose benchmark membership.
+
 \section{Evidence Files and Regeneration}
-The paper contains a frozen aggregate snapshot with source-file SHA-256 hashes, evaluation membership receipt, model metadata, and explicit intermediate checkpoint labels. It excludes source photos, complete identifying prediction records, and error-case transcripts. The trajectory PDF and measured-results table are generated from that snapshot. Normal PDF compilation does not read the live run or refresh its numbers.
+The paper contains a frozen aggregate snapshot with source-file SHA-256 hashes, evaluation membership receipt, model metadata, and explicit intermediate checkpoint labels. It excludes raw source collections and complete identifying prediction records. The three teaser examples and component illustrations are selected publication figures authorized for this manuscript. The trajectory PDF and measured-results table are generated from that snapshot. Normal PDF compilation does not read the live run or refresh its numbers.
 
-An explicit snapshot command may update the aggregate evidence from locally available artifacts, after which the paper can be rebuilt. This is a versioned editorial action, not an instruction to change frozen GT or choose a favorable checkpoint. The current table distinguishes the preserved baseline from the new phase's initialization because their recorded exact-string counts differ despite identical archived weights. Small implementation or batching effects must be characterized before interpreting small inter-run deltas. No significance test is supplied for correlated, curated frames.
+An explicit snapshot command may update the aggregate evidence from locally available artifacts, after which the paper can be rebuilt. This is a versioned editorial action, not an instruction to change frozen GT or choose a favorable checkpoint. The trajectory begins with the continuation's recorded initialization, whereas the archived foundation table row retains its original execution. Their exact-string counts differ slightly despite identical archived weights. Small implementation or batching effects must be characterized before interpreting small inter-run deltas. No significance test is supplied for correlated, curated frames.
 
-The final native-model training endpoint, final untouched test, external-model comparison, and ablation results remain outstanding. Their absence is explicit. Existing early scores and synthetic-label rules are sufficient to reproduce the implementation story, but not to establish superiority over published systems or a deployment-wide success rate.
+The final native-model endpoint and expanded final-data evaluation remain outstanding. Public pretrained comparisons and fixed-checkpoint component analyses are measured on the frozen ID-1000 set; their exact settings, model hashes, and identifying local receipts accompany the repository reports. These observations do not establish an architecture-level or deployment-wide ranking.
 \end{document}

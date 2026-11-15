@@ -8,7 +8,7 @@ The [new augmentation phase](reports/augmentation_80k/README.md) plans **80,000 
 
 The ongoing phase now adds [native-resolution RGB region encoding and a visual province head](reports/native_roi_80k/README.md), continuing the existing step counter and optimizer state. Its total endpoint remains 80,000. Current native-model parameter count is **34.57M**; historical examples and results below retain their original checkpoint labels.
 
-[ICCV-style paper draft](paper/main.pdf) · [Supplementary notes](paper/supplementary.pdf) · [LaTeX sources and evidence](paper/README.md). Detailed model structure, cross-model comparisons, and ablations remain explicit placeholders; the ongoing 80k run is not presented as a completed benchmark.
+[ICCV-style paper draft](paper/main.pdf) · [Supplementary notes](paper/supplementary.pdf) · [LaTeX sources and evidence](paper/README.md). The manuscript includes an architecture diagram, a three-case teaser and radar chart, pretrained-system comparisons, measured component analysis, and the observed training trace. Jinshuo Li (Shanghai Jiao Tong University) is first and corresponding author. The staged schedule is 100k cumulative updates; final-endpoint and expanded-data measurements remain pending.
 
 A PyTorch implementation combining a pretrained Vision Transformer, **16 learned plate queries**, a deformable DETR decoder, and a shared autoregressive text decoder. Queries represent plate instances; characters are decoded inside each predicted region.
 
