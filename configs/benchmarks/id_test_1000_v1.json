@@ -1,0 +1,17 @@
+{
+  "benchmark_id": "id_test_1000_v1",
+  "evaluation_domain": "ID",
+  "images": 1000,
+  "seed": 20261115,
+  "local_manifest": "data/validation/id_test_1000_v1/manifest.jsonl",
+  "manifest_sha256": "d09441253d3e3ccf8d7b2f337bbe07d62cd33c3de904d3b655012a6e499bb02c",
+  "ordered_image_hashes": "configs/benchmarks/id_test_1000_v1.image_sha256.txt",
+  "ordered_image_hashes_sha256": "8717cfc6754701e051ca388d304951db873feb38d7fc469b295c5b8298724153",
+  "source_pool": "data/manifests/project80/test_pool.jsonl",
+  "source_pool_sha256": "55bca57ccb11f6f1c33d82a52222c732a7e47f49024f553f9df03dc7bb2756ce",
+  "membership_policy": "Exactly the previously evaluated 1000-image selection, including order. Do not resample or filter.",
+  "coverage_policy": "Source partial or target-only annotations; not manually certified exhaustive.",
+  "purpose": "Fixed same-source benchmark for stage and pretrained-baseline comparisons; do not use for training or threshold selection.",
+  "prior_model_results": "reports/id_sample_step33000/results.json",
+  "raw_data_and_labels_in_git": false
+}
