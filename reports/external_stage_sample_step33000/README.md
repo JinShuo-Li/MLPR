@@ -1,0 +1,25 @@
+# External stage evaluation: 1,000 random images at phase step 33,000
+
+A single fixed checkpoint was evaluated without updating weights, filtering outcomes, calibrating thresholds, or writing TensorBoard events. Training continued independently. The sampling seed is **20261115**. Uniform sampling without replacement from the sorted combined 13,490-record external pool selected **66 LSV author-sample frames and 934 provided plate crops**. All 1,000 selected image hashes are unique; their SHA-256 hashes and dimensions were verified before inference. The sample was frozen before scoring.
+
+Inference uses the existing two scales (512x896 and 768x1344), beam width 3, original RGB predicted-region reading, joint confidence, threshold **0.8**, image batch 1, and regional batch 8. No GT regions or transcripts are supplied to the reader. The evaluation process reserved at most 10% of CUDA allocator memory and did not interrupt training.
+
+| Scope | Metric | Result |
+| --- | --- | ---: |
+| 934 provided-crop images | Top-scoring accepted full-string accuracy | **759/934 = 81.26%** |
+| Same crop images | Top-1 character error rate | **4.34%** |
+| Same crop images | Correct text and exactly one accepted output | **76.87%** |
+| Same crop images | No accepted output / multiple outputs | **3 / 43 images** |
+| 66 scene frames, 100 annotated plates | Detection precision / recall | **90.10% / 91.00%** |
+| Same scene frames | E2E F1 | **48.76%** |
+| Same scene frames | Exact OCR among localized plates | **49/91 = 53.85%** |
+| Same scene frames | Complete-scene success | **23/66 = 34.85%** |
+| Nonempty scene frames only | Complete-scene success | **15/57 = 26.32%** |
+
+There are 650 unique readable label strings in the crop sample and 23 in the scene sample. The crop identity-macro top-1 accuracy is 82.62%. The LSV frames come from only three sequences and are correlated observations. This is a random subset of the downloaded author sample, not the full LSV release. Its source annotation completeness is not manually certified. Empty scenes remain in the sample and nonempty-scene success is reported separately.
+
+There is **zero known exact training-image byte overlap and zero known training-transcript overlap** for either subset. These checks do not certify camera, vehicle, pretraining, or near-duplicate independence. Source-provided crop boundaries are not verified detection geometry. Crop metrics therefore do not constitute full-scene E2E performance, and no combined accuracy/F1 is formed by mixing the two input types.
+
+The stage result shows a substantial external-scene transcription gap despite high core-validation and supplied-50-image results. Of 100 annotated scene plates, 91 are localized but only 49 are localized and read exactly. This is a useful deployment-facing limitation, not a basis for claiming that remaining recognition errors are merely annotation noise. No training or inference changes were made in response to this sample.
+
+`results.json` records full aggregate metrics, protocol, checkpoint hash, sampling receipt, source-manifest digests, and overlap counts. `receipt.json` locates the private image-level manifests, predictions, and immutable model-only snapshot. Those identifying artifacts remain outside Git. Reproduce the same selection using `python -m tools.evaluate_external_sample --seed 20261115 --count 1000 --checkpoint <the same frozen checkpoint>`; use the recorded snapshot for exact weight correspondence, since the live last.pt advances.

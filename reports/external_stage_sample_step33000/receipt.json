@@ -1,0 +1,8 @@
+{
+  "private_artifact_directory": "data/audits/external_sample_1000_seed20261115_step033000_20261115_021850",
+  "evaluator_sha256": "99457a4e4a6c41f0d5e1271d5ba562b40afab1709cef19ba14261d0e418c9b33",
+  "all_images_scored": 1000,
+  "unique_image_hashes": 1000,
+  "tensorboard_events_written": 0,
+  "selection_and_model_snapshot_saved": true
+}
