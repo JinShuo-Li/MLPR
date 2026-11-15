@@ -82,6 +82,8 @@ def main():
             'unique_readable_identity_strings': len(labels),
             'identity_strings_seen_in_training': len(labels & train_labels)}
     configuration = {'checkpoint': args.checkpoint, 'checkpoint_step': step,
+        'evaluation_domain': 'OOD',
+        'dataset_designations': {'crop_2025_all': 'OOD-Crop', 'lsv_author_samples_all': 'OOD-Scene'},
         'checkpoint_sha256': checkpoint_hash, 'count': args.count, 'seed': args.seed,
         'sampling': 'Uniform without replacement over sorted combined manifest records; no outcome filtering',
         'pool_images': len(pool), 'source_counts': dict(Counter(name for name, _ in sample)),
@@ -131,7 +133,8 @@ def main():
             result['nonempty_scene_metrics'] = metrics(nonempty, .8) if nonempty else None
             result['by_sequence'] = {sequence: metrics([r for r in predictions if '/'.join(r['image_id'].split('/')[1:-1]) == sequence], .8)
                                      for sequence in sorted({r['sequence'] for r in rows})}
-        result.update(checkpoint_step=step, elapsed_seconds_shared_with_training=time.perf_counter()-start,
+        result.update(evaluation_domain='OOD', dataset_designation=configuration['dataset_designations'][source],
+                      checkpoint_step=step, elapsed_seconds_shared_with_training=time.perf_counter()-start,
                       images_filtered_after_sampling=0, tensorboard_written=False)
         (output / (source + '.metrics.json')).write_text(json.dumps(result, ensure_ascii=True, indent=2) + '\n')
         results[source] = result

@@ -1,4 +1,6 @@
-# External stage evaluation: 1,000 random images at phase step 33,000
+# OOD stage evaluation: 1,000 random images at phase step 33,000
+
+The project designates both external datasets as **OOD**, following the user's evaluation grouping: **OOD-Crop** is the 12,590-image provided-crop collection and **OOD-Scene** is the 900-frame LSV author sample. This stage evaluates their fixed random subsets of 934 and 66 images, respectively. The designation does not change membership, scores, or the recorded overlap-check scope.
 
 A single fixed checkpoint was evaluated without updating weights, filtering outcomes, calibrating thresholds, or writing TensorBoard events. Training continued independently. The sampling seed is **20261115**. Uniform sampling without replacement from the sorted combined 13,490-record external pool selected **66 LSV author-sample frames and 934 provided plate crops**. All 1,000 selected image hashes are unique; their SHA-256 hashes and dimensions were verified before inference. The sample was frozen before scoring.
 
@@ -6,11 +8,11 @@ Inference uses the existing two scales (512x896 and 768x1344), beam width 3, ori
 
 | Scope | Metric | Result |
 | --- | --- | ---: |
-| 934 provided-crop images | Top-scoring accepted full-string accuracy | **759/934 = 81.26%** |
+| OOD-Crop: 934 images | Top-scoring accepted full-string accuracy (FAcc) | **759/934 = 81.26%** |
 | Same crop images | Top-1 character error rate | **4.34%** |
 | Same crop images | Correct text and exactly one accepted output | **76.87%** |
 | Same crop images | No accepted output / multiple outputs | **3 / 43 images** |
-| 66 scene frames, 100 annotated plates | Detection precision / recall | **90.10% / 91.00%** |
+| OOD-Scene: 66 frames, 100 annotated plates | Detection precision / recall | **90.10% / 91.00%** |
 | Same scene frames | E2E F1 | **48.76%** |
 | Same scene frames | Exact OCR among localized plates | **49/91 = 53.85%** |
 | Same scene frames | Complete-scene success | **23/66 = 34.85%** |

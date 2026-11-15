@@ -83,7 +83,12 @@
     "weights_updated": false,
     "threshold_tuned": false,
     "tensorboard_written": false,
-    "cuda_allocator_fraction": 0.1
+    "cuda_allocator_fraction": 0.1,
+    "evaluation_domain": "OOD",
+    "dataset_designations": {
+      "crop_2025_all": "OOD-Crop",
+      "lsv_author_samples_all": "OOD-Scene"
+    }
   },
   "results": {
     "lsv_author_samples_all": {
@@ -376,7 +381,9 @@
       "checkpoint_step": 33000,
       "elapsed_seconds_shared_with_training": 19.19636498298496,
       "images_filtered_after_sampling": 0,
-      "tensorboard_written": false
+      "tensorboard_written": false,
+      "evaluation_domain": "OOD",
+      "dataset_designation": "OOD-Scene"
     },
     "crop_2025_all": {
       "images": 934,
@@ -468,7 +475,9 @@
       "checkpoint_step": 33000,
       "elapsed_seconds_shared_with_training": 184.0486454339698,
       "images_filtered_after_sampling": 0,
-      "tensorboard_written": false
+      "tensorboard_written": false,
+      "evaluation_domain": "OOD",
+      "dataset_designation": "OOD-Crop"
     }
   }
 }
