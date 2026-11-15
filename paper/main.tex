@@ -13,13 +13,13 @@
 \newcommand{\method}{MLPR}
 \input{evidence/numbers}
 \title{MLPR: Native-Resolution Visual Reading with Instance Queries\protect\\ and Province Supervision}
-\author{Jinshuo Li\\Shanghai Jiao Tong University\\First and corresponding author}
+\author{Jinshuo Li}
 \begin{document}
 \makeatletter
 \twocolumn[{\@maketitle
 \begin{center}
 \includegraphics[width=\textwidth]{figures/teaser.pdf}
-\captionof{figure}{\textbf{Native visual evidence under difficult capture conditions.} Left: three selected ID-1000 examples correctly localized and transcribed by MLPR; none of the three pretrained baselines returns the exact target string. Green boxes are MLPR predictions. Right: five recognition-oriented metrics on the same frozen 1,000 images, with raw 0--100\% axes. Metrics are correlated, and examples are outcome-selected illustrations. All comparisons use the 53k cumulative-update MLPR checkpoint.}
+\captionof{figure}{\textbf{Direct comparison on challenging plates.} Left: three selected cases and four systems, with identical display windows per row. Boxes and strings are recorded predictions; incorrect characters are red and exact MLPR outputs are green. Latin province codes are display labels only. Right: five ID-1000 metrics in percent; the highlighted segments connect the strongest baseline to MLPR. The complete-model checkpoint is fixed at 53k cumulative updates. Examples are outcome-selected, and metrics share underlying predictions.}
 \label{fig:teaser}
 \end{center}\vspace{6pt}}]
 \makeatother
@@ -32,6 +32,5 @@ Recognizing every license plate in a photograph requires instance association, p
 \input{sections/04_data}
 \input{sections/05_experiments}
 \input{sections/06_discussion}
-\clearpage
 {\bibliographystyle{ieeenat_fullname}\bibliography{references}}
 \end{document}

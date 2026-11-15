@@ -1,6 +1,6 @@
 # MLPR manuscript
 
-**Jinshuo Li**, Shanghai Jiao Tong University; first and corresponding author.
+**Jinshuo Li**.
 
 [Main paper](main.pdf) · [Supplement](supplementary.pdf)
 
@@ -17,10 +17,12 @@ script sizes. Ordinary text never silently falls back to a substitute serif.
 
 ## Completed content
 
-- Three individually inspected, outcome-selected challenging plate examples that
-  MLPR transcribes exactly and none of the three evaluated baselines does.
-- A five-axis radar chart of raw ID-1000 E2E F1, precision, recall, scene success,
-  and localized OCR accuracy, all on 0--100% axes. These metrics are correlated.
+- Three newly inspected, outcome-selected challenging plate examples: perspective,
+  reflection, and headlight glare. Each is shown for all four systems, with
+  recorded prediction boxes and colored transcription differences.
+- A 3 x 4 qualitative matrix with recorded boxes and transcriptions, plus a
+  five-metric raw-percentage dot comparison that highlights the gap to the
+  strongest baseline. These metrics are correlated.
 - A vector model diagram, tensor dimensions, objectives, and parameter counts.
 - HyperLPR3, YOLOv5 + OCR, and YOLOv8 + OCR measured on identical frozen images.
 - Five fixed-checkpoint configurations: complete, single scale, greedy decoding,
@@ -28,6 +30,11 @@ script sizes. Ordinary text never silently falls back to a substitute serif.
 - Both training-stage logs and reviewed-core evaluations through the captured
   update, with the unobserved remainder of the 100k schedule left blank/shaded.
 - Supplementary coordinate, migration, coverage, sampling, and per-source tables.
+
+The graphical revision takes design cues from CodeFormer, ProPainter, and
+ACE-Ego-Hand without reusing their assets. The design record is
+`evidence/figure_design.json`. The author block contains only Jinshuo Li, and
+references do not print website addresses.
 
 The full schedule is **100k cumulative optimizer updates**: 20k foundation plus
 80k continuation. The native reader enters at cumulative 24k. Published ID/OOD

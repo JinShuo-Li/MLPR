@@ -8,7 +8,7 @@
 \def\confYear{2025}
 \input{evidence/numbers}
 \title{MLPR: Supplementary Implementation and Evidence Notes}
-\author{Jinshuo Li\\Shanghai Jiao Tong University\\First and corresponding author}
+\author{Jinshuo Li}
 \begin{document}
 \maketitle
 \section{Scope of This Supplement}
@@ -80,6 +80,9 @@ A separate CPU-only diagnostic samples 1,000 source training images uniformly, n
 The five source groups retain their natural proportions from uniform sampling. The difficult source combines CCPD-derived blur, perspective, exposure, and other robustness material. Source-specific figures describe this frozen sample rather than official dataset leaderboard protocols. The two CRPD groups total only 15 images, and source annotations remain partial or target-only.
 
 The native-fusion intervention retains the native province classifier and masks. Its larger decline therefore concerns direct feature fusion in this trained system. The province-bias intervention removes only the additive inference cue; it cannot estimate how training would behave without its auxiliary loss. Greedy decoding's marginally higher F1 is preserved without replacing the predefined full-model protocol. No variant was used to retune thresholds or choose benchmark membership.
+
+\paragraph{Qualitative display labels.}
+Figure labels use Latin province abbreviations only to keep a uniform Times New Roman typeface: AH, JS, GD, HN, SH, JX, SC, GX, and HB denote Anhui, Jiangsu, Guangdong, Hunan, Shanghai, Jiangxi, Sichuan, Guangxi, and Hubei. BJ denotes Beijing. Scoring uses the original Chinese strings. Colored character differences are display annotations, never substitutions in model output. Every model in a teaser row uses the same display crop chosen after full-image inference; all accepted outputs for the selected single-output cases are shown. The architecture's crop thumbnails are computed from recorded predicted quadrilaterals.
 
 \section{Evidence Files and Regeneration}
 The paper contains a frozen aggregate snapshot with source-file SHA-256 hashes, evaluation membership receipt, model metadata, and explicit intermediate checkpoint labels. It excludes raw source collections and complete identifying prediction records. The three teaser examples and component illustrations are selected publication figures authorized for this manuscript. The trajectory PDF and measured-results table are generated from that snapshot. Normal PDF compilation does not read the live run or refresh its numbers.

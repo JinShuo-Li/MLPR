@@ -19,7 +19,7 @@ The shared four-layer autoregressive decoder has width 256, eight heads, maximum
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/architecture.pdf}
-\caption{Implemented model structure. Global queries localize instances; predicted geometry retrieves native RGB evidence. The native branch contributes pooled visual features and a soft visual province cue to the shared reader. Ground-truth geometry is never used at inference.}
+\caption{Implemented global-to-native pipeline. Instance queries predict boxes and quadrilaterals; the dashed bypass retains original RGB for projective crops. Global regional memory, gated native features, and instance conditioning feed the text decoder. The visual province branch supplies a soft first-token cue. Scene, crops, and strings are recorded predictions; tensor volumes are schematic.}
 \label{fig:architecture}
 \end{figure*}
 
