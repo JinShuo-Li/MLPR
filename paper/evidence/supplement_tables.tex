@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Source & $n$ & MLPR & Hyper & V5 & V8 \\
+\midrule
+Base & 624 & 99.36 & 98.56 & 94.82 & 92.64 \\
+Difficult & 316 & 86.30 & 60.39 & 50.62 & 33.81 \\
+Green & 45 & 96.70 & 93.33 & 92.31 & 86.67 \\
+CRPD double & 11 & 86.96 & 91.30 & 89.80 & 91.30 \\
+CRPD multi & 4 & 88.00 & 80.00 & 78.57 & 84.62 \\
+\bottomrule
+\end{tabular}
+\caption{Per-source E2E F1 on frozen ID-1000. Hyper denotes HyperLPR3 high; V5/V8 denote the official YOLO plate pipelines. Small CRPD groups limit ranking precision.}
+\end{table}
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & Base & Difficult & Green \\
+\midrule
+Complete & 99.36 & 86.30 & 96.70 \\
+512 scale & 99.76 & 83.25 & 95.56 \\
+Greedy & 99.36 & 86.44 & 96.70 \\
+Province bias off & 99.36 & 85.98 & 96.70 \\
+Native fusion off & 97.61 & 67.43 & 92.31 \\
+\bottomrule
+\end{tabular}
+\caption{Component analysis by the three larger source groups (E2E F1, percent). Every row uses identical checkpoint weights and threshold.}
+\end{table}

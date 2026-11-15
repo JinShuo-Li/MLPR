@@ -1,10 +1,98 @@
 {
   "main": {
     "pages": 8,
-    "sha256": "d30c075bdd03c5fec8a95c0343035ce89760326ba7700a891215126120d22419"
+    "sha256": "e0fafd894425406195535c71ee08404ae0e428242ef8a1087d85821c5a22cda5",
+    "embedded_fonts": {
+      "TimesNewRomanPS-BoldMT": 966,
+      "TimesNewRomanPSMT": 28445,
+      "TimesNewRomanPS-ItalicMT": 1641,
+      "TeXGyreTermesMath-Regula": 570
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 31487,
+      "7.372": 130,
+      "5.479": 5
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 16
   },
   "supplementary": {
     "pages": 3,
-    "sha256": "1e18e7ddec18306c3f86c864d7c4eb13ed87e16a6ef7168a0896757709a3dfe8"
+    "sha256": "a1e06ef61576bb6d883f9dc826bd85152455786c750ac3f4f56653b88c7a14f8",
+    "embedded_fonts": {
+      "TimesNewRomanPS-BoldMT": 407,
+      "TimesNewRomanPSMT": 12566,
+      "TeXGyreTermesMath-Regula": 119,
+      "TimesNewRomanPS-ItalicMT": 13
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 13104,
+      "7.372": 1
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 0
+  },
+  "teaser": {
+    "pages": 1,
+    "sha256": "b7c186a1d42c40e034e9d1f6f5156d1ae279559391bf60193eae74f6a27113fe",
+    "embedded_fonts": {
+      "TimesNewRomanPSMT": 136
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 136
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 0
+  },
+  "architecture": {
+    "pages": 1,
+    "sha256": "4497ceed87c629fc267e1f8e33d413fd95c0fc1be66b0f98b78cb6bfeec4f28f",
+    "embedded_fonts": {
+      "TimesNewRomanPSMT": 434
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 434
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 0
+  },
+  "components": {
+    "pages": 1,
+    "sha256": "5b3aed189783c736b4ee8f9e11c0f9c258885bb4a3d4d4f5522a8ffc47f9b4b4",
+    "embedded_fonts": {
+      "TimesNewRomanPSMT": 209
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 209
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 0
+  },
+  "trajectory": {
+    "pages": 1,
+    "sha256": "10e6bdb6fa5f2f49637159521fe015db5bbc10ebe6b920911034aedb03a2b57e",
+    "embedded_fonts": {
+      "TimesNewRomanPSMT": 231
+    },
+    "text_sizes_pdf_pt": {
+      "9.963": 231
+    },
+    "out_of_page_text": [],
+    "relative_math_script_text_count": 0
+  },
+  "typography": {
+    "text_family": "Times New Roman",
+    "tex_point_size": 10,
+    "figure_pdf_point_size": 9.962640099626402,
+    "math_symbols": "TeX Gyre Termes Math; standard script sizing",
+    "figure_insertion_width_inches": 6.875,
+    "pymupdf_version": "2.1"
+  },
+  "training_snapshot": {
+    "foundation_updates": 20000,
+    "continuation_updates": 80000,
+    "total_schedule": 100000,
+    "reported_fixed_checkpoint_cumulative_update": 53000,
+    "latest_observed_cumulative_update": 60000
   }
 }

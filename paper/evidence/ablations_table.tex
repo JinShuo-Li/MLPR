@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & E2E F1 & Scene & OCR \\
+\midrule
+Complete model & 94.79 & 93.80 & 95.96 \\
+512 scale only & 94.15 & 93.50 & 94.94 \\
+Greedy decoder & 94.83 & 93.80 & 96.05 \\
+Without province bias & 94.69 & 93.80 & 95.86 \\
+Without native fusion & 86.52 & 85.50 & 88.40 \\
+\bottomrule
+\end{tabular}
+\caption{Component analysis on the same frozen ID-1000 images and 53k checkpoint. The threshold remains 0.8. OCR is conditional on localization; Scene requires no extra outputs.}
+\label{tab:ablations}
+\end{table}

@@ -1,0 +1,35 @@
+{
+  "selection": "Three outcome-selected qualitative examples from fixed ID-1000; not representative sampling.",
+  "examples": [
+    {
+      "image_sha256": "fdd0291ba8154409831e3796144f2166898ae355b1b79efbe277cf550a83ed69",
+      "condition": "Oblique view",
+      "mlpr_exact": true,
+      "all_three_baselines_exact": false
+    },
+    {
+      "image_sha256": "75f3a7580ce80fb60cf4170b6b7b04e48dd4979f3887ee3a46dfe610c205c744",
+      "condition": "Motion blur",
+      "mlpr_exact": true,
+      "all_three_baselines_exact": false
+    },
+    {
+      "image_sha256": "305e39d205f041b503ee8eba2955545960d8d46dc627b933d791e636955e0a33",
+      "condition": "Night color cast",
+      "mlpr_exact": true,
+      "all_three_baselines_exact": false
+    }
+  ],
+  "radar_metrics": [
+    "e2e_f1",
+    "e2e_precision",
+    "e2e_recall",
+    "full_scene_success_rate",
+    "localized_ocr_exact_accuracy"
+  ],
+  "radar_axis_range": [
+    0,
+    100
+  ],
+  "correlated_metrics": true
+}

@@ -1,18 +1,16 @@
 \begin{table}[t]
-\centering\small
+\centering
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrr}
 \toprule
-Run / phase step & Det. R & E2E F1 & Scene \\
+Cumulative update & Det. R & E2E F1 & Scene \\
 \midrule
-Preserved baseline & 93.79 & 58.62 & 56.65 \\
-Augmented / 0 & 93.79 & 57.47 & 56.07 \\
-Augmented / 1,000 & 97.18 & 67.80 & 66.47 \\
-Augmented / 2,000 & 97.74 & 69.12 & 69.36 \\
-Augmented / 3,000 & 97.18 & 70.25 & 70.52 \\
-Augmented / 4,000 & 98.31 & 72.32 & 72.83 \\
-Native / 5,000 & 98.31 & 74.86 & 75.14 \\
+20k foundation & 93.79 & 58.62 & 56.65 \\
+22k augmentation & 97.74 & 69.12 & 69.36 \\
+24k augmentation & 98.31 & 72.32 & 72.83 \\
+60k current & 98.87 & 85.96 & 86.71 \\
 \bottomrule
 \end{tabular}
-\caption{Measured strict-core development snapshots (percent). Det. R: detection recall; Scene: complete-scene success. Preserved baseline and phase-zero executions differ. All rows are the same project lineage, not cross-model comparisons or controlled ablations.}
+\caption{Reviewed-core development snapshots (percent). The same continuing lineage is measured at different updates; rows are not component ablations.}
 \label{tab:trajectory}
 \end{table}

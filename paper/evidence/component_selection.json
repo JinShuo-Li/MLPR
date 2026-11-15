@@ -1,0 +1,23 @@
+{
+  "selection": "Outcome-selected component-sensitive examples; source labels unchanged.",
+  "examples": [
+    {
+      "image_sha256": "19d5314560ceae80afeb44930767a2865efe65913cb8a78ede4d6383d337556a",
+      "variant": "no_native_fusion",
+      "complete_exact": true,
+      "altered_exact": false
+    },
+    {
+      "image_sha256": "4374114b8f225ae90f580ae0650eea5e042825599cb87754eb522f94e8f3d18f",
+      "variant": "no_native_fusion",
+      "complete_exact": true,
+      "altered_exact": false
+    },
+    {
+      "image_sha256": "6ca75b367e7ebc324f7684455768f8b7a790f5e110b717ab2f7c537e0e67397c",
+      "variant": "single_scale_512",
+      "complete_exact": true,
+      "altered_exact": false
+    }
+  ]
+}
