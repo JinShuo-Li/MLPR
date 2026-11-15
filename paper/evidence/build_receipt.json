@@ -1,7 +1,7 @@
 {
   "main": {
     "pages": 8,
-    "sha256": "31b7787efaa85cc9f9106f1e20837a24e32eff01c82286da06ad1c60d62f118e",
+    "sha256": "ba5d26e36b1954a9714d67cd4eff4c1dbf121c3dfb8e366c8650ac2aaeafd1ee",
     "embedded_fonts": {
       "TimesNewRomanPS-BoldMT": 984,
       "TimesNewRomanPSMT": 28138,
@@ -9,16 +9,101 @@
       "TeXGyreTermesMath-Regula": 570
     },
     "text_sizes_pdf_pt": {
-      "9.963": 31198,
+      "17.933": 84,
+      "9.963": 30075,
+      "7.97": 1039,
       "7.372": 130,
       "5.479": 5
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 16
+    "relative_math_script_text_count": 16,
+    "vector_path_count": 360,
+    "embedded_image_resolutions": [
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        1920,
+        1080
+      ],
+      [
+        1920,
+        1080
+      ],
+      [
+        256,
+        64
+      ],
+      [
+        256,
+        64
+      ],
+      [
+        256,
+        64
+      ],
+      [
+        720,
+        266
+      ],
+      [
+        720,
+        267
+      ],
+      [
+        720,
+        266
+      ]
+    ]
   },
   "supplementary": {
     "pages": 3,
-    "sha256": "7dd489caf2fb2e8f0871ae9fe41c3a40150f1b9c8b9b442466895cce9484c9d9",
+    "sha256": "228f655e75f0a79366a95395011ba6606b981a369b92af7fbab514ee215a5b30",
     "embedded_fonts": {
       "TimesNewRomanPS-BoldMT": 434,
       "TimesNewRomanPSMT": 13123,
@@ -26,66 +111,163 @@
       "TimesNewRomanPS-ItalicMT": 13
     },
     "text_sizes_pdf_pt": {
-      "9.963": 13688,
+      "17.933": 53,
+      "9.963": 13635,
       "7.372": 1
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 0
+    "relative_math_script_text_count": 0,
+    "vector_path_count": 10,
+    "embedded_image_resolutions": []
   },
   "teaser": {
     "pages": 1,
-    "sha256": "ccf2835645b8862074b6e1642d4316799fd8c9a3cb37877c0627141f930065fe",
+    "sha256": "3361ee6e61539d4e21bbb1d55c20d335c9371a7646a63a66766db1d865fb4b62",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 307,
       "TimesNewRomanPS-BoldMT": 36
     },
     "text_sizes_pdf_pt": {
-      "9.963": 343
+      "7.97": 343
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 0
+    "relative_math_script_text_count": 0,
+    "vector_path_count": 57,
+    "embedded_image_resolutions": [
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        236,
+        107
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        495,
+        225
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ],
+      [
+        240,
+        109
+      ]
+    ]
   },
   "architecture": {
     "pages": 1,
-    "sha256": "104b915bf1da984d203ca3d4e543bb5f72b42fab379602fc8398517bde0da221",
+    "sha256": "efebcaaf5a964957a6e0002473674dbc211fb9f1c79d109de3d63c9ba3105a29",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 256
     },
     "text_sizes_pdf_pt": {
-      "9.963": 256
+      "7.97": 256
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 0
+    "relative_math_script_text_count": 0,
+    "vector_path_count": 129,
+    "embedded_image_resolutions": [
+      [
+        1920,
+        1080
+      ],
+      [
+        1920,
+        1080
+      ],
+      [
+        256,
+        64
+      ],
+      [
+        256,
+        64
+      ],
+      [
+        256,
+        64
+      ]
+    ]
   },
   "components": {
     "pages": 1,
-    "sha256": "d7893b82ca56d65bc82d49e76f33948d4057b157877125c326979b4bbd42c819",
+    "sha256": "3e4ab84460794cefa72b6546d408acd6a8159cfe64aa15a843d97ab584388aeb",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 209
     },
     "text_sizes_pdf_pt": {
-      "9.963": 209
+      "7.97": 209
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 0
+    "relative_math_script_text_count": 0,
+    "vector_path_count": 1,
+    "embedded_image_resolutions": [
+      [
+        720,
+        266
+      ],
+      [
+        720,
+        267
+      ],
+      [
+        720,
+        266
+      ]
+    ]
   },
   "trajectory": {
     "pages": 1,
-    "sha256": "10e6bdb6fa5f2f49637159521fe015db5bbc10ebe6b920911034aedb03a2b57e",
+    "sha256": "477300d7101a88ad79f319a1510e5583d072115272b18426208da0e2537775fc",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 231
     },
     "text_sizes_pdf_pt": {
-      "9.963": 231
+      "7.97": 231
     },
     "out_of_page_text": [],
-    "relative_math_script_text_count": 0
+    "relative_math_script_text_count": 0,
+    "vector_path_count": 154,
+    "embedded_image_resolutions": []
   },
-  "figure_generator_sha256": "91b19c220195b1fc1939b708461fd98d02fbf5d0830479cde55d3a1365edc458",
+  "architecture_asset_manifest_sha256": "b765a4a493da4d3183a8868675795b13bff0ff91e0480e350f48f9868e9365c3",
+  "figure_generator_sha256": "64b5431a4196aba7789d2c1038d6040e491453e86b82db54c3ccfeacdf53f7dc",
   "typography": {
     "text_family": "Times New Roman",
-    "tex_point_size": 10,
-    "figure_pdf_point_size": 9.962640099626402,
+    "body_tex_point_size": 10,
+    "title_tex_point_size": 18,
+    "figure_tex_point_size": 8,
+    "figure_pdf_point_size": 7.970112079701122,
     "math_symbols": "TeX Gyre Termes Math; standard script sizing",
     "figure_insertion_width_inches": 6.875,
     "pymupdf_version": "2.1"

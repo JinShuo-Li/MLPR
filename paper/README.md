@@ -7,13 +7,19 @@
 The manuscript includes the implemented architecture, training objectives,
 coverage-aware data protocol, measured public pretrained comparisons, component
 analysis, and an observed training trace. It retains ICCV 2025 two-column page
-geometry while applying the author's requested **Times New Roman, 10-point text**
-to the body, headings, captions, tables, and final-size figure labels. Title and
-caption sizes therefore intentionally override the template defaults. Mathematical
+geometry with **Times New Roman: 18-point titles, 10-point body text and
+captions, and 8-point figure labels**. These sizes intentionally override
+the template defaults. Mathematical
 notation uses matching TeX Gyre Termes Math for symbol coverage and standard
 script sizes. Ordinary text never silently falls back to a substitute serif.
 
-![MLPR teaser](figures/teaser.png)
+[Teaser PDF](figures/teaser.pdf) · [Architecture PDF](figures/architecture.pdf) ·
+[Component analysis PDF](figures/components.pdf) · [Training trace PDF](figures/trajectory.pdf)
+
+All four PDFs retain vector text and drawing paths. Photographs remain embedded
+raster images at their source pixel dimensions; they are not flattened with
+the vector diagram. [Standalone architecture assets](assets/architecture/README.md)
+include the original scene and three unscaled source plate crops.
 
 ## Completed content
 
@@ -56,7 +62,7 @@ LuaLaTeX, `fontspec`, `unicode-math`, and a locally installed licensed Times New
 Roman family are required. Font binaries are not redistributed here. The local
 build uses the Microsoft Core Fonts Times family, with provenance and hashes in
 `evidence/font_provenance.json`. Figures embed the actual Times New Roman font.
-Their labels are 10 TeX points at the final 6.875-inch insertion width, using the
+Their labels are 8 TeX points at the final 6.875-inch insertion width, using the
 exact PDF-point conversion rather than scaling a smaller plot's typography.
 Math scripts retain standard relative sizes. `evidence/build_receipt.json`
 records embedded fonts, text sizes, PDF page counts, and geometric checks.
@@ -71,6 +77,12 @@ make -C paper
 
 Normal builds use the committed figures, aggregate evidence, and tables; they do
 not run inference, access raw datasets, or refresh live training numbers.
+
+To update only the training figure typography from the frozen evidence:
+
+```bash
+python paper/scripts/snapshot_results.py --render-frozen
+```
 
 Explicit editorial regeneration requires local private artifacts:
 

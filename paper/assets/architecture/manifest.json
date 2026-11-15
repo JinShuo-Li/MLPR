@@ -1,0 +1,138 @@
+{
+  "source_sha256": "7d5064946915ae0b8dd97d70cd6d0292d0353f234b0f26fcd2c2ddaf05bf05f5",
+  "source_resolution_wh": [
+    1920,
+    1080
+  ],
+  "source_copy_byte_identical": true,
+  "plate_order": "Prediction order; top-to-bottom in the architecture figure.",
+  "source_crop_policy": "Exact RGB pixel slices from the original scene. No resize, warp, or interpolation.",
+  "model_crop_policy": "The exact 256 x 64 predicted-quadrilateral projective inputs used in the figure.",
+  "plates": [
+    {
+      "index": 1,
+      "display_text": "SC-A8NA06",
+      "source_bbox_xyxy": [
+        507,
+        28,
+        590,
+        59
+      ],
+      "source_crop": "plate_01_source.png",
+      "model_crop": "plate_01_model.png",
+      "source_resolution_wh": [
+        83,
+        31
+      ],
+      "model_resolution_wh": [
+        256,
+        64
+      ]
+    },
+    {
+      "index": 2,
+      "display_text": "SC-A7M7C7",
+      "source_bbox_xyxy": [
+        450,
+        631,
+        574,
+        674
+      ],
+      "source_crop": "plate_02_source.png",
+      "model_crop": "plate_02_model.png",
+      "source_resolution_wh": [
+        124,
+        43
+      ],
+      "model_resolution_wh": [
+        256,
+        64
+      ]
+    },
+    {
+      "index": 3,
+      "display_text": "JS-EQ659F",
+      "source_bbox_xyxy": [
+        1590,
+        649,
+        1711,
+        688
+      ],
+      "source_crop": "plate_03_source.png",
+      "model_crop": "plate_03_model.png",
+      "source_resolution_wh": [
+        121,
+        39
+      ],
+      "model_resolution_wh": [
+        256,
+        64
+      ]
+    }
+  ],
+  "files": {
+    "plate_01_model.png": {
+      "resolution_wh": [
+        256,
+        64
+      ],
+      "sha256": "612f6229efcc6ecf1bba50db320728c9eba55f952e6437b35e791346bd8ea23f"
+    },
+    "plate_01_source.png": {
+      "resolution_wh": [
+        83,
+        31
+      ],
+      "sha256": "c5ffe409cc2585ae5d6f81df98b92490db69152df8e8a9fa7eea98bbab803bc8"
+    },
+    "plate_02_model.png": {
+      "resolution_wh": [
+        256,
+        64
+      ],
+      "sha256": "3249ca03cb01f397c9488d6f6bf97de30137f917bf79fecc068beee76c198f6f"
+    },
+    "plate_02_source.png": {
+      "resolution_wh": [
+        124,
+        43
+      ],
+      "sha256": "c1026f4f5d27a7b931f6aa5defd7360c748e50e5ffaff88fd09dd42b55b5e421"
+    },
+    "plate_03_model.png": {
+      "resolution_wh": [
+        256,
+        64
+      ],
+      "sha256": "141f0e1526762053a86781fc784552851bfa98f154f355d5ad7b85ace79cd564"
+    },
+    "plate_03_source.png": {
+      "resolution_wh": [
+        121,
+        39
+      ],
+      "sha256": "25566083c9022137572d37d7302761e2065c142ac492adcef93818812ae38e21"
+    },
+    "plate_stack.png": {
+      "resolution_wh": [
+        256,
+        192
+      ],
+      "sha256": "315702cabf33c8b112513226b5072ed9f43d706fd63ebab05852631d14eb2168"
+    },
+    "predicted_scene.png": {
+      "resolution_wh": [
+        1920,
+        1080
+      ],
+      "sha256": "4478b76fda9c9eb25b53e98dca8ccc0d6707b72e85f7a23afe7192cff37141ff"
+    },
+    "source_scene.jpg": {
+      "resolution_wh": [
+        1920,
+        1080
+      ],
+      "sha256": "7d5064946915ae0b8dd97d70cd6d0292d0353f234b0f26fcd2c2ddaf05bf05f5"
+    }
+  }
+}

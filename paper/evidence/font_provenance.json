@@ -11,7 +11,9 @@
   },
   "font_binaries_in_git": false,
   "body_text_tex_pt": 10,
-  "figure_text_pdf_pt": 9.962640099626402,
+  "figure_text_pdf_pt": 7.970112079701122,
   "math_font": "TeX Gyre Termes Math",
-  "math_script_sizes": "Standard relative script sizes"
+  "math_script_sizes": "Standard relative script sizes",
+  "figure_text_tex_pt": 8,
+  "title_text_tex_pt": 18
 }

@@ -2,5 +2,10 @@
   "image_sha256": "7d5064946915ae0b8dd97d70cd6d0292d0353f234b0f26fcd2c2ddaf05bf05f5",
   "accepted_predictions": 3,
   "native_crops": "Projective crops from recorded predicted quadrilaterals.",
-  "feature_volumes": "Schematic tensor illustrations, not measured activation maps."
+  "feature_volumes": "Schematic tensor illustrations, not measured activation maps.",
+  "source_resolution_wh": [
+    1920,
+    1080
+  ],
+  "standalone_assets": "paper/assets/architecture/manifest.json"
 }

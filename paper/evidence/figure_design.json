@@ -38,5 +38,7 @@
     "propainter.pdf": "d7bb98bdb7662fcf00178099e9488b2f2ab289364e44311ea973f104dec49fff",
     "ace_ego_hand.pdf": "15de23ce0612b4b5be888e8f2e76ce81101e9e5aea4885f76ab973eda403530f"
   },
-  "generator_sha256": "91b19c220195b1fc1939b708461fd98d02fbf5d0830479cde55d3a1365edc458"
+  "generator_sha256": "64b5431a4196aba7789d2c1038d6040e491453e86b82db54c3ccfeacdf53f7dc",
+  "figure_text_tex_pt": 8,
+  "raster_embedding": "Native pixel arrays embedded without PDF-backend resampling or compositing; text and drawing paths remain vector."
 }
