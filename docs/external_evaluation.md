@@ -114,4 +114,3 @@ historical curves.
 # Project OOD designation
 
 Both acquired external datasets are designated **OOD** in project reporting: **OOD-Crop** (12,590 provided plate crops) and **OOD-Scene** (900 frames from the LSV author sample). This user-approved grouping applies to subsequent evaluations and the [step-33,000 random-1,000 stage report](../reports/external_stage_sample_step33000/README.md). Input formats and metric scopes remain separate, and existing overlap audits and provenance remain unchanged.
-
