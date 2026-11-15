@@ -1,0 +1,381 @@
+{
+  "configuration": {
+    "checkpoint": "data/audits/external_sample_1000_seed20261115_step033000_20261115_021850/model_snapshot.pt",
+    "checkpoint_sha256": "66b25e7c6f26ea7a5017b32945403d32b4d4fa0af84bda8123c7064b2ba6c1eb",
+    "checkpoint_step": 33000,
+    "evaluation_domain": "ID",
+    "scope": "Same-source project test pool; source annotations are partial or target-only, not certified exhaustive.",
+    "count": 1000,
+    "seed": 20261115,
+    "pool_images": 31518,
+    "sampling": "Uniform without replacement from image-ID-sorted full test pool; no outcome filtering.",
+    "source_counts": {
+      "ccpd_base": 624,
+      "ccpd_robustness": 316,
+      "ccpd_green": 45,
+      "crpd_double": 11,
+      "crpd_multi": 4
+    },
+    "source_manifest": "data/manifests/project80/test_pool.jsonl",
+    "source_manifest_sha256": "55bca57ccb11f6f1c33d82a52222c732a7e47f49024f553f9df03dc7bb2756ce",
+    "training_manifest_sha256": "bf726e037e63a2f5815e50bf085b255dcf223e06578b570e0f1bd073b8877997",
+    "sample_sha256": "d09441253d3e3ccf8d7b2f337bbe07d62cd33c3de904d3b655012a6e499bb02c",
+    "training_overlap": {
+      "exact_training_image_hashes": 0,
+      "readable_training_label_strings": 0
+    },
+    "unique_readable_label_strings": 999,
+    "all_selected_image_hashes_and_dimensions_verified": true,
+    "plate_count_distribution": {
+      "1": 985,
+      "2": 11,
+      "3": 4
+    },
+    "coverage_counts": {
+      "partial_or_target_only": 1000
+    },
+    "protocol": {
+      "image_size": [
+        512,
+        896
+      ],
+      "scales": [
+        [
+          512,
+          896
+        ],
+        [
+          768,
+          1344
+        ]
+      ],
+      "beam_width": 3,
+      "crop_margins": [
+        0.0
+      ],
+      "batch_size": 1,
+      "region_batch_size": 8,
+      "text_score_weight": 1.0,
+      "threshold": 0.8,
+      "calibration_step": 4000,
+      "threshold_candidates": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.85,
+        0.9,
+        0.93,
+        0.95,
+        0.97,
+        0.98,
+        0.99,
+        0.995,
+        0.999
+      ],
+      "minimum_detection_recall": 0.97,
+      "manifest_sha256": "2d0af77f9d03aea79f089a77dda764d561b39ddc611a49dcc3d9f81fc7bca4cf",
+      "protocol_id": "ensemble_beam3_512_768"
+    },
+    "weights_updated": false,
+    "threshold_tuned": false,
+    "tensorboard_written": false,
+    "cuda_allocator_fraction": 0.1
+  },
+  "metrics": {
+    "images": 1000,
+    "confidence_threshold": 0.8,
+    "gt_plates": 1019,
+    "readable_gt_plates": 1019,
+    "predicted_plates": 1034,
+    "detection_precision": 0.9806576402321083,
+    "detection_recall": 0.9950932286555446,
+    "detection_f1": 0.9878226984900146,
+    "e2e_precision": 0.9410058027079303,
+    "e2e_recall": 0.9548577036310107,
+    "e2e_f1": 0.9478811495372625,
+    "localized_readable_plates": 1014,
+    "localized_ocr_exact_accuracy": 0.9595660749506904,
+    "localized_ocr_cer": 0.006999860002799944,
+    "mean_count_error": 0.021,
+    "full_scene_success_rate": 0.938,
+    "duplicate_predictions": 14,
+    "matched_query_usage": [
+      2,
+      1,
+      2,
+      0,
+      342,
+      18,
+      3,
+      0,
+      599,
+      33,
+      0,
+      4,
+      0,
+      4,
+      4,
+      2
+    ],
+    "by_plate_count": {
+      "1": {
+        "recall": 0.9949238578680203,
+        "precision": 0.9829488465396189,
+        "gt_plates": 985
+      },
+      "2": {
+        "recall": 1.0,
+        "precision": 0.9166666666666666,
+        "gt_plates": 22
+      },
+      "3-4": {
+        "recall": 1.0,
+        "precision": 0.9230769230769231,
+        "gt_plates": 12
+      }
+    },
+    "ap50": 0.985393368923836,
+    "ap50_95": 0.9174305446141802,
+    "by_source": {
+      "ccpd_base": {
+        "images": 624,
+        "confidence_threshold": 0.8,
+        "gt_plates": 624,
+        "readable_gt_plates": 624,
+        "predicted_plates": 632,
+        "detection_precision": 0.9873417721518988,
+        "detection_recall": 1.0,
+        "detection_f1": 0.9936305732484078,
+        "e2e_precision": 0.9873417721518988,
+        "e2e_recall": 1.0,
+        "e2e_f1": 0.9936305732484078,
+        "localized_readable_plates": 624,
+        "localized_ocr_exact_accuracy": 1.0,
+        "localized_ocr_cer": 0.0,
+        "mean_count_error": 0.01282051282051282,
+        "full_scene_success_rate": 0.9871794871794872,
+        "duplicate_predictions": 8,
+        "matched_query_usage": [
+          0,
+          0,
+          0,
+          0,
+          229,
+          8,
+          0,
+          0,
+          369,
+          18,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_plate_count": {
+          "1": {
+            "recall": 1.0,
+            "precision": 0.9873417721518988,
+            "gt_plates": 624
+          }
+        },
+        "ap50": 0.9998577445736292,
+        "ap50_95": 0.9605492268510656
+      },
+      "ccpd_robustness": {
+        "images": 316,
+        "confidence_threshold": 0.8,
+        "gt_plates": 316,
+        "readable_gt_plates": 316,
+        "predicted_plates": 319,
+        "detection_precision": 0.9749216300940439,
+        "detection_recall": 0.9841772151898734,
+        "detection_f1": 0.9795275590551181,
+        "e2e_precision": 0.8589341692789969,
+        "e2e_recall": 0.8670886075949367,
+        "e2e_f1": 0.8629921259842519,
+        "localized_readable_plates": 311,
+        "localized_ocr_exact_accuracy": 0.8810289389067524,
+        "localized_ocr_cer": 0.021129995406522738,
+        "mean_count_error": 0.028481012658227847,
+        "full_scene_success_rate": 0.8544303797468354,
+        "duplicate_predictions": 5,
+        "matched_query_usage": [
+          1,
+          0,
+          0,
+          0,
+          93,
+          5,
+          0,
+          0,
+          201,
+          11,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_plate_count": {
+          "1": {
+            "recall": 0.9841772151898734,
+            "precision": 0.9749216300940439,
+            "gt_plates": 316
+          }
+        },
+        "ap50": 0.9782686576143461,
+        "ap50_95": 0.858839052217873
+      },
+      "ccpd_green": {
+        "images": 45,
+        "confidence_threshold": 0.8,
+        "gt_plates": 45,
+        "readable_gt_plates": 45,
+        "predicted_plates": 46,
+        "detection_precision": 0.9782608695652174,
+        "detection_recall": 1.0,
+        "detection_f1": 0.989010989010989,
+        "e2e_precision": 0.9565217391304348,
+        "e2e_recall": 0.9777777777777777,
+        "e2e_f1": 0.967032967032967,
+        "localized_readable_plates": 45,
+        "localized_ocr_exact_accuracy": 0.9777777777777777,
+        "localized_ocr_cer": 0.002777777777777778,
+        "mean_count_error": 0.022222222222222223,
+        "full_scene_success_rate": 0.9555555555555556,
+        "duplicate_predictions": 1,
+        "matched_query_usage": [
+          0,
+          0,
+          0,
+          0,
+          19,
+          0,
+          0,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "by_plate_count": {
+          "1": {
+            "recall": 1.0,
+            "precision": 0.9782608695652174,
+            "gt_plates": 45
+          }
+        },
+        "ap50": 1.0,
+        "ap50_95": 0.9016121449235307
+      },
+      "crpd_double": {
+        "images": 11,
+        "confidence_threshold": 0.8,
+        "gt_plates": 22,
+        "readable_gt_plates": 22,
+        "predicted_plates": 24,
+        "detection_precision": 0.9166666666666666,
+        "detection_recall": 1.0,
+        "detection_f1": 0.9565217391304348,
+        "e2e_precision": 0.8333333333333334,
+        "e2e_recall": 0.9090909090909091,
+        "e2e_f1": 0.8695652173913043,
+        "localized_readable_plates": 22,
+        "localized_ocr_exact_accuracy": 0.9090909090909091,
+        "localized_ocr_cer": 0.012987012987012988,
+        "mean_count_error": 0.18181818181818182,
+        "full_scene_success_rate": 0.6363636363636364,
+        "duplicate_predictions": 0,
+        "matched_query_usage": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          4,
+          2,
+          0,
+          1,
+          4,
+          0,
+          2,
+          0,
+          3,
+          3,
+          1
+        ],
+        "by_plate_count": {
+          "2": {
+            "recall": 1.0,
+            "precision": 0.9166666666666666,
+            "gt_plates": 22
+          }
+        },
+        "ap50": 0.9453795379537954,
+        "ap50_95": 0.7634670045951963
+      },
+      "crpd_multi": {
+        "images": 4,
+        "confidence_threshold": 0.8,
+        "gt_plates": 12,
+        "readable_gt_plates": 12,
+        "predicted_plates": 13,
+        "detection_precision": 0.9230769230769231,
+        "detection_recall": 1.0,
+        "detection_f1": 0.9600000000000001,
+        "e2e_precision": 0.8461538461538461,
+        "e2e_recall": 0.9166666666666666,
+        "e2e_f1": 0.8799999999999999,
+        "localized_readable_plates": 12,
+        "localized_ocr_exact_accuracy": 0.9166666666666666,
+        "localized_ocr_cer": 0.011904761904761904,
+        "mean_count_error": 0.25,
+        "full_scene_success_rate": 0.5,
+        "duplicate_predictions": 0,
+        "matched_query_usage": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          2,
+          0,
+          0,
+          2,
+          0,
+          1,
+          1,
+          1
+        ],
+        "by_plate_count": {
+          "3-4": {
+            "recall": 1.0,
+            "precision": 0.9230769230769231,
+            "gt_plates": 12
+          }
+        },
+        "ap50": 0.9809596344249808,
+        "ap50_95": 0.7674675159823673
+      }
+    },
+    "checkpoint_step": 33000,
+    "evaluation_domain": "ID",
+    "elapsed_seconds_shared_with_training": 206.81135869165882,
+    "tensorboard_written": false
+  }
+}
