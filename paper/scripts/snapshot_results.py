@@ -19,10 +19,46 @@ PAPER = ROOT/'paper'
 configure()
 
 
+def render_training_figure(snapshot):
+    foundation=snapshot['training_trace']['foundation']
+    continuation=snapshot['training_trace']['continuation']
+    historical=snapshot['historical_phase']
+    native=snapshot['native_phase']
+    train=snapshot['latest_training']
+    fig,axes=plt.subplots(1,2,figsize=(WIDTH,2.45))
+    fig.subplots_adjust(left=.085,right=.97,bottom=.23,top=.88,wspace=.38)
+    ax=axes[0]
+    all_rows=sorted(historical+native,key=lambda r:r['step'])
+    for metric,label,color in [('e2e_f1','E2E F1','#00796b'),('full_scene_success_rate','Scene success','#d55e00')]:
+        ax.plot([(r['step']+20000)/1000 for r in all_rows],[r[metric]*100 for r in all_rows],'-o',markersize=2,lw=1,color=color,label=label)
+    ax.axvline(24,color='#777777',ls='--',lw=.8)
+    ax.set(xlabel='Cumulative updates (k)',ylabel='Reviewed-core score (%)',title='(a) Observed validation',ylim=(50,100))
+    ax.legend(frameon=False,loc='lower right',handlelength=1.1,labelspacing=.2)
+    ax=axes[1]
+    for rows,offset,color,label in [(foundation,0,'#0072b2','Foundation'),(continuation,20000,'#00796b','Continuation')]:
+        x=np.array([r['step']+offset for r in rows])/1000;y=np.array([r['loss'] for r in rows])
+        ax.plot(x,y,color=color,alpha=.15,lw=.4)
+        median=[np.median(y[max(0,i-10):i+1]) for i in range(len(y))]
+        ax.plot(x,median,color=color,lw=1,label=label)
+    last=(20000+train['step'])/1000
+    ax.axvspan(last,100,color='#eeeeee',zorder=0)
+    ax.text((last+100)/2,.25,'Unobserved',transform=ax.get_xaxis_transform(),ha='center')
+    ax.set(xlabel='Cumulative updates (k)',ylabel='Training objective (log)',title='(b) Staged 100k schedule',xlim=(0,100),yscale='log')
+    ax.set_yticks([.3,1,3,10]);ax.set_yticklabels(['0.3','1','3','10'])
+    ax.legend(frameon=False,loc='upper right',handlelength=1.1,labelspacing=.2)
+    for ax in axes:
+        ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.2)
+    fig.savefig(PAPER/'figures/trajectory.pdf');plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--render-frozen',action='store_true',help='Render only the committed training evidence.')
     parser.add_argument('--ablation-dir', type=Path)
     args = parser.parse_args()
+    if args.render_frozen:
+        render_training_figure(json.loads((PAPER/'evidence/snapshot.json').read_text()))
+        return
     sources = {}
     log_prefixes = {}
     def read(relative):
@@ -97,30 +133,7 @@ def main():
     values=ablations['results']
     delta={key:(values['full']['e2e_f1']-values[key]['e2e_f1'])*100 for key in names if key!='full'}
     (out/'ablation_numbers.tex').write_text(''.join('\\newcommand{\\'+name+'}{'+f'{delta[key]:.2f}'+'}\n' for name,key in [('ScaleDelta','single_scale_512'),('GreedyDelta','greedy'),('ProvinceDelta','no_province_bias'),('NativeDelta','no_native_fusion')]))
-    fig,axes=plt.subplots(1,2,figsize=(WIDTH,2.45))
-    fig.subplots_adjust(left=.085,right=.97,bottom=.23,top=.88,wspace=.38)
-    ax=axes[0]
-    all_rows=sorted(historical+native,key=lambda r:r['step'])
-    for metric,label,color in [('e2e_f1','E2E F1','#00796b'),('full_scene_success_rate','Scene success','#d55e00')]:
-        ax.plot([(r['step']+20000)/1000 for r in all_rows],[r[metric]*100 for r in all_rows],'-o',markersize=2,lw=1,color=color,label=label)
-    ax.axvline(24,color='#777777',ls='--',lw=.8)
-    ax.set(xlabel='Cumulative updates (k)',ylabel='Reviewed-core score (%)',title='(a) Observed validation',ylim=(50,100))
-    ax.legend(frameon=False,loc='lower right',handlelength=1.1,labelspacing=.2)
-    ax=axes[1]
-    for rows,offset,color,label in [(foundation,0,'#0072b2','Foundation'),(continuation,20000,'#00796b','Continuation')]:
-        x=np.array([r['step']+offset for r in rows])/1000;y=np.array([r['loss'] for r in rows])
-        ax.plot(x,y,color=color,alpha=.15,lw=.4)
-        median=[np.median(y[max(0,i-10):i+1]) for i in range(len(y))]
-        ax.plot(x,median,color=color,lw=1,label=label)
-    last=(20000+train['step'])/1000
-    ax.axvspan(last,100,color='#eeeeee',zorder=0)
-    ax.text((last+100)/2,.25,'Unobserved',transform=ax.get_xaxis_transform(),ha='center')
-    ax.set(xlabel='Cumulative updates (k)',ylabel='Training objective (log)',title='(b) Staged 100k schedule',xlim=(0,100),yscale='log')
-    ax.set_yticks([.3,1,3,10]);ax.set_yticklabels(['0.3','1','3','10'])
-    ax.legend(frameon=False,loc='upper right',handlelength=1.1,labelspacing=.2)
-    for ax in axes:
-        ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.2)
-    fig.savefig(PAPER/'figures/trajectory.pdf');plt.close(fig)
+    render_training_figure(snapshot)
     print('Observed cumulative training:',20000+train['step'],'latest core evaluation:',20000+latest['step'])
 
 

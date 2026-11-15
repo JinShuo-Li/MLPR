@@ -186,6 +186,57 @@ def teaser():
         'province_display':'Latin province abbreviations replace only the first glyph for Times New Roman labels; scoring uses original strings.'},indent=2)+'\n')
 
 
+def export_architecture_assets(row, predictions, image, native_quads, model_crops):
+    """Export only the authorized illustration, preserving native source pixels."""
+    import hashlib
+    import shutil
+    from PIL import ImageDraw
+    directory=PAPER/'assets/architecture'
+    directory.mkdir(parents=True,exist_ok=True)
+    source=directory/'source_scene.jpg'
+    shutil.copyfile(row['image_path'],source)
+    if Image.open(source).format!='JPEG':
+        raise ValueError('Use the actual source encoding for the scene copy.')
+    overlay=Image.fromarray(image.copy())
+    pen=ImageDraw.Draw(overlay)
+    manifest={'source_sha256':row['image_sha256'],'source_resolution_wh':[image.shape[1],image.shape[0]],
+              'source_copy_byte_identical':True,'plate_order':'Prediction order; top-to-bottom in the architecture figure.',
+              'source_crop_policy':'Exact RGB pixel slices from the original scene. No resize, warp, or interpolation.',
+              'model_crop_policy':'The exact 256 x 64 predicted-quadrilateral projective inputs used in the figure.',
+              'plates':[],'files':{}}
+    for i,(pred,quad,crop) in enumerate(zip(predictions,native_quads,model_crops),1):
+        lower=np.maximum(np.floor(quad.min(0)).astype(int),[0,0])
+        upper=np.minimum(np.ceil(quad.max(0)).astype(int)+1,[image.shape[1],image.shape[0]])
+        x0,y0=lower.tolist();x1,y1=upper.tolist()
+        if x1<=x0 or y1<=y0:
+            raise ValueError('An architecture crop lies outside the source.')
+        raw=image[y0:y1,x0:x1]
+        raw_name=f'plate_{i:02d}_source.png'
+        model_name=f'plate_{i:02d}_model.png'
+        Image.fromarray(raw).save(directory/raw_name)
+        Image.fromarray(crop).save(directory/model_name)
+        box=pixel_box(pred,row)
+        pen.rectangle(tuple(box),outline=(214,84,97),width=3)
+        manifest['plates'].append({'index':i,'display_text':_latin_plate(pred['text']),
+            'source_bbox_xyxy':[x0,y0,x1,y1],'source_crop':raw_name,'model_crop':model_name,
+            'source_resolution_wh':[raw.shape[1],raw.shape[0]],'model_resolution_wh':[crop.shape[1],crop.shape[0]]})
+        assert np.array_equal(np.asarray(Image.open(directory/raw_name).convert('RGB')),raw)
+    overlay.save(directory/'predicted_scene.png')
+    stack=Image.new('RGB',(model_crops[0].shape[1],sum(c.shape[0] for c in model_crops)))
+    offset=0
+    for crop in model_crops:
+        stack.paste(Image.fromarray(crop),(0,offset));offset+=crop.shape[0]
+    stack.save(directory/'plate_stack.png')
+    for path in sorted(directory.iterdir()):
+        if path.suffix.lower() not in ['.jpg','.png']:
+            continue
+        manifest['files'][path.name]={'resolution_wh':list(Image.open(path).size),
+                                    'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+    assert hashlib.sha256(source.read_bytes()).hexdigest()==row['image_sha256']
+    (directory/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    return manifest
+
+
 def architecture():
     from matplotlib.patches import Polygon,Circle
     import cv2
@@ -199,10 +250,13 @@ def architecture():
     h,w=image.shape[:2];scale=min(512/h,896/w)
     factors=np.array([896*w/round(w*scale),512*h/round(h*scale)])
     crops=[]
+    native_quads=[]
     for pred in predictions:
         native=np.float32(np.asarray(pred['quad'])*factors)
+        native_quads.append(native)
         destination=np.float32([[0,0],[255,0],[255,63],[0,63]])
         crops.append(cv2.warpPerspective(image,cv2.getPerspectiveTransform(native,destination),(256,64)))
+    assets=export_architecture_assets(row,predictions,image,native_quads,crops)
     height=3.35
     fig,ax=plt.subplots(figsize=(WIDTH,height));fig.subplots_adjust(0,0,1,1)
     ax.set(xlim=(0,WIDTH),ylim=(0,height));ax.axis('off')
@@ -294,7 +348,8 @@ def architecture():
     fig.savefig(FIG/'architecture.pdf');fig.savefig(FIG/'architecture.png',dpi=260);plt.close(fig)
     (PAPER/'evidence/architecture_example.json').write_text(json.dumps({'image_sha256':row['image_sha256'],
         'accepted_predictions':3,'native_crops':'Projective crops from recorded predicted quadrilaterals.',
-        'feature_volumes':'Schematic tensor illustrations, not measured activation maps.'},indent=2)+'\n')
+        'feature_volumes':'Schematic tensor illustrations, not measured activation maps.',
+        'source_resolution_wh':assets['source_resolution_wh'],'standalone_assets':'paper/assets/architecture/manifest.json'},indent=2)+'\n')
 
 
 def components():
