@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figure_style import configure, WIDTH
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 PAPER = ROOT / 'paper'
 FIG = PAPER / 'figures'
 configure()
@@ -121,6 +122,7 @@ def teaser():
         title_y=2.77-i*.91
         fig.text(left/WIDTH,title_y/height,conditions[i]+'   GT: '+display_truth,va='bottom')
         crop,origin=_comparison_crop(row)
+        row_exact={}
         for j,method in enumerate(models):
             x=left+j*(column_width+gap);bottom=title_y-.54
             ax=fig.add_axes([x/WIDTH,bottom/height,column_width/WIDTH,.50/height])
@@ -130,6 +132,7 @@ def teaser():
             if len(accepted)>1:
                 raise ValueError('Choose a single-output display example or show every output explicitly.')
             exact=bool(accepted and accepted[0]['text']==truth)
+            row_exact[method]=exact
             if method=='MLPR':
                 assert exact
             else:
@@ -146,7 +149,8 @@ def teaser():
             _colored_prediction(fig,(x+column_width/2)/WIDTH,(bottom-.045)/height,
                                 _latin_plate(accepted[0]['text']) if accepted else 'No output',display_truth,exact)
         evidence.append({'image_sha256':row['image_sha256'],'condition':conditions[i][4:],
-                         'mlpr_exact':True,'all_three_baselines_exact':False})
+                         'mlpr_exact':True,'all_three_baselines_exact':False,
+                         'per_model_exact':row_exact,'mlpr_iou_at_least_0_5':True})
     # An explicit, raw-percentage dot comparison highlights the recognition gap.
     ax=fig.add_axes([5.30/WIDTH,.65/height,1.51/WIDTH,2.03/height])
     keys=['e2e_f1','e2e_precision','e2e_recall','full_scene_success_rate','localized_ocr_exact_accuracy']

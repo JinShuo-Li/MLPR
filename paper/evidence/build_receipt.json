@@ -1,7 +1,7 @@
 {
   "main": {
     "pages": 8,
-    "sha256": "a32d1600f58706e39a11eb0fc97cf7fe8c521400a536b8ad94dd3396d480de7a",
+    "sha256": "31b7787efaa85cc9f9106f1e20837a24e32eff01c82286da06ad1c60d62f118e",
     "embedded_fonts": {
       "TimesNewRomanPS-BoldMT": 984,
       "TimesNewRomanPSMT": 28138,
@@ -18,7 +18,7 @@
   },
   "supplementary": {
     "pages": 3,
-    "sha256": "e51279bd0ae70e1bdd3ff0dacc03fce2f8ac62bf7b266d7a275f6f30fc277a00",
+    "sha256": "7dd489caf2fb2e8f0871ae9fe41c3a40150f1b9c8b9b442466895cce9484c9d9",
     "embedded_fonts": {
       "TimesNewRomanPS-BoldMT": 434,
       "TimesNewRomanPSMT": 13123,
@@ -34,7 +34,7 @@
   },
   "teaser": {
     "pages": 1,
-    "sha256": "67368bddfa528f6ff41d4840b7702bb456e2c43810c04a856d1fc602a671150e",
+    "sha256": "ccf2835645b8862074b6e1642d4316799fd8c9a3cb37877c0627141f930065fe",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 307,
       "TimesNewRomanPS-BoldMT": 36
@@ -47,7 +47,7 @@
   },
   "architecture": {
     "pages": 1,
-    "sha256": "da5113598e9a304161aa5c3ef46a8cbd3a95e457b1dcca9d3685cdf4d9be338c",
+    "sha256": "104b915bf1da984d203ca3d4e543bb5f72b42fab379602fc8398517bde0da221",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 256
     },
@@ -59,7 +59,7 @@
   },
   "components": {
     "pages": 1,
-    "sha256": "ee1700673ef97842394c3f43c4226f25d2064c50e83a566ad72c03144e224d87",
+    "sha256": "d7893b82ca56d65bc82d49e76f33948d4057b157877125c326979b4bbd42c819",
     "embedded_fonts": {
       "TimesNewRomanPSMT": 209
     },
@@ -81,7 +81,7 @@
     "out_of_page_text": [],
     "relative_math_script_text_count": 0
   },
-  "figure_generator_sha256": "950c1e9372d5a1f93fce070927153504c5716afbed9555e988aad3a244bf6e20",
+  "figure_generator_sha256": "91b19c220195b1fc1939b708461fd98d02fbf5d0830479cde55d3a1365edc458",
   "typography": {
     "text_family": "Times New Roman",
     "tex_point_size": 10,
