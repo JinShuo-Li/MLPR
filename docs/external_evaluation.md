@@ -1,116 +1,80 @@
-# External evaluation before fine-tuning
+# External crop evaluation
 
-Evaluate frozen step-15,000 weights before using any newly acquired data for
-fine-tuning. The original training run is independent of this evaluation.
+## Source and scope
 
-## Acquired inputs
+[Chinese license plate recognition upload](https://huggingface.co/datasets/richjjj/chinese_license_plate_rec)
+provides 10,701 upstream train crops and 1,889 upstream validation crops in its
+2025 root LMDB directories. All 12,590 images are retained; older and synthetic
+subdirectories are excluded. Neither upstream partition has trained the model.
+The project designates this collection **OOD-Crop**, as authorized by the user.
+This designation does not certify camera, vehicle, or pretraining independence.
 
-| Source | Evaluated input | Scope |
-| --- | --- | --- |
-| [Chinese license plate recognition upload](https://huggingface.co/datasets/richjjj/chinese_license_plate_rec) | 10,701 upstream train crops and 1,889 upstream validation crops | All 12,590 images from the upload's 2025 root `train` and `val` LMDBs; older and synthetic subdirectories are excluded |
-| [LSV-LP author repository](https://github.com/Forest-art/LSV-LP) | 900 frames, three sequences, 1,212 annotated plates | Entire downloaded author sample, **not** the complete LSV-LP release |
+The collection contains 3,531 distinct plate strings. Zhejiang accounts for
+11,861 images (94.21%). Upstream train and validation share 1,017 strings;
+those partitions must not be treated as identity-disjoint if later fine-tuning.
+Known baseline train, validation-pool, and test-pool comparisons found zero
+exact byte-hash or label-string overlap. These checks do not exclude visual
+near-duplicates or shared identities hidden by annotation errors.
 
-No confidence, blur, difficulty, or source-split subsampling selects evaluation
-images. The crop set has 3,531 distinct label strings; repeated labels and nearby
-video frames are not independent observations. Upstream crop train and validation
-partitions share 1,017 label strings. Neither partition has been used to update
-this model's weights.
+A fresh full-file audit decoded all images and found 12,590 distinct byte hashes
+and decoded RGB images, with no identical-pixel/conflicting-label groups.
+A fresh visual inspection covered 94 distinct crops, including random images,
+additional minority provinces, and model failures. No clear transcription error
+was found in this sample; this is not exhaustive annotation certification.
+See [quality audit](../reports/crop_quality/README.md).
 
-Exact label-string and image-byte-hash checks find zero overlap between either
-new collection and each of the existing train, validation-pool, and test-pool
-manifests. These checks do not establish vehicle, camera, near-duplicate, or
-visual independence; upstream label errors can hide real shared identities.
+## Metrics
 
-The crop source is concentrated in Zhejiang: 11,861 of 12,590 images. Report
-identity and province macro averages alongside image accuracy. A manual audit of
-107 stratified crop images, covering 90 label strings, found their labels visually
-consistent. This sample does not certify every annotation.
+Each image contains one supplied plate crop and a source transcription. The input
+extent is not annotated physical plate geometry. Report the top accepted full
+string, character error rate, missing outputs, extra outputs, and identity/province
+macro averages. Missing predictions count as failures. Ground truth scores the
+result and never selects among candidate predictions. These numbers do not
+measure full-scene detection or multi-plate E2E accuracy.
 
-LSV-LP annotations include 25 unreadable plates, which remain detection targets.
-Another 198 readable annotations contain `I`, absent from the model vocabulary.
-Keep them in the primary OCR denominator. Visual inspection found at least one
-such label represents a printed numeral `1`; a separately labeled `I` to `1`
-sensitivity analysis must not replace the original-label result. Some visible
-partial plates are omitted by the source. Exhaustive scene annotation is not
-certified.
+[The frozen phase-step-33,000 subset](../reports/external_stage_sample_step33000/README.md)
+contains 934 images and scores 759/934 = 81.26% top-1 exact accuracy using
+predicted native-pixel regions, two scales (512 x 896 and 768 x 1344), beam 3,
+and threshold 0.8. Its original membership remains frozen. Replay the saved
+crop selection rather than assuming a fresh seed-only sample reproduces it.
 
-The community `treeandgrass/License-plate-data-set` archive was also inspected but
-is excluded: it lacks localization annotations and sampled images include
-incorrect filename transcriptions, novelty plates, and multiple visible plates.
-It is not an additional clean evaluation set.
-
-## Frozen inference
-
-- Checkpoint: `checkpoints/base_step_015000.pt`, preserved independently of the
-  mutable training checkpoints.
-- Inference: `configs/inference_reviewed.json`, scales 512 x 896 and 768 x 1344,
-  beam width 3, zero crop margin, joint-score threshold 0.5.
-- Predicted regions only; ground truth is used for scoring, never candidate choice.
-- No threshold calibration on external data, no weight updates, and no NMS.
-- Image and regional batches bound memory while the original training continues.
-  These resource settings are recorded with the run.
-
-Provided plate crops have no annotated detection geometry. Score top-ranked
-accepted text, character error rate, missing outputs, and extra outputs. A correct
-string among lower-ranked candidates is only a secondary diagnostic. Do not call
-these numbers full-scene E2E results or report AP against the input crop extent.
-
-For LSV-LP frames, report detection and E2E metrics against the supplied boxes and
-strings, with per-sequence results. E2E requires IoU at least 0.5 and exact text.
-Unreadable plates contribute to detection and scene completeness, but not exact
-text scoring. Scores reflect source annotation errors and omissions as well as
-model errors. Empty frames remain in the evaluation.
+The historical baseline-step-15,000 evaluation used threshold 0.5 on all 12,590
+images. Its unchanged scene pipeline failed on crop inputs. A separately labeled
+post-hoc provided-region diagnostic changed scale/context and instance conditioning;
+it is not E2E and does not replace that pipeline result.
 
 ## Reproduction
 
-Install `requirements-training.txt` in the `lpr` environment. Put the two LMDB
-directories under `data/raw/finetune_sources/chinese_rec_2025/{train,val}` and
-extract the author archive under `data/raw/finetune_sources/LSV-LP-samples`.
+Install `requirements-training.txt` in the `lpr` environment and put LMDBs under
+`data/raw/finetune_sources/chinese_rec_2025/{train,val}`.
 
 ```bash
-python tools/prepare_external_evaluation.py
-python tools/evaluate_external.py --batch-size 4 --region-batch-size 32
+python -m tools.prepare_external_evaluation
+python -m tools.evaluate_external --batch-size 4 --region-batch-size 32
+python -m tools.summarize_external_evaluation
 ```
 
-Preparation decodes every image, preserves its source bytes, validates source
-quadrilaterals, and writes local manifests. Do not rerun preparation while an
-evaluator is reading the extracted files. Evaluation caches complete scales and
-writes `COMPLETE.json` only after both input collections finish. Raw images,
-identifying predictions, manifests, and weights stay outside Git. Published
-reports contain aggregate metrics and dataset limitations.
+Preparation preserves source image bytes and includes every crop without blur,
+confidence, or difficulty filtering. Do not rewrite extracted inputs during an
+active evaluation. Cached predictions require matching checkpoint, manifest,
+and semantic-protocol fingerprints. Resource batch sizes do not alter that key.
+Raw images, manifests, identifying predictions, and weights remain outside Git.
+The publisher writes aggregate reports without TensorBoard events.
+
+For a new seeded crop-only sample with current native-ROI weights:
 
 ```bash
-python tools/summarize_external_evaluation.py
+python -m tools.evaluate_external_sample --count 1000 --seed 20261115
 ```
 
-Cached scales are accepted only when checkpoint, manifest, and semantic-protocol
-fingerprints match. Batch-size changes are resource settings and do not invalidate
-the cache. Output-directory reuse with different weights or labels fails explicitly.
+To replay the exact historical crop subset, pass `--sample-manifest` using the
+private crop selection in the stage report receipt, plus its frozen checkpoint.
+The evaluator checks selected records against the canonical manifest, verifies
+image hashes and dimensions, snapshots weights, and writes no TensorBoard events.
 
-## Exploratory crop-scale diagnostic
+## Validation distinction
 
-The unchanged full-scene pipeline failed on tightly cropped plate inputs, with
-multiple accepted regions inside individual plates. A separate provided-region
-diagnostic fits each crop within 192 x 96 pixels, centers it on a mean-color
-512 x 896 canvas, and decodes the known input extent with zero instance condition,
-beam width 3, and no confidence rejection. All acquired crops are included.
-
-```bash
-python -m tools.evaluate_crop_regions
-python tools/summarize_external_evaluation.py
-```
-
-This protocol was chosen after the original failure and an eight-image smoke
-test. It changes scale/context, supplies a region, and removes instance
-conditioning, so it is exploratory and cannot establish a single causal factor.
-It does not update weights and is not full-scene E2E performance. The original
-pipeline results remain published separately.
-
-The earlier reviewed 105-image pool is a monitoring/protocol-selection pool,
-not a clean independent benchmark: subsequent inspection found source
-transcription errors and a real plate identity shared with training under
-different source labels. External results should not be conflated with its
-historical curves.
-# Project OOD designation
-
-Both acquired external datasets are designated **OOD** in project reporting: **OOD-Crop** (12,590 provided plate crops) and **OOD-Scene** (900 frames from the LSV author sample). This user-approved grouping applies to subsequent evaluations and the [step-33,000 random-1,000 stage report](../reports/external_stage_sample_step33000/README.md). Input formats and metric scopes remain separate, and existing overlap audits and provenance remain unchanged.
+The earlier reviewed 105-image monitoring pool was reused for protocol selection
+and later found to contain transcription errors and training identity overlap.
+It is not an independent benchmark. The separately frozen reviewed validation
+set and the external crop collection have different annotation and input scopes.

@@ -86,9 +86,11 @@ Subsequent inspection also found transcription errors and a real plate identity 
 
 ### External evaluation before fine-tuning
 
-Frozen **step-15,000** weights were evaluated on every acquired image without threshold calibration or weight updates. On all **900 frames of the LSV-LP author sample**, detection recall is **93.32%**, detection precision **45.29%**, E2E F1 **19.09%**, and full-scene success **17.00%**. Nonempty-scene success is **6.33%**. This is the downloaded sample, not the complete LSV-LP release; source label errors and partial-plate omissions remain.
+Frozen **step-15,000** weights were evaluated without threshold calibration or weight updates.
 
 All **12,590 newly acquired plate crops** were also evaluated. The unchanged full-scene pipeline has **0% exact text accuracy** on these tightly cropped inputs, with frequent multiple detections inside a single plate. A separately labeled exploratory diagnostic resizes the crops to training-like scale and supplies their region to OCR, obtaining **33.65% exact text accuracy** over all 12,590 images. It changes scale/context and bypasses predicted localization and instance conditioning, so it is **not E2E** and does not replace the original pipeline result. [Complete aggregate results and limitations](reports/external_evaluation_step15000/README.md), [dataset scope and reproduction](docs/external_evaluation.md).
+
+The newer native-ROI model reaches **759/934 = 81.26%** top-1 exact accuracy on the frozen **OOD-Crop** subset at phase step 33,000. This is crop recognition, with 94.65% Zhejiang images, rather than full-scene E2E accuracy. [Stage results](reports/external_stage_sample_step33000/README.md), [data quality](reports/crop_quality/README.md).
 
 ### Single-image latency
 

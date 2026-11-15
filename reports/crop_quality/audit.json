@@ -1,0 +1,77 @@
+{
+  "images": 12590,
+  "unique_image_byte_hashes": 12590,
+  "unique_decoded_rgb_images": 12590,
+  "decoded_pixel_label_conflict_groups": 0,
+  "decode_failures": 0,
+  "unique_label_strings": 3531,
+  "upstream_split_identity_overlap": 1017,
+  "province_counts": {
+    "\u6caa": 49,
+    "\u6d59": 11861,
+    "\u664b": 17,
+    "\u8d63": 67,
+    "\u82cf": 171,
+    "\u8fbd": 38,
+    "\u5409": 9,
+    "\u8c6b": 50,
+    "\u7696": 128,
+    "\u9ed1": 3,
+    "\u9655": 13,
+    "\u6e58": 20,
+    "\u8d35": 30,
+    "\u9c81": 20,
+    "\u9102": 19,
+    "\u6842": 4,
+    "\u4eac": 12,
+    "\u95fd": 15,
+    "\u5180": 14,
+    "\u6e1d": 9,
+    "\u7ca4": 15,
+    "\u5ddd": 14,
+    "\u743c": 3,
+    "\u6d25": 6,
+    "\u7518": 1,
+    "\u4e91": 2
+  },
+  "label_length_counts": {
+    "8": 4083,
+    "7": 8507
+  },
+  "heights_quantiles": [
+    47.0,
+    61.0,
+    70.0,
+    87.0,
+    183.0
+  ],
+  "widths_quantiles": [
+    54.0,
+    127.0,
+    164.0,
+    198.0,
+    319.0
+  ],
+  "unsupported_or_invalid_transcripts": 0,
+  "sample_zhejiang_images": 884,
+  "visual_selection": {
+    "seed": 20261115,
+    "uniform_images": 48,
+    "additional_non_zhejiang_images": 24,
+    "additional_incorrect_prediction_images": 24,
+    "unique_selected_images": 94
+  },
+  "visual_review": {
+    "reviewed_unique_images": 94,
+    "selection_slots": 96,
+    "observed_clear_transcription_errors": 0,
+    "reviewer": "Single assistant visual inspection of each selected crop and its source transcription",
+    "scope": "48 uniformly sampled images, 24 additional non-Zhejiang images, 24 sampled top-1 failures; two repeated selections across strata. Not exhaustive certification.",
+    "observations": [
+      "Blue and green plates, perspective, blur, reflection, shadows, variable crop margins, and some tightly cut edges are present.",
+      "Many images contain small red corner markers, indicating upstream processing artifacts.",
+      "Repeated identities visibly occur across different views.",
+      "No evaluation labels, predictions, or membership were changed."
+    ]
+  }
+}
