@@ -92,6 +92,19 @@ All **12,590 newly acquired plate crops** were also evaluated. The unchanged ful
 
 The newer native-ROI model reaches **759/934 = 81.26%** top-1 exact accuracy on the frozen **OOD-Crop** subset at phase step 33,000. This is crop recognition, with 94.65% Zhejiang images, rather than full-scene E2E accuracy. [Stage results](reports/external_stage_sample_step33000/README.md), [data quality](reports/crop_quality/README.md).
 
+### Fixed ID-1000 baseline comparison
+
+The exact 1,000-image same-source test selection is frozen as `id_test_1000_v1`; future comparisons reuse its membership, ordering, and labels. It contains 1,019 annotated readable plates. All systems use one-to-one IoU >= 0.5 and exact transcription scoring.
+
+| System | E2E F1 | Complete-scene success | Localized OCR exact |
+| --- | ---: | ---: | ---: |
+| MLPR, phase step 33,000 | **94.79%** | **93.80%** | **95.96%** |
+| HyperLPR3 high | 86.35% | 85.00% | 87.78% |
+| YOLOv5 + plate OCR | 80.66% | 79.80% | 81.81% |
+| YOLOv8 + plate OCR | 74.03% | 73.30% | 74.58% |
+
+These are public pretrained systems at declared native operating points, with different inference budgets and unknown baseline pretraining overlap. The two YOLO systems share OCR weights. Original scene annotations are partial or target-only. [Protocols, per-source scores, integrity checks, and reproduction](reports/id_baselines_v1/README.md).
+
 ### Single-image latency
 
 Measured with the model loaded and warmed up, including image decoding, preprocessing, both scales, beam-3 OCR, fusion, and filtering.

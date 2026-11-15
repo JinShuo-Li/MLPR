@@ -1,0 +1,214 @@
+{
+  "configuration": {
+    "baseline": "yolov5_plate",
+    "benchmark_id": "id_test_1000_v1",
+    "manifest_sha256": "d09441253d3e3ccf8d7b2f337bbe07d62cd33c3de904d3b655012a6e499bb02c",
+    "images": 1000,
+    "model": {
+      "upstream": "https://github.com/we0091234/Chinese_license_plate_detection_recognition",
+      "upstream_commit": "670b765c09fff11850a7b1c542787ad66c24ae50",
+      "device": "cuda:0",
+      "precision": "FP32",
+      "detector_input": "Official single-scale img_size=640",
+      "detector_parameters": 445791,
+      "recognizer_parameters": 179589,
+      "weights": {
+        "plate_detect.pt": {
+          "path": "data/baselines/yolov5_plate/weights/plate_detect.pt",
+          "sha256": "585d1c6067d0fbe6a7116f39c53b3b338faf50129c58016aa531e925d25f4ec0"
+        },
+        "plate_rec_color.pth": {
+          "path": "data/baselines/yolov5_plate/weights/plate_rec_color.pth",
+          "sha256": "786833c12c05aaaabf62db4e1acc94a83f72891c79ad22c1809389b26d802187"
+        }
+      },
+      "settings": "Official detection confidence 0.3, NMS IoU 0.5, native OCR decoder and crop handling; no added text threshold.",
+      "compatibility": [
+        "Legacy full-model checkpoint loader in this worker only.",
+        "No inference changes."
+      ]
+    },
+    "threshold_policy": "Use every output accepted by the official inference pipeline; no benchmark calibration.",
+    "coordinate_policy": "Original-pixel predictions projected to the same rounded 512x896 canvas as the MLPR reference.",
+    "shared_scorer_threshold": 0.0,
+    "tensorboard_written": false,
+    "weights_updated": false,
+    "exception_policy": "Failed images remain in the denominator as no-output cases, with an explicit exception count.",
+    "pretraining_overlap": "Unknown for public baseline weights; comparisons are off-the-shelf, not controlled training experiments.",
+    "runtime": {
+      "torch": "2.8.0+cu128",
+      "numpy": "2.3.2",
+      "opencv-python-headless": "5.0.0.93"
+    }
+  },
+  "metrics": {
+    "images": 1000,
+    "confidence_threshold": 0.0,
+    "gt_plates": 1019,
+    "readable_gt_plates": 1019,
+    "predicted_plates": 1044,
+    "detection_precision": 0.9741379310344828,
+    "detection_recall": 0.9980372914622179,
+    "detection_f1": 0.9859428017450316,
+    "e2e_precision": 0.7969348659003831,
+    "e2e_recall": 0.81648675171737,
+    "e2e_f1": 0.8065923412506057,
+    "localized_readable_plates": 1017,
+    "localized_ocr_exact_accuracy": 0.8180924287118977,
+    "localized_ocr_cer": 0.039782244556113906,
+    "mean_count_error": 0.025,
+    "full_scene_success_rate": 0.798,
+    "duplicate_predictions": 0,
+    "by_plate_count": {
+      "1": {
+        "recall": 0.9979695431472081,
+        "precision": 0.9820179820179821,
+        "gt_plates": 985
+      },
+      "2": {
+        "recall": 1.0,
+        "precision": 0.8148148148148148,
+        "gt_plates": 22
+      },
+      "3-4": {
+        "recall": 1.0,
+        "precision": 0.75,
+        "gt_plates": 12
+      }
+    },
+    "by_source": {
+      "ccpd_base": {
+        "images": 624,
+        "confidence_threshold": 0.0,
+        "gt_plates": 624,
+        "readable_gt_plates": 624,
+        "predicted_plates": 631,
+        "detection_precision": 0.9889064976228209,
+        "detection_recall": 1.0,
+        "detection_f1": 0.9944223107569722,
+        "e2e_precision": 0.9429477020602218,
+        "e2e_recall": 0.9535256410256411,
+        "e2e_f1": 0.948207171314741,
+        "localized_readable_plates": 624,
+        "localized_ocr_exact_accuracy": 0.9535256410256411,
+        "localized_ocr_cer": 0.006868131868131868,
+        "mean_count_error": 0.011217948717948718,
+        "full_scene_success_rate": 0.9423076923076923,
+        "duplicate_predictions": 0,
+        "by_plate_count": {
+          "1": {
+            "recall": 1.0,
+            "precision": 0.9889064976228209,
+            "gt_plates": 624
+          }
+        }
+      },
+      "ccpd_green": {
+        "images": 45,
+        "confidence_threshold": 0.0,
+        "gt_plates": 45,
+        "readable_gt_plates": 45,
+        "predicted_plates": 46,
+        "detection_precision": 0.9782608695652174,
+        "detection_recall": 1.0,
+        "detection_f1": 0.989010989010989,
+        "e2e_precision": 0.9130434782608695,
+        "e2e_recall": 0.9333333333333333,
+        "e2e_f1": 0.9230769230769231,
+        "localized_readable_plates": 45,
+        "localized_ocr_exact_accuracy": 0.9333333333333333,
+        "localized_ocr_cer": 0.008333333333333333,
+        "mean_count_error": 0.022222222222222223,
+        "full_scene_success_rate": 0.9111111111111111,
+        "duplicate_predictions": 0,
+        "by_plate_count": {
+          "1": {
+            "recall": 1.0,
+            "precision": 0.9782608695652174,
+            "gt_plates": 45
+          }
+        }
+      },
+      "ccpd_robustness": {
+        "images": 316,
+        "confidence_threshold": 0.0,
+        "gt_plates": 316,
+        "readable_gt_plates": 316,
+        "predicted_plates": 324,
+        "detection_precision": 0.9691358024691358,
+        "detection_recall": 0.9936708860759493,
+        "detection_f1": 0.9812500000000001,
+        "e2e_precision": 0.5,
+        "e2e_recall": 0.5126582278481012,
+        "e2e_f1": 0.50625,
+        "localized_readable_plates": 314,
+        "localized_ocr_exact_accuracy": 0.5159235668789809,
+        "localized_ocr_cer": 0.11419472247497725,
+        "mean_count_error": 0.02531645569620253,
+        "full_scene_success_rate": 0.5031645569620253,
+        "duplicate_predictions": 0,
+        "by_plate_count": {
+          "1": {
+            "recall": 0.9936708860759493,
+            "precision": 0.9691358024691358,
+            "gt_plates": 316
+          }
+        }
+      },
+      "crpd_double": {
+        "images": 11,
+        "confidence_threshold": 0.0,
+        "gt_plates": 22,
+        "readable_gt_plates": 22,
+        "predicted_plates": 27,
+        "detection_precision": 0.8148148148148148,
+        "detection_recall": 1.0,
+        "detection_f1": 0.8979591836734693,
+        "e2e_precision": 0.8148148148148148,
+        "e2e_recall": 1.0,
+        "e2e_f1": 0.8979591836734693,
+        "localized_readable_plates": 22,
+        "localized_ocr_exact_accuracy": 1.0,
+        "localized_ocr_cer": 0.0,
+        "mean_count_error": 0.45454545454545453,
+        "full_scene_success_rate": 0.7272727272727273,
+        "duplicate_predictions": 0,
+        "by_plate_count": {
+          "2": {
+            "recall": 1.0,
+            "precision": 0.8148148148148148,
+            "gt_plates": 22
+          }
+        }
+      },
+      "crpd_multi": {
+        "images": 4,
+        "confidence_threshold": 0.0,
+        "gt_plates": 12,
+        "readable_gt_plates": 12,
+        "predicted_plates": 16,
+        "detection_precision": 0.75,
+        "detection_recall": 1.0,
+        "detection_f1": 0.8571428571428571,
+        "e2e_precision": 0.6875,
+        "e2e_recall": 0.9166666666666666,
+        "e2e_f1": 0.7857142857142857,
+        "localized_readable_plates": 12,
+        "localized_ocr_exact_accuracy": 0.9166666666666666,
+        "localized_ocr_cer": 0.011904761904761904,
+        "mean_count_error": 1.0,
+        "full_scene_success_rate": 0.5,
+        "duplicate_predictions": 0,
+        "by_plate_count": {
+          "3-4": {
+            "recall": 1.0,
+            "precision": 0.75,
+            "gt_plates": 12
+          }
+        }
+      }
+    },
+    "exception_images": 0,
+    "elapsed_seconds_shared_machine": 27.857827053871006
+  }
+}

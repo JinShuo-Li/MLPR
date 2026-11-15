@@ -1,0 +1,210 @@
+{
+  "benchmark": {
+    "benchmark_id": "id_test_1000_v1",
+    "evaluation_domain": "ID",
+    "images": 1000,
+    "seed": 20261115,
+    "local_manifest": "data/validation/id_test_1000_v1/manifest.jsonl",
+    "manifest_sha256": "d09441253d3e3ccf8d7b2f337bbe07d62cd33c3de904d3b655012a6e499bb02c",
+    "ordered_image_hashes": "configs/benchmarks/id_test_1000_v1.image_sha256.txt",
+    "ordered_image_hashes_sha256": "8717cfc6754701e051ca388d304951db873feb38d7fc469b295c5b8298724153",
+    "source_pool": "data/manifests/project80/test_pool.jsonl",
+    "source_pool_sha256": "55bca57ccb11f6f1c33d82a52222c732a7e47f49024f553f9df03dc7bb2756ce",
+    "membership_policy": "Exactly the previously evaluated 1000-image selection, including order. Do not resample or filter.",
+    "coverage_policy": "Source partial or target-only annotations; not manually certified exhaustive.",
+    "purpose": "Fixed same-source benchmark for stage and pretrained-baseline comparisons; do not use for training or threshold selection.",
+    "prior_model_results": "reports/id_sample_step33000/results.json",
+    "raw_data_and_labels_in_git": false
+  },
+  "comparison_type": "Off-the-shelf pretrained systems at declared native operating points; not a controlled same-training-data experiment.",
+  "results": {
+    "mlpr_step33000": {
+      "images": 1000,
+      "confidence_threshold": 0.8,
+      "gt_plates": 1019,
+      "readable_gt_plates": 1019,
+      "predicted_plates": 1034,
+      "detection_precision": 0.9806576402321083,
+      "detection_recall": 0.9950932286555446,
+      "detection_f1": 0.9878226984900146,
+      "e2e_precision": 0.9410058027079303,
+      "e2e_recall": 0.9548577036310107,
+      "e2e_f1": 0.9478811495372625,
+      "localized_readable_plates": 1014,
+      "localized_ocr_exact_accuracy": 0.9595660749506904,
+      "localized_ocr_cer": 0.006999860002799944,
+      "mean_count_error": 0.021,
+      "full_scene_success_rate": 0.938,
+      "duplicate_predictions": 14,
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9949238578680203,
+          "precision": 0.9829488465396189,
+          "gt_plates": 985
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.9166666666666666,
+          "gt_plates": 22
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 0.9230769230769231,
+          "gt_plates": 12
+        }
+      },
+      "ap50": 0.985393368923836,
+      "ap50_95": 0.9174305446141802,
+      "checkpoint_step": 33000,
+      "evaluation_domain": "ID",
+      "elapsed_seconds_shared_with_training": 206.81135869165882,
+      "tensorboard_written": false
+    },
+    "hyperlpr3_high": {
+      "images": 1000,
+      "confidence_threshold": 0.0,
+      "gt_plates": 1019,
+      "readable_gt_plates": 1019,
+      "predicted_plates": 1010,
+      "detection_precision": 0.9881188118811881,
+      "detection_recall": 0.9793915603532876,
+      "detection_f1": 0.983735830458354,
+      "e2e_precision": 0.8673267326732673,
+      "e2e_recall": 0.8596663395485771,
+      "e2e_f1": 0.8634795465746674,
+      "localized_readable_plates": 998,
+      "localized_ocr_exact_accuracy": 0.8777555110220441,
+      "localized_ocr_cer": 0.026454273929739723,
+      "mean_count_error": 0.029,
+      "full_scene_success_rate": 0.85,
+      "duplicate_predictions": 0,
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9786802030456853,
+          "precision": 0.9907502569373073,
+          "gt_plates": 985
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.9166666666666666,
+          "gt_plates": 22
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 0.9230769230769231,
+          "gt_plates": 12
+        }
+      },
+      "exception_images": 0,
+      "elapsed_seconds_shared_machine": 47.2311457102187
+    },
+    "yolov5_plate": {
+      "images": 1000,
+      "confidence_threshold": 0.0,
+      "gt_plates": 1019,
+      "readable_gt_plates": 1019,
+      "predicted_plates": 1044,
+      "detection_precision": 0.9741379310344828,
+      "detection_recall": 0.9980372914622179,
+      "detection_f1": 0.9859428017450316,
+      "e2e_precision": 0.7969348659003831,
+      "e2e_recall": 0.81648675171737,
+      "e2e_f1": 0.8065923412506057,
+      "localized_readable_plates": 1017,
+      "localized_ocr_exact_accuracy": 0.8180924287118977,
+      "localized_ocr_cer": 0.039782244556113906,
+      "mean_count_error": 0.025,
+      "full_scene_success_rate": 0.798,
+      "duplicate_predictions": 0,
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9979695431472081,
+          "precision": 0.9820179820179821,
+          "gt_plates": 985
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.8148148148148148,
+          "gt_plates": 22
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 0.75,
+          "gt_plates": 12
+        }
+      },
+      "exception_images": 0,
+      "elapsed_seconds_shared_machine": 27.857827053871006
+    },
+    "yolov8_plate": {
+      "images": 1000,
+      "confidence_threshold": 0.0,
+      "gt_plates": 1019,
+      "readable_gt_plates": 1019,
+      "predicted_plates": 1026,
+      "detection_precision": 0.9892787524366472,
+      "detection_recall": 0.9960745829244357,
+      "detection_f1": 0.9926650366748168,
+      "e2e_precision": 0.7378167641325536,
+      "e2e_recall": 0.7428851815505397,
+      "e2e_f1": 0.7403422982885085,
+      "localized_readable_plates": 1015,
+      "localized_ocr_exact_accuracy": 0.7458128078817734,
+      "localized_ocr_cer": 0.0890909090909091,
+      "mean_count_error": 0.011,
+      "full_scene_success_rate": 0.733,
+      "duplicate_predictions": 0,
+      "by_plate_count": {
+        "1": {
+          "recall": 0.9959390862944163,
+          "precision": 0.992914979757085,
+          "gt_plates": 985
+        },
+        "2": {
+          "recall": 1.0,
+          "precision": 0.9166666666666666,
+          "gt_plates": 22
+        },
+        "3-4": {
+          "recall": 1.0,
+          "precision": 0.8571428571428571,
+          "gt_plates": 12
+        }
+      },
+      "exception_images": 1,
+      "elapsed_seconds_shared_machine": 21.94137122295797
+    }
+  },
+  "private_receipts": {
+    "hyperlpr3_high": {
+      "private_artifact_directory": "data/audits/hyperlpr3_high_id_test_1000_v1_20261115_032823",
+      "configuration_sha256": "97ab757f4084940db3bbec830e51a3deec5aff34eeebe2679352491a8c677f1f",
+      "predictions_sha256": "99b9bb659cf76f474464e27096a684c4220c9283125b23945fe0c35db7b7d7e2",
+      "scored_images": 1000,
+      "exception_images": 0
+    },
+    "yolov5_plate": {
+      "private_artifact_directory": "data/audits/yolov5_plate_id_test_1000_v1_20261115_032956",
+      "configuration_sha256": "7ea7e7222f286f27dc644954e52c60a2485e2eff2e8bc963e798cd84a1541c79",
+      "predictions_sha256": "7f54280ac8756ffdc13ef61ccfb84bf9ff788fadb06c31f4ffa45c404877c347",
+      "scored_images": 1000,
+      "exception_images": 0
+    },
+    "yolov8_plate": {
+      "private_artifact_directory": "data/audits/yolov8_plate_id_test_1000_v1_20261115_032824",
+      "configuration_sha256": "379536fee4e40ccd5c184414d9f21fbd9ebbb29a3c2772aa468df83d645d4030",
+      "predictions_sha256": "b48eacafc5f26f6e9ecc4588865ced5d34f01fd938b56a324865a89e82e6aea7",
+      "scored_images": 1000,
+      "exception_images": 1
+    }
+  },
+  "adapter_sha256": "0ae27053208aba519f1202ffe2ecfa5c3a5420b1c23beb2139e837596fe371e2",
+  "visual_audit": {
+    "images": 8,
+    "selection": "Four seeded uniform images and two each from HyperLPR3 and YOLOv8 transcription-failure strata, inspected with all three baseline outputs.",
+    "private_artifacts": "data/audits/baseline_adapter_visual_audit_20261115",
+    "labels_or_settings_changed_after_review": false
+  },
+  "tensorboard_written": false,
+  "training_interrupted": false
+}
