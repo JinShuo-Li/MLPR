@@ -8,7 +8,7 @@ import numpy as np
 import torch
 
 from .geometry import cxcywh_to_xyxy
-from .inference import decode_regions, fuse_predictions
+from .inference import decode_regions, fuse_predictions, suppress_duplicate_boxes
 from .model import PlateModel
 from .tokenizer import Tokenizer
 
@@ -54,7 +54,7 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", 
     return results
 
 
-def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device='cuda'):
+def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device='cuda', dedup_iou=None):
     records = []
     for size in protocol.get('scales', [protocol['image_size']]):
         predictions = predict(model, tokenizer, image_path, size, .05, device, protocol=protocol)
@@ -68,6 +68,9 @@ def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device
     for record in records[1:]:
         fused = fuse_predictions(fused, record, protocol.get('text_score_weight', 0.))
     predictions = [p for p in fused[0]['pred'] if p['score'] >= threshold]
+    dedup_iou = protocol.get('dedup_iou', 0.) if dedup_iou is None else dedup_iou
+    if dedup_iou:
+        predictions = suppress_duplicate_boxes(predictions, dedup_iou)
     for pred in predictions:
         pred['presence_confidence'] = pred['detection_score']
         pred.pop('box')
@@ -83,6 +86,8 @@ def main():
     parser.add_argument('--protocol', type=Path, help='Explicit inference protocol JSON; exported protocols are used automatically')
     parser.add_argument('--device', choices=['cuda', 'cpu', 'xpu'], default='cuda')
     parser.add_argument('--threads', type=int, default=8, help='CPU thread count')
+    parser.add_argument('--dedup-iou', type=float, default=None,
+                        help='Optional post-fusion duplicate suppression IoU; 0 disables it')
     args=parser.parse_args()
     torch.set_num_threads(args.threads)
     checkpoint=torch.load(args.checkpoint,map_location="cpu",weights_only=False)
@@ -91,9 +96,14 @@ def main():
     model.load_state_dict(checkpoint["model"])
     protocol = json.loads(args.protocol.read_text()) if args.protocol else checkpoint.get('inference_protocol')
     threshold=args.threshold if args.threshold is not None else (protocol.get('threshold', .5) if protocol else checkpoint.get("threshold",.5))
+    dedup_iou=args.dedup_iou if args.dedup_iou is not None else (protocol.get('dedup_iou', 0.) if protocol else 0.)
+    def recognize(path):
+        if protocol:
+            return predict_multiscale(model,tokenizer,path,protocol,threshold,args.device,dedup_iou=dedup_iou)
+        predictions=predict(model,tokenizer,path,checkpoint["image_size"],threshold,args.device)
+        return suppress_duplicate_boxes(predictions,dedup_iou) if dedup_iou else predictions
     paths=sorted(p for p in args.input.iterdir() if p.suffix.lower() in {".jpg",".jpeg",".png"}) if args.input.is_dir() else [args.input]
-    records=[{"image":str(path),"predictions":predict_multiscale(model,tokenizer,path,protocol,threshold,args.device)
-              if protocol else predict(model,tokenizer,path,checkpoint["image_size"],threshold,args.device)} for path in paths]
+    records=[{"image":str(path),"predictions":recognize(path)} for path in paths]
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(records,ensure_ascii=True,indent=2)+"\n")
     print(f"Saved predictions for {len(paths)} images to {args.output}")

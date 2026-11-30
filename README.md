@@ -182,6 +182,8 @@ An exported checkpoint's embedded protocol is used automatically unless `--proto
 
 Unmatched scale candidates remain eligible until filtering. The protocol uses no GT crops, GT plate counts, or plate-string lexicon. OCR confidence is a length-normalized token score, not a calibrated whole-string correctness probability. [Full protocol](docs/inference_protocol.md).
 
+An optional `--dedup-iou` flag applies greedy post-fusion duplicate suppression to accepted predicted boxes and is disabled by default. On a 50-image convenience sample, IoU 0.5 removed two duplicate boxes and raised CRPD-multi full-scene success from 61.76% to 64.71%; that smoke test is not an independent effect estimate. See [optional duplicate suppression](docs/inference_protocol.md#optional-duplicate-suppression).
+
 ## Data
 
 The mixture includes CRPD-multi, CRPD-double, CCPD-base, CCPD-Green, and CCPD robustness subsets.

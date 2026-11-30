@@ -1,6 +1,6 @@
 import torch
 
-from lpr.inference import beam_decode, fuse_predictions
+from lpr.inference import beam_decode, fuse_predictions, suppress_duplicate_boxes
 from lpr.tokenizer import Tokenizer
 from lpr.evaluate import calibrate_threshold
 
@@ -54,6 +54,38 @@ def test_scale_fusion_matches_geometry_instead_of_query_order_and_ignores_gt_tex
     assert len(fused[0]['pred']) == 2
     assert first[0]['pred'][1]['text'] == 'wrong'
     assert fused[0]['gt'] == first[0]['gt']
+
+
+def test_duplicate_suppression_keeps_highest_score_and_distinct_plates():
+    def pred(box, text, score):
+        return {'bbox_xyxy': box, 'text': text, 'score': score}
+    predictions = [pred([0., 0., 10., 10.], 'A', .7),
+                   pred([1., 1., 11., 11.], 'A', .9),
+                   pred([100., 100., 110., 110.], 'B', .8)]
+    kept = suppress_duplicate_boxes(predictions, .5)
+    assert [p['text'] for p in kept] == ['A', 'B']
+    assert kept[0]['score'] == .9
+    assert len(suppress_duplicate_boxes(predictions, .9)) == 3
+    assert suppress_duplicate_boxes(predictions, 0) is predictions
+
+
+def test_duplicate_suppression_accepts_normalized_cxcywh_boxes():
+    predictions = [{'box': [.5, .5, .2, .1], 'text': 'A', 'score': .9},
+                   {'box': [.5, .5, .2, .1], 'text': 'A', 'score': .8}]
+    assert len(suppress_duplicate_boxes(predictions, .5)) == 1
+
+
+def test_image_inference_suppresses_post_fusion_duplicates(monkeypatch):
+    from lpr import infer
+    def fake_predict(model, tokenizer, path, size, threshold, device, protocol):
+        return [{'bbox_xyxy': [20., 40., 120., 80.], 'quad': [[20,40],[120,40],[120,80],[20,80]],
+                 'presence_confidence': .95, 'text_confidence': .9, 'text': 'AB12345', 'query': 0},
+                {'bbox_xyxy': [22., 41., 121., 81.], 'quad': [[22,41],[121,41],[121,81],[22,81]],
+                 'presence_confidence': .9, 'text_confidence': .85, 'text': 'AB12345', 'query': 1}]
+    monkeypatch.setattr(infer, 'predict', fake_predict)
+    protocol = dict(image_size=[512,896], scales=[[512,896],[768,1344]], text_score_weight=1.)
+    predictions = infer.predict_multiscale(None, None, 'unused.jpg', protocol, .5, 'cpu', dedup_iou=.5)
+    assert len(predictions) == 1 and predictions[0]['query'] == 0
 
 
 def test_image_inference_fuses_original_pixel_coordinates_without_gt(monkeypatch):

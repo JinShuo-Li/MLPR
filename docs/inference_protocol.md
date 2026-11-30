@@ -53,3 +53,11 @@ python -m lpr.evaluate --checkpoint runs/mixed_pilot/last.pt \
   --manifest data/manifests/project80/val_reviewed.jsonl \
   --protocol configs/inference_reviewed.json --output runs/manual_enhanced.json
 ```
+
+## Optional duplicate suppression
+
+`--dedup-iou` applies greedy post-fusion suppression to accepted predictions: among predicted boxes with IoU at or above the threshold, the highest combined score survives. Duplicates are associated by predicted boxes only. The option is disabled by default, so the frozen `configs/inference_reviewed.json` results are unchanged; a protocol JSON may also set `dedup_iou`.
+
+Measured on a 50-image convenience sample on 2026-11-30 (34 deterministically sampled CRPD-multi official-test images with readable 1-4-plate annotations, plus 16 in-repository assets), IoU 0.5 removed two duplicate boxes in two images. CRPD-multi E2E F1 changed from 88.52% to 89.26%, full-scene success from 61.76% to 64.71%, counted duplicates from 1 to 0, and detection recall stayed at 100%. Across all 50 images, text-level full-scene success changed from 72% to 74%. The sample contains only two duplicate pairs, CRPD-multi is part of the training mixture, and the 16 in-repository assets are not independent. These numbers are a smoke test, not a general effect estimate.
+
+On the same sample, requiring cross-scale votes or raising acceptance to 0.90 changed results more, but those are separate protocol decisions and remain unvalidated. Spatial suppression can merge nearby distinct plates; validate any threshold on independent scenes before adopting it as a default.
