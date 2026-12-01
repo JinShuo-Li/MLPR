@@ -4,14 +4,9 @@
 
 Use Windows x64. Python 3.12 is the tested version. Put the existing team-issued `best.pt` at `weights/best.pt` in the repository root. The GUI checks its SHA-256 against `config.json`.
 
-If the MLPR model already runs in your environment, activate that environment and run these commands from the repository root:
+Double-click `Start_MLPR_GUI.bat`. The script uses the active virtual or Conda environment, a local `.venv-mlpr`, a registered Conda environment named `lpr`, or Python on PATH, in that order. It checks that the model dependencies are present and installs PySide6 Essentials only if Qt is missing. The installer targets the selected environment and does not install or upgrade PyTorch or CUDA.
 
-```powershell
-python -m pip install -r mlpr_gui/requirements-gui.txt
-python -m mlpr_gui
-```
-
-For a dedicated environment, follow the [build environment setup](../mlpr_packaging/README.md). Double-click `Start_MLPR_GUI.bat` when using the local `.venv-mlpr` environment.
+If the script cannot find your environment, activate your existing model environment and run `Start_MLPR_GUI.bat` from that terminal. To select a particular interpreter explicitly, set `MLPR_PYTHON` to its full `python.exe` path. For a new dedicated environment, see the [build environment setup](../mlpr_packaging/README.md).
 
 ## Recognize plates
 

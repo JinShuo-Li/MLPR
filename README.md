@@ -193,12 +193,7 @@ A prior version evaluated optional post-fusion duplicate suppression. On a 50-im
 
 The desktop app imports local images and displays detected plates, rectified crops, and HSV-based color estimates. An independent inference process keeps the window responsive and preloads the model.
 
-With the existing model environment active, put the team-issued checkpoint at `weights/best.pt` and run these commands from the repository root:
-
-```powershell
-python -m pip install -r mlpr_gui/requirements-gui.txt
-python -m mlpr_gui
-```
+Put the team-issued checkpoint at `weights/best.pt` and run `Start_MLPR_GUI.bat`. The launcher reuses the existing model environment and installs the Qt dependency only if it is missing. If the environment is not found, activate it and run the same script.
 
 The [desktop guide](mlpr_gui/README.md) covers the double-click launcher and CPU/CUDA settings in `config.json`. To build an EXE or run an existing Windows package, see the [release guide](mlpr_packaging/README.md).
 
