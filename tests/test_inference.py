@@ -1,4 +1,5 @@
 import torch
+import numpy as np
 
 from lpr.inference import beam_decode, fuse_predictions, suppress_duplicate_boxes
 from lpr.tokenizer import Tokenizer
@@ -77,28 +78,28 @@ def test_duplicate_suppression_accepts_normalized_cxcywh_boxes():
 
 def test_image_inference_suppresses_post_fusion_duplicates(monkeypatch):
     from lpr import infer
-    def fake_predict(model, tokenizer, path, size, threshold, device, protocol):
+    def fake_predict(model, tokenizer, path, size, threshold, device, protocol, **kwargs):
         return [{'bbox_xyxy': [20., 40., 120., 80.], 'quad': [[20,40],[120,40],[120,80],[20,80]],
                  'presence_confidence': .95, 'text_confidence': .9, 'text': 'AB12345', 'query': 0},
                 {'bbox_xyxy': [22., 41., 121., 81.], 'quad': [[22,41],[121,41],[121,81],[22,81]],
                  'presence_confidence': .9, 'text_confidence': .85, 'text': 'AB12345', 'query': 1}]
     monkeypatch.setattr(infer, 'predict', fake_predict)
     protocol = dict(image_size=[512,896], scales=[[512,896],[768,1344]], text_score_weight=1.)
-    predictions = infer.predict_multiscale(None, None, 'unused.jpg', protocol, .5, 'cpu', dedup_iou=.5)
+    predictions = infer.predict_multiscale(None, None, np.zeros((100, 200, 3), np.uint8), protocol, .5, 'cpu', dedup_iou=.5)
     assert len(predictions) == 1 and predictions[0]['query'] == 0
 
 
 def test_image_inference_fuses_original_pixel_coordinates_without_gt(monkeypatch):
     from lpr import infer
     calls = []
-    def fake_predict(model, tokenizer, path, size, threshold, device, protocol):
+    def fake_predict(model, tokenizer, path, size, threshold, device, protocol, **kwargs):
         calls.append(size)
         return [{'bbox_xyxy': [20., 40., 120., 80.], 'quad': [[20,40],[120,40],[120,80],[20,80]],
                  'presence_confidence': .9, 'text_confidence': .8 if len(calls) == 1 else .95,
                  'text': 'wrong' if len(calls) == 1 else 'AB12345', 'query': 0}]
     monkeypatch.setattr(infer, 'predict', fake_predict)
     protocol = dict(image_size=[512,896], scales=[[512,896],[768,1344]], text_score_weight=1.)
-    predictions = infer.predict_multiscale(None, None, 'unused.jpg', protocol, .5, 'cpu')
+    predictions = infer.predict_multiscale(None, None, np.zeros((100, 200, 3), np.uint8), protocol, .5, 'cpu')
     assert calls == protocol['scales']
     assert len(predictions) == 1 and predictions[0]['text'] == 'AB12345'
     assert predictions[0]['bbox_xyxy'] == [20.,40.,120.,80.]
