@@ -183,7 +183,7 @@ class EngineClient:
             command.append(str(Path(self.checkpoint).resolve()))
         self.process = subprocess.Popen(
             command, cwd=APP_ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, encoding='utf-8',
-            env=environment, creationflags=subprocess.CREATE_NO_WINDOW)
+            env=environment, creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == 'win32' else 0)
         try:
             message = self._read()
             self._check_error(message)

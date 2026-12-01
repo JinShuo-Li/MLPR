@@ -189,13 +189,13 @@ Unmatched scale candidates remain eligible until filtering. The protocol uses no
 
 A prior version evaluated optional post-fusion duplicate suppression. On a 50-image convenience sample, IoU 0.5 removed two duplicate boxes and raised CRPD-multi full-scene success from 61.76% to 64.71%; that smoke test is not an independent effect estimate. The current CLI does not expose the `--dedup-iou` option.
 
-### Windows desktop GUI
+### Desktop GUI
 
 The desktop app imports local images and displays detected plates, rectified crops, and HSV-based color estimates. An independent inference process keeps the window responsive and preloads the model.
 
-Put the team-issued checkpoint at `weights/best.pt` and run `Start_MLPR_GUI.bat`. The launcher reuses the existing model environment and installs the Qt dependency only if it is missing. If the environment is not found, activate it and run the same script.
+Put the team-issued checkpoint at `weights/best.pt`. On Windows, run `Start_MLPR_GUI.bat`. On Linux or macOS, activate the existing model environment and run `python -m mlpr_gui.launch` from the repository root. The launcher installs the Qt dependency only if it is missing.
 
-The [desktop guide](mlpr_gui/README.md) covers the double-click launcher and CPU/CUDA settings in `config.json`. To build an EXE or run an existing Windows package, see the [release guide](mlpr_packaging/README.md).
+The [desktop guide](mlpr_gui/README.md) covers platform requirements, verification status, and CPU/CUDA settings in `config.json`. To build an EXE or run an existing Windows package, see the [Windows release guide](mlpr_packaging/README.md).
 
 ## Data
 

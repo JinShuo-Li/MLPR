@@ -1,13 +1,10 @@
 """Run the verified model on the main thread of the isolated inference process."""
 
 import base64
-import ctypes
 import json
 import logging
-import msvcrt
 import os
 import sys
-from ctypes import wintypes
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +16,10 @@ from .config import Config
 def _stream(current, handle_kind, mode):
     if current is not None:
         return current
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
     # The windowed PyInstaller bootloader leaves Python's streams unset even
     # when the launcher supplied real standard input/output pipe handles.
     get_handle = ctypes.windll.kernel32.GetStdHandle
@@ -31,11 +32,15 @@ def _stream(current, handle_kind, mode):
 
 
 def main(args):
-    # A native crash should close this worker and surface in the GUI without a Windows dialog.
-    ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
-    sys.stdin = _stream(sys.stdin, -10, 'r')
-    channel = _stream(sys.stdout, -11, 'w')
-    sys.stderr = _stream(sys.stderr, -12, 'w')
+    channel = sys.stdout
+    if sys.platform == 'win32':
+        import ctypes
+
+        # Report a native worker crash to the GUI without a Windows dialog.
+        ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+        sys.stdin = _stream(sys.stdin, -10, 'r')
+        channel = _stream(channel, -11, 'w')
+        sys.stderr = _stream(sys.stderr, -12, 'w')
     sys.stdout = sys.stderr
     configure_workspace()
 

@@ -2,11 +2,33 @@
 
 ## Run from source
 
-Use Windows x64. Python 3.12 is the tested version. Put the existing team-issued `best.pt` at `weights/best.pt` in the repository root. The GUI checks its SHA-256 against `config.json`.
+Put the existing team-issued `best.pt` at `weights/best.pt` in the repository root. The GUI checks its SHA-256 against `config.json`. Reuse a working MLPR environment with Python 3.11 or newer (Python 3.12 was used for Windows verification).
+
+### Windows
 
 Double-click `Start_MLPR_GUI.bat`. The script uses the active virtual or Conda environment, a local `.venv-mlpr`, a registered Conda environment named `lpr`, or Python on PATH, in that order. It checks that the model dependencies are present and installs PySide6 Essentials only if Qt is missing. The installer targets the selected environment and does not install or upgrade PyTorch or CUDA.
 
 If the script cannot find your environment, activate your existing model environment and run `Start_MLPR_GUI.bat` from that terminal. To select a particular interpreter explicitly, set `MLPR_PYTHON` to its full `python.exe` path. For a new dedicated environment, see the [build environment setup](../mlpr_packaging/README.md).
+
+### Linux and macOS
+
+Activate the environment in which the MLPR model already runs. From the repository root, run:
+
+```sh
+python -m mlpr_gui.launch
+```
+
+The launcher checks the existing model dependencies and installs PySide6 Essentials only if Qt is missing. You need compatible Python and model libraries for your OS and architecture, plus a graphical desktop. Linux also needs the system libraries for the active Qt display backend (X11 or Wayland). The [PySide6 wheel list](https://pypi.org/project/PySide6-Essentials/6.10.2/#files) lists the OS and architecture requirements for the pinned version.
+
+### Devices and verification
+
+| Platform | Device selection | Verification |
+| --- | --- | --- |
+| Windows x64 | CPU or compatible NVIDIA CUDA; Auto falls back to CPU. | CPU and CUDA inference previously verified; process startup and shutdown checked after the platform changes. |
+| Linux | CPU or compatible NVIDIA CUDA is selected by the same probe. | Worker startup, config paths, pipes, and shutdown checked under Ubuntu WSL with stubbed model dependencies. Qt desktop and inference still need native verification. |
+| macOS | CPU; Auto resolves to CPU. The app has no MPS path. | Source inspection only. |
+
+CUDA requires a compatible PyTorch build, NVIDIA driver, and GPU with native BF16 support. The portable package and EXE build are Windows-only. See the [Windows release guide](../mlpr_packaging/README.md) for building and for running an already packaged copy.
 
 ## Recognize plates
 

@@ -38,7 +38,7 @@ def main():
         missing = [name for name in MODEL_MODULES if find_spec(name) is None]
         if missing:
             raise ValueError(f'Model environment incomplete ({", ".join(missing)} missing) in {sys.executable}. '
-                             'Activate the existing MLPR model environment and rerun Start_MLPR_GUI.bat.')
+                             'Activate the existing MLPR model environment and rerun the launcher.')
         ensure_qt()
     except (ValueError, OSError, ImportError, subprocess.CalledProcessError) as error:
         print(f'MLPR startup failed: {error}', file=sys.stderr)

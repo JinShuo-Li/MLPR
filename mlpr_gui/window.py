@@ -1,6 +1,5 @@
-"""Windows desktop application for MLPR."""
+"""Desktop application for MLPR."""
 
-import ctypes
 import logging
 import sys
 from pathlib import Path
@@ -799,11 +798,15 @@ class MainWindow(QMainWindow):
 def main():
     startup_image = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else None
     configure_workspace()
-    ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('MLPR.Desktop')
+    if sys.platform == 'win32':
+        import ctypes
+
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('MLPR.Desktop')
     app = QApplication(sys.argv)
     app.setApplicationName('MLPR')
     app.setWindowIcon(QIcon(str(APP_ICON)))
-    app.setFont(QFont('Microsoft YaHei UI', 10))
+    if sys.platform == 'win32':
+        app.setFont(QFont('Microsoft YaHei UI', 10))
     app.setStyle('Fusion')
     app.setStyleSheet(STYLE)
     try:
