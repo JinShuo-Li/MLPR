@@ -37,7 +37,8 @@ def beam_decode(decoder, memory, tokenizer, valid=None, width=3, length_penalty=
     best = (scores / lengths.clamp(min=1).pow(length_penalty)).argmax(1)
     rows = torch.arange(batch, device=memory.device)
     confidence = (scores[rows, best] / lengths[rows, best].clamp(min=1)).exp()
-    return [tokenizer.decode(t[1:decoder.max_length + 1]) for t in tokens[rows, best].tolist()], confidence, ~done[rows, best]
+    texts = [tokenizer.decode_prediction(row[1:decoder.max_length + 1]) for row in tokens[rows, best].tolist()]
+    return texts, confidence, ~done[rows, best]
 
 
 @torch.no_grad()
@@ -61,39 +62,6 @@ def decode_regions(model, outputs, batch_ids, query_ids, tokenizer, protocol):
             all_texts.append(texts[i]); all_confidence.append(float(confidence[i]))
             all_truncated.append(bool(truncated[i]))
     return all_texts, all_confidence, all_truncated
-
-
-def _prediction_box(prediction):
-    if 'bbox_xyxy' in prediction:
-        return prediction['bbox_xyxy']
-    cx, cy, width, height = prediction['box']
-    return [cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2]
-
-
-def _box_iou_xyxy(a, b):
-    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
-    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
-    intersection = max(0.0, x2 - x1) * max(0.0, y2 - y1)
-    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - intersection
-    return intersection / union if union > 0 else 0.0
-
-
-def suppress_duplicate_boxes(predictions, iou_threshold=0.5):
-    """Greedy duplicate suppression on original-image predicted boxes.
-
-    Keeps the highest-scoring prediction in each overlapping group. Surviving
-    predictions retain their original order so output stays deterministic.
-    """
-    if iou_threshold <= 0:
-        return predictions
-    boxes = [_prediction_box(prediction) for prediction in predictions]
-    order = sorted(range(len(predictions)), key=lambda index: predictions[index]['score'], reverse=True)
-    kept = []
-    for index in order:
-        if all(_box_iou_xyxy(boxes[index], boxes[other]) < iou_threshold for other in kept):
-            kept.append(index)
-    remaining = set(kept)
-    return [prediction for index, prediction in enumerate(predictions) if index in remaining]
 
 
 def fuse_predictions(first, second, text_score_weight=1.):
@@ -143,8 +111,4 @@ def collect_protocol_predictions(model, manifest, tokenizer, protocol, gt_ocr=Fa
     result = collected[0]
     for records in collected[1:]:
         result = fuse_predictions(result, records, protocol.get('text_score_weight', 0.))
-    dedup_iou = protocol.get('dedup_iou', 0.)
-    if dedup_iou:
-        result = [dict(record, pred=suppress_duplicate_boxes(record['pred'], dedup_iou))
-                  for record in result]
     return result

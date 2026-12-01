@@ -1,5 +1,9 @@
 # Inference Protocol and Success Metrics
 
+## Issuing-authority correction
+
+After greedy or beam decoding, the inference code replaces a digit `0` in the second position with the letter `O` when the first character is a recognized mainland province code. The rule changes that character alone. The recorded OCR confidence remains the confidence of the decoded token sequence. Historical results below predate this rule.
+
 ## Original baseline
 
 The evaluator preserves aspect ratio inside a 512 by 896 canvas with bottom/right padding. Sixteen queries predict plate geometry and foreground scores. OCR uses predicted quadrilaterals and greedy autoregressive decoding, with a maximum of 16 characters and EOS termination. PAD, BOS, and UNK cannot be emitted. There is no beam search, plate-format constraint, NMS, top-k count selection, or test-time augmentation.
@@ -53,11 +57,3 @@ python -m lpr.evaluate --checkpoint runs/mixed_pilot/last.pt \
   --manifest data/manifests/project80/val_reviewed.jsonl \
   --protocol configs/inference_reviewed.json --output runs/manual_enhanced.json
 ```
-
-## Optional duplicate suppression
-
-`--dedup-iou` applies greedy post-fusion suppression to accepted predictions: among predicted boxes with IoU at or above the threshold, the highest combined score survives. Duplicates are associated by predicted boxes only. The option is disabled by default, so the frozen `configs/inference_reviewed.json` results are unchanged; a protocol JSON may also set `dedup_iou`.
-
-Measured on a 50-image convenience sample on 2026-11-30 (34 deterministically sampled CRPD-multi official-test images with readable 1-4-plate annotations, plus 16 in-repository assets), IoU 0.5 removed two duplicate boxes in two images. CRPD-multi E2E F1 changed from 88.52% to 89.26%, full-scene success from 61.76% to 64.71%, counted duplicates from 1 to 0, and detection recall stayed at 100%. Across all 50 images, text-level full-scene success changed from 72% to 74%. The sample contains only two duplicate pairs, CRPD-multi is part of the training mixture, and the 16 in-repository assets are not independent. These numbers are a smoke test, not a general effect estimate.
-
-On the same sample, requiring cross-scale votes or raising acceptance to 0.90 changed results more, but those are separate protocol decisions and remain unvalidated. Spatial suppression can merge nearby distinct plates; validate any threshold on independent scenes before adopting it as a default.

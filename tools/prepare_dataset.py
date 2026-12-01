@@ -13,10 +13,10 @@ import time
 import cv2
 import numpy as np
 import requests
-from lpr.tokenizer import Tokenizer
+from lpr.tokenizer import PROVINCE_CODES, Tokenizer
 
 # Machine-readable character maps follow the CCPD author specification.
-PROVINCES = json.loads('["\u7696","\u6caa","\u6d25","\u6e1d","\u5180","\u664b","\u8499","\u8fbd","\u5409","\u9ed1","\u82cf","\u6d59","\u4eac","\u95fd","\u8d63","\u9c81","\u8c6b","\u9102","\u6e58","\u7ca4","\u6842","\u743c","\u5ddd","\u8d35","\u4e91","\u85cf","\u9655","\u7518","\u9752","\u5b81","\u65b0","\u8b66","\u5b66","O"]')
+PROVINCES = list(PROVINCE_CODES) + ["\u8b66", "\u5b66", "O"]
 LETTERS = list("ABCDEFGHJKLMNPQRSTUVWXYZO")
 ALNUM = list("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789O")
 
