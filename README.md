@@ -3,6 +3,8 @@
 [Image inputs and error handling](docs/image-input.md): local file and OpenCV/NumPy
 inference, supported formats, resource limits, and per-file CLI failure reporting.
 
+[Windows desktop GUI](mlpr_gui/README.md) · [Windows release build](mlpr_packaging/README.md)
+
 **Detect and read multiple license plates directly from a full image.**
 
 [Results gallery: 10 challenging successes and 5 failures](https://jinshuo-li.github.io/vit-detr-alpr/) · Randomly sampled from the frozen independent core using the final step-20,000 model.
