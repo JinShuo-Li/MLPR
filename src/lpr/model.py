@@ -161,7 +161,8 @@ class TextDecoder(nn.Module):
                 break
         active = torch.stack(score_masks, 1)
         confidence = ((torch.stack(scores, 1).clamp(min=1e-8).log() * active).sum(1) / active.sum(1).clamp(min=1)).exp()
-        return [tokenizer.decode(row[:self.max_length]) for row in tokens[:, 1:].tolist()], confidence, ~done
+        texts = [tokenizer.decode_prediction(row[:self.max_length]) for row in tokens[:, 1:].tolist()]
+        return texts, confidence, ~done
 
 
 class PlateModel(nn.Module):
