@@ -1,7 +1,9 @@
 # ViT-DETR ALPR
 
-[Image inputs and error handling](docs/image-input.md): local file and OpenCV/NumPy
-inference, supported formats, resource limits, and per-file CLI failure reporting.
+[Image input utilities](docs/image-input.md): supported formats, resource limits,
+and validation used by the desktop GUI.
+
+[Windows desktop GUI](mlpr_gui/README.md) · [Windows release build](mlpr_packaging/README.md)
 
 **Detect and read multiple license plates directly from a full image.**
 
@@ -147,8 +149,8 @@ flowchart LR
 The measured environment uses Python 3.12, PyTorch 2.8.0 / CUDA 12.8, and timm 1.0.31.
 
 ```bash
-git clone https://github.com/JinShuo-Li/vit-detr-alpr.git
-cd vit-detr-alpr
+git clone https://github.com/JinShuo-Li/MLPR.git
+cd MLPR
 conda env create -f environment.yml
 conda activate lpr
 python -m pip install -e . --no-deps
@@ -185,7 +187,15 @@ An exported checkpoint's embedded protocol is used automatically unless `--proto
 
 Unmatched scale candidates remain eligible until filtering. The protocol uses no GT crops, GT plate counts, or plate-string lexicon. OCR confidence is a length-normalized token score, not a calibrated whole-string correctness probability. [Full protocol](docs/inference_protocol.md).
 
-An optional `--dedup-iou` flag applies greedy post-fusion duplicate suppression to accepted predicted boxes and is disabled by default. On a 50-image convenience sample, IoU 0.5 removed two duplicate boxes and raised CRPD-multi full-scene success from 61.76% to 64.71%; that smoke test is not an independent effect estimate. See [optional duplicate suppression](docs/inference_protocol.md#optional-duplicate-suppression).
+A prior version evaluated optional post-fusion duplicate suppression. On a 50-image convenience sample, IoU 0.5 removed two duplicate boxes and raised CRPD-multi full-scene success from 61.76% to 64.71%; that smoke test is not an independent effect estimate. The current CLI does not expose the `--dedup-iou` option.
+
+### Desktop GUI
+
+The desktop app imports local images and displays detected plates, rectified crops, and HSV-based color estimates. An independent inference process keeps the window responsive and preloads the model.
+
+Put the team-issued checkpoint at `weights/best.pt`. On Windows, run `Start_MLPR_GUI.bat`. On Linux or macOS, activate the existing model environment and run `python -m mlpr_gui.launch` from the repository root. The launcher installs the Qt dependency only if it is missing.
+
+The [desktop guide](mlpr_gui/README.md) covers platform requirements, verification status, and CPU/CUDA settings in `config.json`. To build an EXE or run an existing Windows package, see the [Windows release guide](mlpr_packaging/README.md).
 
 ## Data
 

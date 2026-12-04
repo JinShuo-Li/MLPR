@@ -8,6 +8,7 @@ import numpy as np
 import torch
 
 from .geometry import cxcywh_to_xyxy
+from .image_input import prepare_image, resized_shape
 from .inference import decode_regions, fuse_predictions
 from .model import PlateModel
 from .tokenizer import Tokenizer
@@ -15,13 +16,15 @@ from .tokenizer import Tokenizer
 
 @torch.inference_mode()
 def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", protocol=None):
-    image = cv2.imread(str(image_path))
+    """Recognize a file path or an already-decoded BGR image."""
+    from_array = isinstance(image_path, np.ndarray)
+    image = prepare_image(image_path) if from_array else cv2.imread(str(image_path))
     if image is None:
         raise ValueError(f"Cannot decode image {image_path}")
     h, w = image.shape[:2]
     oh, ow = image_size
     scale = min(oh/h, ow/w)
-    nh, nw = round(h*scale), round(w*scale)
+    nh, nw = resized_shape(h, w, image_size) if from_array else (round(h*scale), round(w*scale))
     rgb = cv2.cvtColor(cv2.resize(image,(nw,nh), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR),cv2.COLOR_BGR2RGB).astype(np.float32)/255
     canvas = np.zeros((oh,ow,3),dtype=np.float32)
     canvas[:nh,:nw] = (rgb-np.array([.485,.456,.406]))/np.array([.229,.224,.225])
@@ -56,6 +59,7 @@ def predict(model, tokenizer, image_path, image_size, threshold, device="cuda", 
 
 def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device='cuda'):
     records = []
+    image_id = 'input' if isinstance(image_path, np.ndarray) else str(image_path)
     for size in protocol.get('scales', [protocol['image_size']]):
         predictions = predict(model, tokenizer, image_path, size, .05, device, protocol=protocol)
         for pred in predictions:
@@ -63,7 +67,7 @@ def predict_multiscale(model, tokenizer, image_path, protocol, threshold, device
             pred['box'] = [(x1 + x2) / 2, (y1 + y2) / 2, x2 - x1, y2 - y1]
             pred['detection_score'] = pred['presence_confidence']
             pred['score'] = pred['detection_score'] * pred['text_confidence'] ** protocol.get('text_score_weight', 0.)
-        records.append([{'image_id': str(image_path), 'gt': [], 'pred': predictions}])
+        records.append([{'image_id': image_id, 'gt': [], 'pred': predictions}])
     fused = records[0]
     for record in records[1:]:
         fused = fuse_predictions(fused, record, protocol.get('text_score_weight', 0.))

@@ -12,3 +12,9 @@ runs/
 /benchmark_data*.zip
 *.egg-info/
 .pytest_cache/
+
+# Local Windows GUI environment, weights, and release output.
+/.venv-mlpr/
+/weights/
+/dist/
+/mlpr_packaging/work/

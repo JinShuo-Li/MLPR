@@ -12,12 +12,16 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 
 SUPPORTED_EXTENSIONS = frozenset({
-    '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.bmp', '.dib', '.webp',
+    '.jpg', '.jpeg', '.jpe', '.jfif', '.mpo', '.png', '.bmp', '.dib', '.webp',
     '.tif', '.tiff', '.gif', '.jp2', '.j2k', '.jpf', '.jpx',
     '.pbm', '.pgm', '.ppm', '.pnm', '.ico',
 })
-SUPPORTED_FORMATS = frozenset({'JPEG', 'PNG', 'BMP', 'DIB', 'WEBP', 'TIFF',
+SUPPORTED_FORMATS = frozenset({'JPEG', 'MPO', 'PNG', 'BMP', 'DIB', 'WEBP', 'TIFF',
                                 'GIF', 'JPEG2000', 'PPM', 'ICO'})
+# Pillow builds without a working AVIF plugin do not register this extension.
+if Image.registered_extensions().get('.avif') == 'AVIF':
+    SUPPORTED_EXTENSIONS |= {'.avif'}
+    SUPPORTED_FORMATS |= {'AVIF'}
 
 
 class ImageInputError(ValueError):
@@ -115,7 +119,7 @@ def load_image_file(path, *, limits=DEFAULT_LIMITS):
     if path.is_dir():
         raise ImageInputError('INVALID_PATH', 'Expected an image file, not a directory')
     if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-        raise ImageInputError('UNSUPPORTED_FORMAT', 'Unsupported image extension')
+        raise ImageInputError('UNSUPPORTED_EXTENSION', 'Unsupported image extension')
     try:
         with path.open('rb') as stream:
             size = os.fstat(stream.fileno()).st_size
@@ -143,10 +147,16 @@ def load_image_file(path, *, limits=DEFAULT_LIMITS):
                     raise ImageInputError('UNSUPPORTED_FORMAT', 'Unsupported image content format')
                 header.verify()
             with Image.open(BytesIO(data)) as source:
+                # Use Pillow's primary image for MPO, JPEG with MPF metadata
+                # (including HDR gain maps), and AVIF sequences.
+                use_pillow = source.format in ('MPO', 'AVIF') or (
+                    source.format == 'JPEG' and 'mp' in source.info)
+                if use_pillow:
+                    source.seek(0)
                 # Force a complete first-frame decode before accepting the file.
                 source.load()
                 orientation = source.getexif().get(274, 1)
-                if source.mode in ('L', 'LA', 'RGB', 'RGBA') and orientation == 1:
+                if not use_pillow and source.mode in ('L', 'LA', 'RGB', 'RGBA') and orientation == 1:
                     decoded = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_UNCHANGED)
                     if decoded is not None:
                         return normalize_image(decoded, limits=limits)

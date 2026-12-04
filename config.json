@@ -1,0 +1,32 @@
+{
+  "device": "auto",
+  "weights": "weights/best.pt",
+  "weights_sha256": "1f66d92af13902aa58bbd9304687718e25f8cc7fc997f8df7cc647650c602607",
+  "native_reading": true,
+  "preload": true,
+  "warmup": true,
+  "protocol": {
+    "image_size": [
+      512,
+      896
+    ],
+    "scales": [
+      [
+        512,
+        896
+      ],
+      [
+        768,
+        1344
+      ]
+    ],
+    "beam_width": 3,
+    "crop_margins": [
+      0.0
+    ],
+    "batch_size": 1,
+    "region_batch_size": 8,
+    "text_score_weight": 1.0,
+    "threshold": 0.8
+  }
+}
