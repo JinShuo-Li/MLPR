@@ -79,14 +79,66 @@ def test_uint16_file_and_exif_orientation(tmp_path):
     assert load_image_file(path).shape == (8, 4, 3)
 
 
+@pytest.mark.parametrize('extension,xmp,expected_format', [
+    ('mpo', b'', 'MPO'),
+    ('jpg', b'', 'MPO'),
+    ('jpg', b'<rdf:Description hdrgm:Version="1.0" />', 'JPEG'),
+])
+def test_mpf_uses_primary_image_with_exif(tmp_path, monkeypatch, extension, xmp, expected_format):
+    Image.init()
+    if 'MPO' not in Image.SAVE:
+        pytest.skip('Pillow does not provide an MPO encoder')
+    path = tmp_path / f'mpf.{extension}'
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new('RGB', (16, 8), 'red').save(path, format='MPO', save_all=True,
+        append_images=[Image.new('RGB', (8, 4), 'blue')], exif=exif, xmp=xmp)
+    with Image.open(path) as image:
+        if xmp and image.format == 'MPO':
+            pytest.skip('This Pillow version treats HDR-tagged JPEG as MPO')
+        assert image.format == expected_format and 'mp' in image.info
+    monkeypatch.setattr(cv2, 'imdecode', lambda *args: pytest.fail('MPF reached OpenCV'))
+    result = load_image_file(path)
+    assert result.shape == (16, 8, 3)
+    assert int(result[0, 0, 2]) > 240
+
+
+@pytest.mark.parametrize('variant', ('opaque', 'transparent', 'sequence'))
+def test_avif_first_frame_and_alpha(tmp_path, monkeypatch, variant):
+    if Image.registered_extensions().get('.avif') != 'AVIF':
+        pytest.skip('Pillow does not provide AVIF support')
+    path = tmp_path / 'sample.avif'
+    size = (16, 8)
+    if variant == 'transparent':
+        Image.new('RGBA', size, (255, 0, 0, 0)).save(path)
+    elif variant == 'sequence':
+        Image.new('RGB', size, 'red').save(path, save_all=True,
+            append_images=[Image.new('RGB', size, 'blue')])
+        with Image.open(path) as image:
+            assert image.n_frames == 2
+    else:
+        Image.new('RGB', size, 'red').save(path)
+    monkeypatch.setattr(cv2, 'imdecode', lambda *args: pytest.fail('AVIF reached OpenCV'))
+    result = load_image_file(path)
+    assert result.shape == (8, 16, 3) and result.dtype == np.uint8
+    assert result.flags.c_contiguous
+    if variant == 'transparent':
+        assert np.all(result == 255)
+    else:
+        assert int(result[0, 0, 2]) > 240 and int(result[0, 0, 0]) < 20
+
+
 def test_file_failures_and_limits_before_decode(tmp_path, monkeypatch):
     missing = tmp_path / 'missing.jpg'
     empty = tmp_path / 'empty.png'
     empty.touch()
     damaged = tmp_path / 'damaged.jpg'
     damaged.write_bytes(b'not an image')
+    unsupported_encoding = tmp_path / 'encoded-as-tga.jpg'
+    Image.new('RGB', (16, 8)).save(unsupported_encoding, format='TGA')
     for path, code in [(missing, 'FILE_NOT_FOUND'), (empty, 'EMPTY_FILE'),
-                       (damaged, 'DECODE_FAILED'), (tmp_path / 'file.txt', 'UNSUPPORTED_FORMAT'),
+                       (damaged, 'DECODE_FAILED'), (tmp_path / 'file.txt', 'UNSUPPORTED_EXTENSION'),
+                       (unsupported_encoding, 'UNSUPPORTED_FORMAT'),
                        (tmp_path, 'INVALID_PATH')]:
         with pytest.raises(ImageInputError) as error:
             load_image_file(path)
@@ -96,8 +148,9 @@ def test_file_failures_and_limits_before_decode(tmp_path, monkeypatch):
     def unexpected_decode(*args):
         pytest.fail('Oversize image reached pixel decoding')
     monkeypatch.setattr(cv2, 'imdecode', unexpected_decode)
-    with pytest.raises(ImageInputError, match='exceeds'):
+    with pytest.raises(ImageInputError, match='exceeds') as error:
         load_image_file(path, limits=ImageLimits(max_pixels=100))
+    assert error.value.code == 'IMAGE_TOO_LARGE'
     with pytest.raises(ImageInputError) as error:
         load_image_file(path, limits=ImageLimits(max_file_bytes=10))
     assert error.value.code == 'FILE_TOO_LARGE'

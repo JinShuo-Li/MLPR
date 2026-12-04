@@ -19,13 +19,14 @@ from .config import APP_ROOT, FROZEN, SOURCE_ROOT, Config
 
 ROOT = SOURCE_ROOT
 INPUT_MESSAGES = {
-    'UNSUPPORTED_FORMAT': '不支持这张图片的格式。',
+    'UNSUPPORTED_EXTENSION': '不支持此文件扩展名。',
+    'UNSUPPORTED_FORMAT': '不支持此文件的实际图像编码。',
     'EMPTY_FILE': '图片文件为空。',
     'FILE_NOT_FOUND': '图片文件不存在。',
     'INVALID_PATH': '请选择一张本地图片。',
     'FILE_TOO_LARGE': '图片文件超过大小限制。',
     'IMAGE_TOO_LARGE': '图片边长或像素数超过限制。',
-    'DECODE_FAILED': '无法解码图片，文件可能已损坏。',
+    'DECODE_FAILED': '图片解码失败，文件可能已损坏。',
 }
 
 

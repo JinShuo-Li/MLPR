@@ -38,6 +38,14 @@ Color is estimated from the center of the rectified crop in HSV space. The app c
 
 Keyboard shortcuts are Ctrl+O to import, Ctrl+Enter to recognize, and Ctrl+L to clear. Input or inference errors appear in the status bar. Reopen a valid image after an import error, or retry recognition after an inference process exits.
 
+### Image formats
+
+The GUI accepts JPEG/JFIF, MPO, PNG, BMP/DIB, WebP, TIFF, GIF, JPEG 2000, PBM/PGM/PPM/PNM, and ICO. AVIF (`.avif`) is enabled when the installed Pillow build provides the decoder. Both the extension and detected encoding must be supported.
+
+The app processes a single frame per file. MPO and JPEG files with an MPF index use the primary image; auxiliary images and HDR gain maps are ignored. AVIF sequences use the first frame. The GUI applies EXIF orientation and composites transparency over white before preview and recognition.
+
+The import status distinguishes unsupported extensions, unsupported encodings, decode failures, oversized files, and excessive image dimensions. The limits are 64 MiB per file, 40 million pixels, and 32,766 pixels per side.
+
 ## Configure inference
 
 Settings provides Auto, CPU, and CUDA. Auto selects CUDA if the installed PyTorch build and NVIDIA hardware support it, including native BF16. Otherwise it uses CPU. The app saves the device preference to `config.json`; in a source checkout, this changes the local copy of the tracked file.
